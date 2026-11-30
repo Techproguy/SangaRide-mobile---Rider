@@ -81,6 +81,7 @@ Future<void> initializeSanga() async {
   final api = Get.put(ApiService(), permanent: true);
   unawaited(AuthConfig.load(api));
   unawaited(AuthConfig.loadServerConfig(api));
+  SangaRegion.changes.addListener(() => unawaited(AuthConfig.loadServerConfig(api)));
   final monitor = _startRuntime(api);
   Get.put(ConnectivityService(monitor), permanent: true);
   Get.put(SessionRestore(api), permanent: true);

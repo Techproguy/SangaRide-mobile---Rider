@@ -1,20 +1,27 @@
 import 'package:intl/intl.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 abstract final class AccountCopy {
   static final DateFormat _month = DateFormat('MMMM y');
 
-  // TODO(#270): build the 30 day wording from deletion.graceDays when GET /config sends it
-  static const List<String> deletionConsequences = [
-    'Your account is scheduled for deletion and disappears after 30 days',
-    'Log back in during those 30 days and your account stays right where it was',
+  static String get _graceWindow {
+    final days = ServerConfig.current.deletionGraceDays;
+    return days == null ? 'the grace period' : SangaPlural.count(days, 'day');
+  }
+
+  static List<String> get deletionConsequences => [
+    'Your account is scheduled for deletion and disappears after $_graceWindow',
+    'Log back in during that time and your account stays right where it was',
     'Your ride history and saved places go with it',
     'Records we must keep by law stay with us',
   ];
+
+  static String get deletionWindow => 'Log in within $_graceWindow to keep your account.';
+  static String get removedAfterGraceWindow => 'Removed after $_graceWindow';
   static const String checkAgain = 'Check again';
   static const String email = 'Email';
-  static const String removedAfter30Days = 'Removed after 30 days';
   static const String save = 'Save';
 
   static String tripsLine(Account account) {

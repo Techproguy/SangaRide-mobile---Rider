@@ -49,7 +49,11 @@ class AuthConfig {
 
   static Future<void> loadServerConfig(ApiService api) async {
     try {
-      final response = await api.get(AppEndpoints.config, suppressErrorToast: true);
+      final response = await api.get(
+        AppEndpoints.config,
+        queryParameters: {'country': SangaRegion.current.isoCode},
+        suppressErrorToast: true,
+      );
       LegalLinks.apply(JsonReader.of(response.dataMap).objectOrNull('legal'));
       ServerConfig.apply(response.dataMap);
       RiderConfig.apply(response.dataMap);

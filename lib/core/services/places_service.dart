@@ -81,7 +81,7 @@ class PlacesService {
       data: {
         'textQuery': input,
         'languageCode': language,
-        'regionCode': SangaConstants.placesCountryCode,
+        'regionCode': ?SangaConstants.placesCountryCode,
         if (origin != null)
           'locationBias': {
             'circle': {'center': _latLng(origin), 'radius': _biasRadiusMeters},
@@ -133,7 +133,7 @@ class PlacesService {
   Future<List<Place>> _textSearch(String query) async {
     final response = await _dio.post(
       MapsEndpoints.placesSearchText,
-      data: {'textQuery': query, 'regionCode': SangaConstants.placesCountryCode},
+      data: {'textQuery': query, 'regionCode': ?SangaConstants.placesCountryCode},
       options: _options(_placeListMask),
     );
     return _parsePlaces(response);
@@ -176,7 +176,7 @@ class PlacesService {
         queryParameters: {
           'latlng': '${coordinates.latitude},${coordinates.longitude}',
           'key': _apiKey,
-          'region': SangaConstants.placesCountryCode,
+          'region': ?SangaConstants.placesCountryCode,
           'result_type': ?resultType,
         },
       );

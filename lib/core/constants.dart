@@ -1,4 +1,5 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 import 'package:sanga_ride/core/storage_keys.dart';
 
@@ -14,15 +15,16 @@ class SangaConstants {
 
   static const String googleMapsApiKey = SangaMapsKeys.key;
 
-  static String get placesCountryCode => SangaRegion.current.placesCountryCode;
+  static ServerConfig? get _regionConfig => ServerConfig.forCountry(SangaRegion.current.isoCode);
 
-  // TODO(#270): read the map centre when GET /config sends defaultMapCenter
-  static LatLng get defaultMapCenter => _mapCenters[SangaRegion.current]!;
+  static String? get placesCountryCode => _regionConfig?.placesCountryCode;
 
-  static const Map<SangaRegion, LatLng> _mapCenters = {
-    SangaRegion.ng: LatLng(6.5244, 3.3792),
-    SangaRegion.us: LatLng(29.7604, -95.3698),
-  };
+  static LatLng? get defaultMapCenter {
+    final config = _regionConfig;
+    final latitude = config?.defaultMapLatitude;
+    final longitude = config?.defaultMapLongitude;
+    return latitude == null || longitude == null ? null : LatLng(latitude, longitude);
+  }
 
   static const SangaFrameConfig frame = SangaFrameConfig();
 }

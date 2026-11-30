@@ -60,7 +60,9 @@ class _SangaMapState extends State<SangaMap> {
     if (widget.initialCameraPosition != null) return widget.initialCameraPosition!;
     final current = _mapController.currentLocation;
     if (current != null) return CameraPosition(target: current, zoom: _userZoom);
-    return CameraPosition(target: SangaConstants.defaultMapCenter, zoom: 12.0);
+    final centre = SangaConstants.defaultMapCenter;
+    if (centre == null) return const CameraPosition(target: LatLng(0, 0), zoom: 1.0);
+    return CameraPosition(target: centre, zoom: 12.0);
   }
 
   @override

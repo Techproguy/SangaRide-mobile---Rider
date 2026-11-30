@@ -53,7 +53,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       title: SangaAccountCopy.deletionScheduled,
       message: deletesAt != null
           ? SangaAccountCopy.deletionDate(TimeFormat.longDate(deletesAt))
-          : SangaAccountCopy.deletionWindow,
+          : AccountCopy.deletionWindow,
       actionLabel: SangaAccountCopy.logOut,
     );
     await _controller.logout();

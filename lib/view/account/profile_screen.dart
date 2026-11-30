@@ -163,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         SangaListRow.action(
           icon: Icons.delete_outline_rounded,
           title: SangaAccountCopy.deleteAccount,
-          subtitle: AccountCopy.removedAfter30Days,
+          subtitle: AccountCopy.removedAfterGraceWindow,
           trailing: SangaListRow.chevron,
           isDestructive: true,
           onTap: () => context.push(AccountRoutes.delete),
