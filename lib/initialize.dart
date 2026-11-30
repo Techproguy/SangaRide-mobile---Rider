@@ -55,6 +55,7 @@ Future<void> initializeSanga() async {
   RegionMemory.restore();
   LegalLinks.restore();
   ServerConfig.restore();
+  RegionMemory.applyServerConfig(isSignedIn: false);
   RiderConfig.restore();
   AuthConfig.restore();
   SangaCountdown.serverClock = ServerClock.instance.now;

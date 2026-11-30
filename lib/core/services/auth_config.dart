@@ -5,6 +5,8 @@ import 'package:get_storage/get_storage.dart';
 
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
+import 'package:sanga_ride/core/services/region_memory.dart';
+import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride/core/services/rider_config.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaRegion;
@@ -49,13 +51,15 @@ class AuthConfig {
 
   static Future<void> loadServerConfig(ApiService api) async {
     try {
+      final isSignedIn = SessionStorage.tokens.hasSession;
       final response = await api.get(
         AppEndpoints.config,
-        queryParameters: {'country': SangaRegion.current.isoCode},
+        queryParameters: isSignedIn ? null : {'country': SangaRegion.current.isoCode},
         suppressErrorToast: true,
       );
       LegalLinks.apply(JsonReader.of(response.dataMap).objectOrNull('legal'));
       ServerConfig.apply(response.dataMap);
+      RegionMemory.applyServerConfig(isSignedIn: isSignedIn);
       RiderConfig.apply(response.dataMap);
     } catch (e) {
       log('server config failed: $e');

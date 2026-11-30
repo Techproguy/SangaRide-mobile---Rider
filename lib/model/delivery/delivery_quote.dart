@@ -50,11 +50,18 @@ class QuoteTier {
   static Money? _firstMoney(JsonReader reader, List<String> keys) {
     for (final key in keys) {
       final value = reader.raw[key];
-      final money = value is Map ? Money.tryParse(value['amount'] ?? value) : Money.tryParse(value);
+      final money = value is Map
+          ? Money.tryParse(value['amount'] ?? value, currency: _currencyOf(value) ?? reader.strOrNull('currency'))
+          : reader.moneyOrNull(key);
       if (money != null) return money;
     }
     return null;
   }
+
+  static String? _currencyOf(Map<dynamic, dynamic> value) => switch (value['currency']) {
+    final String code when code.isNotEmpty => code,
+    _ => null,
+  };
 
   final String id;
   final String? quoteId;

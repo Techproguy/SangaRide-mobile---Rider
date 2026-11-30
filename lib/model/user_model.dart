@@ -4,6 +4,7 @@ class UserModel {
   final String? lastName;
   final String? email;
   final String? phone;
+  final String? country;
   final String? avatarUrl;
   final double? rating;
   final int tripCount;
@@ -14,6 +15,7 @@ class UserModel {
     this.lastName,
     this.email,
     this.phone,
+    this.country,
     this.avatarUrl,
     this.rating,
     this.tripCount = 0,
@@ -27,6 +29,7 @@ class UserModel {
     lastName: lastName,
     email: email,
     phone: phone,
+    country: country,
     avatarUrl: avatarUrl,
     rating: rating,
     tripCount: count,
@@ -40,6 +43,7 @@ class UserModel {
     lastName: json['lastName'] as String?,
     email: json['email'] as String?,
     phone: json['phone'] as String?,
+    country: json['country'] as String?,
     avatarUrl: (json['photoUrl'] ?? json['avatarUrl']) as String?,
     rating: (json['rating'] as num?)?.toDouble(),
     tripCount: ((json['ridesCount'] ?? json['tripCount']) as num?)?.toInt() ?? 0,
@@ -51,6 +55,7 @@ class UserModel {
     'lastName': lastName,
     'email': email,
     'phone': phone,
+    'country': country,
     'photoUrl': avatarUrl,
     'rating': rating,
     'ridesCount': tripCount,

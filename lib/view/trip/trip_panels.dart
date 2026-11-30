@@ -228,9 +228,7 @@ extension _TripPanels on _TripScreenState {
             if (state is TripLoaded && state.trip.deliveryPhase == DeliveryPhase.handedOver)
               const SangaMapToast(message: 'Package handed over to recipient'),
             if (_trip.notice case final notice?) SangaMapToast(message: notice.message),
-            if (_trip.isOffline)
-              const SangaMapToast(icon: Icons.wifi_off_rounded, message: 'You’re offline. Showing your last update.')
-            else if (_trip.isReconnecting)
+            if (_trip.isReconnecting)
               const SangaMapToast(icon: Icons.sync_rounded, message: 'Reconnecting. Showing your last update.'),
           ],
         ),

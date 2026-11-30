@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:sanga_ride/core/services/region_memory.dart';
 import 'package:get/get.dart';
+import 'package:sanga_ride/core/services/auth_config.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
@@ -26,7 +28,7 @@ class UserController extends GetxController {
     if (cached == null) return;
     final user = UserModel.fromJson(cached);
     _user.value = user;
-    RegionMemory.applyPhone(user.phone);
+    RegionMemory.applyAccount(country: user.country, phone: user.phone);
     SessionStorage.drafts.userScope = user.id;
     SangaCrash.identify(user.id);
   }
@@ -57,7 +59,9 @@ class UserController extends GetxController {
   }
 
   Future<void> setUser(UserModel user) async {
-    RegionMemory.applyPhone(user.phone);
+    final isSigningIn = _user.value == null;
+    RegionMemory.applyAccount(country: user.country, phone: user.phone);
+    if (isSigningIn) unawaited(AuthConfig.loadServerConfig(_api));
     _user.value = user;
     SessionStorage.drafts.userScope = user.id;
     SangaCrash.identify(user.id);

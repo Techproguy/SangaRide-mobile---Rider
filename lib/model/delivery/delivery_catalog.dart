@@ -1,3 +1,4 @@
+import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -80,7 +81,7 @@ class DeliveryTierInfo {
       etaMinutes: etas is List
           ? [for (final minutes in etas) (minutes as num).toInt()]
           : [?reader.intOrNull('etaMinMinutes'), ?reader.intOrNull('etaMaxMinutes')],
-      basePrice: Money.tryParse(reader.raw['price']),
+      basePrice: reader.moneyOrNull('price'),
     );
   }
 
@@ -151,7 +152,7 @@ class DeliveryCatalog {
 String _codeOf(JsonReader reader) => reader.strOrNull('id') ?? reader.str('value');
 
 Money _requiredMoney(JsonReader reader, String key) =>
-    Money.tryParse(reader.raw[key]) ?? (throw JsonFormatError('Expected an amount at "$key"', reader.raw[key]));
+    reader.moneyOrNull(key) ?? (throw JsonFormatError('Expected an amount at "$key"', reader.raw[key]));
 
 List<Object?> _requiredList(JsonReader reader, String key) {
   final value = reader.raw[key];

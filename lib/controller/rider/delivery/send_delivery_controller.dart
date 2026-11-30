@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/delivery_endpoints.dart';
+import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride/core/api/upload_purposes.dart';
 import 'package:sanga_ride/core/services/image_compression_service.dart';
 import 'package:sanga_ride/core/services/package_photo_service.dart';
@@ -110,7 +111,7 @@ class SendDeliveryController extends GetxController {
       description: reader.strOr('description', ''),
       sizeId: reader.strOrNull('sizeId'),
       packageTypeId: reader.strOrNull('packageTypeId'),
-      declaredValue: Money.tryParse(reader.raw['declaredValue']),
+      declaredValue: reader.moneyOrNull('declaredValue'),
       recipient: recipient == null
           ? null
           : BookingRecipient(

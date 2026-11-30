@@ -147,7 +147,7 @@ class MemberLimits {
   // TODO(#270): drop the minimum monthly spend when the group returns limits.minMonthlySpend
   static const Map<SangaRegion, int> _minimumSpendByRegion = {SangaRegion.ng: 1000, SangaRegion.us: 5};
 
-  static Money get minimumMonthlySpend => Money.major(_minimumSpendByRegion[SangaRegion.current] ?? 1);
+  static Money get minimumMonthlySpend => Money.major(_minimumSpendByRegion[SangaRegion.ofCurrency(SangaMoney.currency)] ?? 1);
 
   final Money? monthlySpend;
   final OverLimitAction overLimit;

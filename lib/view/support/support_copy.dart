@@ -132,7 +132,6 @@ abstract final class SupportCopy {
   static String speakWithTeam(String hours) => hours.isEmpty ? 'Speak with our team' : 'Speak with our team · $hours';
 
   static const String chatReconnecting = 'Trouble reaching support. We’ll keep trying.';
-  static const String chatLost = 'You’re offline. Messages will send when you’re back.';
 
   static String waitLine(SupportChat chat, SupportContact? contact) {
     final position = chat.queuePosition;

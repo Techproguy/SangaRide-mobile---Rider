@@ -108,13 +108,10 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     };
     final problem = live.problem;
     final link = _controller.linkRx.value;
-    if (link != LinkState.live && chat.status != ChatStatus.ended) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(SangaSpacing.gutter, SangaSpacing.sm, SangaSpacing.gutter, 0),
-        child: SangaNotice(
-          tone: SangaTone.warning,
-          message: link == LinkState.lost ? SupportCopy.chatLost : SupportCopy.chatReconnecting,
-        ),
+    if (link == LinkState.reconnecting && chat.status != ChatStatus.ended) {
+      return const Padding(
+        padding: EdgeInsets.fromLTRB(SangaSpacing.gutter, SangaSpacing.sm, SangaSpacing.gutter, 0),
+        child: SangaNotice(tone: SangaTone.warning, message: SupportCopy.chatReconnecting),
       );
     }
     if (text == null && problem == null) return const SizedBox.shrink();

@@ -55,8 +55,8 @@ Future<bool?> showCashWaitingSheet({required BuildContext context, required Trip
 String _cashMessage(PaymentAwaitingDriver state) {
   final amount = state.payment.amount.format();
   return switch (state.link) {
-    CashWaitLink.live => 'Hand $amount to your driver in cash. We’ll let you know once they confirm.',
-    CashWaitLink.offline => 'You’re offline. We’ll keep checking as soon as you’re back.',
+    CashWaitLink.live ||
+    CashWaitLink.offline => 'Hand $amount to your driver in cash. We’ll let you know once they confirm.',
     CashWaitLink.timedOut => 'This is taking longer than usual. Pick another way to pay, or keep waiting.',
   };
 }

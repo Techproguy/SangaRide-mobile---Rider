@@ -131,12 +131,6 @@ class _IssueBody extends StatelessWidget {
       spacing: SangaSpacing.xl,
       children: [
         SangaTimeline(entries: IssueTimelineEntries.of(issue), isAccented: state is IssueResolved),
-        if (state is IssueInProgress && state.isStale)
-          const SangaNotice(
-            message: 'You’re offline. We’ll refresh this as soon as you’re back.',
-            tone: SangaTone.neutral,
-            icon: Icons.wifi_off_rounded,
-          ),
         if (state is IssueInProgress) const IssueInfoCard(rows: _DeliveryIssueStatusScreenState._openRows),
         if (state is IssueActionNeeded || state is IssueResolving || state is IssueResolutionFailed)
           IssueResolutionList(options: issue.options, selectedId: _selectedOf(state), onSelect: onSelect),
