@@ -43,7 +43,7 @@ Future<void> _present(BuildContext context, {required bool replacingOffers}) asy
       return _showBlocked(context, block);
     case MatchFailed(:final code, :final reason)
         when code != null &&
-            reason != MatchFailure.walletTooLow &&
+            !reason.isWalletShort &&
             trip.tripType.handlesOwnRejections &&
             !replacingOffers:
       return;
@@ -94,12 +94,14 @@ void _announceCancelled(RideMatchController match) {
   );
 }
 
-Future<void> _showBlocked(BuildContext context, GroupRideBlock block) async {
+Future<void> _showBlocked(BuildContext context, GroupRideBlock block) => _showCaution(context, block.title, block.message);
+
+Future<void> _showCaution(BuildContext context, String title, String message) async {
   final stay = await showSangaStatusSheet(
     context: context,
     status: SangaStatus.caution,
-    title: block.title,
-    message: block.message,
+    title: title,
+    message: message,
     actionLabel: 'Got it',
     secondaryLabel: SangaCommonCopy.backToHome,
   );
@@ -154,6 +156,7 @@ Future<void> _showFailure(BuildContext context, MatchFailure reason, {required b
     return;
   }
   if (reason == MatchFailure.walletTooLow) return _showWalletTooLow(context);
+  if (reason.isWalletShort) return _showCaution(context, reason.title, reason.message);
   final shouldRetry = await showSangaStatusSheet(
     context: context,
     status: switch (reason) {

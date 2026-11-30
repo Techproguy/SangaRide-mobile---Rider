@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:get/get.dart';
+import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/controller/rider/wallet_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
@@ -281,7 +282,7 @@ class RideMatchController extends GetxController {
     if (error.code == ServerCode.insufficientWalletBalance) {
       _trip.forgetLockedQuote();
       unawaited(Get.find<WalletController>().reloadQuietly());
-      _state.value = MatchFailed(MatchFailure.walletTooLow, code: error.code, data: error.data);
+      _state.value = MatchFailed(_walletShortFailure(), code: error.code, data: error.data);
       return;
     }
     final block = GroupRideBlock.tryFromCode(error.code);
@@ -289,6 +290,12 @@ class RideMatchController extends GetxController {
         ? MatchFailed(MatchFailure.couldNotStart, code: error.code, data: error.data)
         : MatchBlocked(block);
   }
+
+  MatchFailure _walletShortFailure() => switch (Get.find<RideForController>().rideFor.kind) {
+    RideForKind.business => MatchFailure.companyWalletTooLow,
+    RideForKind.family => MatchFailure.familyWalletTooLow,
+    RideForKind.me || RideForKind.someone => MatchFailure.walletTooLow,
+  };
 
   bool _shouldRequoteApproved(Map<String, dynamic> payload) {
     final approvalId = payload['approvalId'];

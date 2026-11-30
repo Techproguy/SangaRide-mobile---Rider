@@ -93,23 +93,15 @@ extension RideRequestPayload on RideRequestController {
     return {...payload, 'quoteId': _lockedQuoteId, 'paymentMethod': _lockedPaymentMethod};
   }
 
-  // TODO(#270): drop the local wallet-or-cash choice when estimate returns paymentMethods[] with walletCovers
   Future<String> _paymentMethodFor(Money? fare) async {
-    final wallet = _payerWallet(Get.find<RideForController>().rideFor);
+    // TODO(board #289): drop the wallet method for group rides when the server returns payer and picks it on POST /rides
+    if (Get.find<RideForController>().rideFor.chargesGroupWallet) return PaymentMethod.wallet.code;
+    // TODO(#270): drop the local wallet-or-cash choice when estimate returns paymentMethods[] with walletCovers
+    final wallet = Get.find<WalletController>();
     if (wallet.state is! WalletLoaded) await wallet.open();
     final balance = wallet.balance;
     final covers = fare != null && balance != null && balance >= fare;
     return (covers ? PaymentMethod.wallet : PaymentMethod.cash).code;
-  }
-
-  WalletController _payerWallet(RideFor rideFor) {
-    final groupId = switch (rideFor) {
-      RideForFamily(:final member) => member.groupId,
-      RideForBusiness(:final profile) => profile.id,
-      RideForMe() || RideForSomeone() => null,
-    };
-    if (groupId == null) return Get.find<WalletController>();
-    return WalletControllers.wallet(WalletScope.group(groupId));
   }
 
   void forgetLockedQuote() {

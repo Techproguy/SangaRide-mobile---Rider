@@ -85,7 +85,7 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
     await startMatching(context);
     if (!mounted) return;
     final state = _match.state;
-    if (state is MatchFailed && state.code != null && state.reason != MatchFailure.walletTooLow) {
+    if (state is MatchFailed && state.code != null && !state.reason.isWalletShort) {
       await _handleRejection(state);
     }
   }

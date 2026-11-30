@@ -578,6 +578,7 @@ class TripController extends GetxController {
     _shareKey ??= IdempotencyKey.newFor(IdempotencyIntent.tripShare);
     try {
       final response = await _api.post(AppEndpoints.tripShareOf(id), key: _shareKey, suppressErrorToast: true);
+      // TODO(board #286): share the returned url as is when POST /rides/{id}/share returns the website /t/{token} link, not the API one
       return JsonReader.of(response.dataMapOrEmpty).str('url');
     } catch (error) {
       log('share link failed: $error', name: 'TripController');

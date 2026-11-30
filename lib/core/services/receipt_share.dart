@@ -5,6 +5,7 @@ import 'package:sanga_ride/model/trip/wrapup/receipt.dart';
 import 'package:share_plus/share_plus.dart';
 
 abstract final class ReceiptShare {
+  // TODO(board #283): share the POST /rides/{id}/receipt/share link with the text when it returns the website /r/receipts/{token} link
   static Future<void> share(HistoryDetail detail) {
     return SharePlus.instance.share(ShareParams(text: textOf(detail), subject: 'My Sanga receipt'));
   }

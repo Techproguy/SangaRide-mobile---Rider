@@ -103,6 +103,9 @@ class HistoryItem {
       ride.objectOrNull('delivery')?.strOrNull('stage') == _returnedCode;
 
   factory HistoryItem.fromGroupRide(JsonReader ride) => HistoryItem(
+    memberName: ride.strOrNull('memberName') ?? ride.objectOrNull('member')?.strOrNull('name'),
+    // TODO(board #289): drop the business.purpose fallback when group rides send purpose
+    purpose: ride.strOrNull('purpose') ?? ride.objectOrNull('business')?.strOrNull('purpose'),
     id: ride.str('id'),
     kind: HistoryKind.fromCode(ride.strOrNull('kind')),
     status: HistoryStatus.fromCode(ride.strOrNull('status')),

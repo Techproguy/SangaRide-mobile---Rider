@@ -150,6 +150,11 @@ sealed class RideFor {
   String? get detail;
 
   Map<String, dynamic> get bookingJson;
+
+  bool get chargesGroupWallet => switch (this) {
+    RideForFamily() || RideForBusiness() => true,
+    RideForMe() || RideForSomeone() => false,
+  };
 }
 
 final class RideForMe extends RideFor {
