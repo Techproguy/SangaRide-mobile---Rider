@@ -104,8 +104,7 @@ class HistoryItem {
 
   factory HistoryItem.fromGroupRide(JsonReader ride) => HistoryItem(
     memberName: ride.strOrNull('memberName') ?? ride.objectOrNull('member')?.strOrNull('name'),
-    // TODO(board #289): drop the business.purpose fallback when group rides send purpose
-    purpose: ride.strOrNull('purpose') ?? ride.objectOrNull('business')?.strOrNull('purpose'),
+    purpose: _readable(ride.strOrNull('purpose')),
     id: ride.str('id'),
     kind: HistoryKind.fromCode(ride.strOrNull('kind')),
     status: HistoryStatus.fromCode(ride.strOrNull('status')),
@@ -125,6 +124,12 @@ class HistoryItem {
   final RideCategory category;
   final DateTime occurredAt;
   final HistoryRoute route;
+  static String? _readable(String? purpose) {
+    if (purpose == null || !RegExp(r'^[a-z]+(_[a-z]+)+$').hasMatch(purpose)) return purpose;
+    final spaced = purpose.replaceAll('_', ' ');
+    return '${spaced[0].toUpperCase()}${spaced.substring(1)}';
+  }
+
   final Money fare;
   final bool isReturned;
   final String? itemName;

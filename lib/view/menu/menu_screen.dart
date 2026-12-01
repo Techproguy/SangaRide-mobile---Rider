@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -28,7 +30,9 @@ class MenuScreen extends StatelessWidget {
       title: entry.label,
       subtitle: text,
       accessory: entry.trailing,
-      onTap: () => context.push(entry.route),
+      onTap: () {
+        unawaited(context.push(entry.route));
+      },
     );
     return subtitle == null ? build(null) : Obx(() => build(subtitle()));
   }

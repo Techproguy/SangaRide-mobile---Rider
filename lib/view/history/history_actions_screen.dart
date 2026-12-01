@@ -19,6 +19,7 @@ class HistoryActionsScreen extends StatefulWidget {
 
 class _HistoryActionsScreenState extends State<HistoryActionsScreen> {
   final _history = Get.find<RideHistoryController>();
+  bool _isSharing = false;
 
   @override
   void initState() {
@@ -38,10 +39,14 @@ class _HistoryActionsScreenState extends State<HistoryActionsScreen> {
   }
 
   Future<void> _share(HistoryDetail detail) async {
+    if (_isSharing) return;
+    setState(() => _isSharing = true);
     try {
       await ReceiptShare.share(detail);
     } on Object {
       if (mounted) SangaToast.show('We couldn’t share your receipt. Give it another go.', tone: SangaToastTone.error);
+    } finally {
+      if (mounted) setState(() => _isSharing = false);
     }
   }
 
@@ -126,7 +131,7 @@ class _HistoryActionsScreenState extends State<HistoryActionsScreen> {
         for (final action in actions)
           HistoryActionRow(
             action: action,
-            isBusy: driverAction != null && action != HistoryAction.shareReceipt,
+            isBusy: action == HistoryAction.shareReceipt ? _isSharing : driverAction != null,
             onTap: () => _run(action, detail),
           ),
       ],

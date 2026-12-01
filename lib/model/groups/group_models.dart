@@ -181,10 +181,12 @@ class GroupDetail {
     final seen = <String>{};
     return [
       for (final ride in recentRides)
-        if (ride.purpose case final purpose? when seen.add(purpose)) purpose,
+        if (ride.purpose case final purpose? when seen.add(_purposeKey(purpose))) purpose,
     ];
   }
 }
+
+String _purposeKey(String purpose) => purpose.trim().toLowerCase().replaceAll('_', ' ');
 
 enum ApprovalStatus {
   pending('pending'),
