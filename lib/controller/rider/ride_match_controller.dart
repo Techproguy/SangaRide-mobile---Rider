@@ -408,6 +408,7 @@ class RideMatchController extends GetxController {
   }
 
   Future<bool> cancelRequest() async {
+    // TODO(board #289): withdraw the pending approval on the server when a member cancel route exists
     if (state is MatchAwaitingApproval) {
       abandon();
       return true;
