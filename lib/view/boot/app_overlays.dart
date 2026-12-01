@@ -56,29 +56,20 @@ class _AppOverlaysState extends State<AppOverlays> {
   Widget build(BuildContext context) {
     return SangaTopOverlayHost(
       content: widget.child,
-      overlay: Material(
+      floating: Material(
         type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SangaConnectionBanner(
-              state: _connectivity.bannerState,
-              onShownChanged: (shown) => _connectivity.bannerShown.value = shown,
+        child: SangaConnectionBanner(state: _connectivity.bannerState),
+      ),
+      reserved: Material(
+        type: MaterialType.transparency,
+        child: ValueListenableBuilder<String>(
+          valueListenable: _path,
+          builder: (context, path, _) => Obx(
+            () => SangaLiveActivityBar(
+              activities: LiveActivities.from(_restore.meStateRx.value, path),
+              onTap: _openActivity,
             ),
-            ValueListenableBuilder<bool>(
-              valueListenable: _connectivity.bannerShown,
-              builder: (context, isBannerShown, _) => ValueListenableBuilder<String>(
-                valueListenable: _path,
-                builder: (context, path, _) => Obx(
-                  () => SangaLiveActivityBar(
-                    avoidStatusBar: !isBannerShown,
-                    activities: LiveActivities.from(_restore.meStateRx.value, path),
-                    onTap: _openActivity,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
