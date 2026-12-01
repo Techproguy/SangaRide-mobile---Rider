@@ -9,6 +9,8 @@ import 'package:sanga_ride/core/constants.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaToast, SangaToastTone;
 import 'package:sanga_ride_core/sanga_ride_core.dart';
+import 'package:sanga_app_check/sanga_app_check.dart';
+import 'package:sanga_ride/core/api/send_codes.dart';
 
 export 'package:sanga_ride/core/api/error_handling.dart';
 export 'package:sanga_ride_core/sanga_ride_core.dart' show IdempotencyKey, RequestProfile, UploadRef;
@@ -30,6 +32,7 @@ class ApiService extends GetxService {
         healthPath: AppEndpoints.health,
         signedOutPaths: const {AppEndpoints.config},
         logBodies: kDebugMode,
+        extraInterceptors: [AppCheckInterceptor(SendCodes.routes)],
       ),
     );
   }
@@ -158,6 +161,7 @@ class ApiService extends GetxService {
     try {
       return await call();
     } on ApiException catch (error) {
+      SendCodes.noteRefusal(error);
       if (!suppress) _announce(endpoint, error);
       rethrow;
     }

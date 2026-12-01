@@ -2,6 +2,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/core/copy/common_copy.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
+import 'package:sanga_ride/core/api/send_codes.dart';
 
 enum AccountProblem {
   connection(SangaCommonCopy.unreachableTryAgain),
@@ -22,6 +23,7 @@ enum AccountProblem {
   cameraDenied('Camera is switched off. Allow it in Settings to take a photo.'),
   photosDenied('Photos are switched off. Allow them in Settings to pick one.'),
   noCamera('There’s no camera on this phone. Choose a photo from your gallery instead.'),
+  updateRequired('', code: ServerCode.appCheckRequired),
   activeTrip(
     'You have a trip in progress. Finish it first, then you can delete your account.',
     code: ServerCode.activeTrip,
@@ -33,6 +35,7 @@ enum AccountProblem {
   final String? code;
 
   String get message {
+    if (this == updateRequired) return SendCodes.updateMessage;
     final age = ServerConfig.current.minimumRiderAge;
     return this == tooYoung && age != null ? 'You need to be at least $age to ride with Sanga.' : _message;
   }

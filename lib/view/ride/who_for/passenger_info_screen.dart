@@ -81,7 +81,9 @@ class _PassengerInfoScreenState extends State<PassengerInfoScreen> {
   }
 
   bool _isTransient(PassengerFailure failure) =>
-      failure == PassengerFailure.connection || failure == PassengerFailure.unknown;
+      failure == PassengerFailure.connection ||
+      failure == PassengerFailure.unknown ||
+      failure == PassengerFailure.updateRequired;
 
   @override
   Widget build(BuildContext context) {

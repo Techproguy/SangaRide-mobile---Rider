@@ -3,6 +3,7 @@ import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
 import 'package:sanga_ride/model/ride/server_deadline.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
+import 'package:sanga_ride/core/api/send_codes.dart';
 
 enum RideForKind {
   me('Me', 'You’re the one riding'),
@@ -39,14 +40,17 @@ enum PassengerFailure {
   ),
   ownNumber('own_number', 'That’s your own number. Pick Me instead.', needsNewCode: false),
   invalidPhone(ServerCode.invalidPhone, 'We can’t text that number. Check it and try again.', needsNewCode: false),
+  updateRequired(ServerCode.appCheckRequired, '', needsNewCode: false),
   connection('connection', SangaCommonCopy.offlineAnotherGo, needsNewCode: false),
   unknown('unknown', SangaCommonCopy.serverTrouble, needsNewCode: false);
 
-  const PassengerFailure(this.code, this.message, {required this.needsNewCode});
+  const PassengerFailure(this.code, this._message, {required this.needsNewCode});
 
   final String code;
-  final String message;
+  final String _message;
   final bool needsNewCode;
+
+  String get message => this == updateRequired ? SendCodes.updateMessage : _message;
 
   static PassengerFailure fromCode(String? code) => enumByCode(
     values,

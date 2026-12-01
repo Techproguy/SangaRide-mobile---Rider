@@ -1,4 +1,7 @@
+import 'package:sanga_app_check/sanga_app_check.dart';
+
 abstract final class ServerCode {
+  static const String appCheckRequired = appCheckRequiredCode;
   static const String validationFailed = 'validation_failed';
   static const String tooManyAttempts = 'too_many_attempts';
   static const String tokenExpired = 'token_expired';

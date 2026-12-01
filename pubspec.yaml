@@ -11,6 +11,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  sanga_app_check:
+    path: ../sanga-ride-building-blocks/packages/sanga_app_check
   sanga_ride_ui:
     path: ../sanga-ride-building-blocks/packages/sanga_ride_ui
   sanga_ride_maps:

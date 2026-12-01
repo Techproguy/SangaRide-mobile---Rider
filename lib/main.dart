@@ -12,6 +12,7 @@ import 'package:sanga_ride/view/boot/startup_error_app.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show SessionEndReason, SessionHub, navigatorKey;
 import 'package:sanga_ride_crash/sanga_ride_crash.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
+import 'package:sanga_app_check/sanga_app_check.dart';
 
 void main() {
   unawaited(SangaCrash.guard(_start));
@@ -20,6 +21,7 @@ void main() {
 Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SangaCrash.install();
+  await activateAppCheck();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await _launch();
 }
