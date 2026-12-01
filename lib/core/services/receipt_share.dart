@@ -22,14 +22,19 @@ abstract final class ReceiptShare {
   }
 
   static Future<String> _linkFor(String rideId) async {
-    final response = await Get.find<ApiService>().post(
-      AppEndpoints.receiptShareOf(rideId),
-      suppressErrorToast: true,
-    );
-    return JsonReader.of(response.dataMapOrEmpty).str('url');
+    try {
+      final response = await Get.find<ApiService>().post(
+        AppEndpoints.receiptShareOf(rideId),
+        suppressErrorToast: true,
+      );
+      return JsonReader.of(response.dataMapOrEmpty).str('url');
+    } on Object {
+      return '';
+    }
   }
 
-  static String _withLink(String text, String link) => '$text\n\nView or print your receipt: $link';
+  static String _withLink(String text, String link) =>
+      link.isEmpty ? text : '$text\n\nView or print your receipt: $link';
 
   static String textOfTrip(TripReceipt receipt) {
     final lines = [
