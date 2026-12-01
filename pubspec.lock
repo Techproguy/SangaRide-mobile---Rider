@@ -1034,6 +1034,13 @@ packages:
       relative: true
     source: path
     version: "0.0.1"
+  sanga_location_status:
+    dependency: "direct main"
+    description:
+      path: "../sanga-ride-building-blocks/packages/sanga_location_status"
+      relative: true
+    source: path
+    version: "0.0.1"
   sanga_ride_core:
     dependency: "direct main"
     description:

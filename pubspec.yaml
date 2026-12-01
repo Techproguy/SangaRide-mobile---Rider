@@ -15,6 +15,8 @@ dependencies:
     path: ../sanga-ride-building-blocks/packages/sanga_ride_ui
   sanga_ride_maps:
     path: ../sanga-ride-building-blocks/packages/sanga_ride_maps
+  sanga_location_status:
+    path: ../sanga-ride-building-blocks/packages/sanga_location_status
   sanga_ride_core:
     path: ../sanga-ride-building-blocks/packages/sanga_ride_core
   sanga_ride_push:

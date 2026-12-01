@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:sanga_location_status/sanga_location_status.dart';
 
 enum LocationStatus { granted, serviceDisabled, denied, deniedForever, error }
 
@@ -29,14 +30,21 @@ class LocationService {
 
   Future<LocationResult> _resolve({required bool mayPrompt}) async {
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        return const LocationResult(LocationStatus.serviceDisabled);
-      }
+      var status = await SangaLocationStatusReader.read();
+      if (status.isUnknown) return const LocationResult(LocationStatus.error);
+      if (status.isServiceOff) return const LocationResult(LocationStatus.serviceDisabled);
 
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied && mayPrompt) permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) return const LocationResult(LocationStatus.denied);
-      if (permission == LocationPermission.deniedForever) return const LocationResult(LocationStatus.deniedForever);
+      if (status.authorization == SangaLocationAuthorization.notDetermined && mayPrompt) {
+        await Geolocator.requestPermission();
+        status = await SangaLocationStatusReader.read();
+        if (status.isUnknown) return const LocationResult(LocationStatus.error);
+      }
+      final refusal = switch (status.authorization) {
+        SangaLocationAuthorization.notDetermined => LocationStatus.denied,
+        SangaLocationAuthorization.denied || SangaLocationAuthorization.restricted => LocationStatus.deniedForever,
+        _ => null,
+      };
+      if (refusal != null) return LocationResult(refusal);
 
       final position = await _bestFix();
       if (position == null) return const LocationResult(LocationStatus.error);

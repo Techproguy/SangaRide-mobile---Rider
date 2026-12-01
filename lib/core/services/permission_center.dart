@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:permission_handler/permission_handler.dart' as handler;
 import 'package:sanga_ride/core/storage_keys.dart';
+import 'package:sanga_location_status/sanga_location_status.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show AppLifecycle;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -94,7 +95,7 @@ class PermissionCenter extends GetxService {
   }
 
   Future<PermissionAccess> check(PermissionKind kind) async {
-    final access = await _read(kind);
+    final access = await _read(kind) ?? statusRx(kind).value;
     statusRx(kind).value = access;
     return access;
   }
@@ -163,7 +164,7 @@ class PermissionCenter extends GetxService {
     }
   }
 
-  Future<PermissionAccess> _read(PermissionKind kind) {
+  Future<PermissionAccess?> _read(PermissionKind kind) {
     return switch (kind) {
       PermissionKind.location => _readLocation(),
       PermissionKind.camera => _readHandler(handler.Permission.camera),
@@ -172,17 +173,17 @@ class PermissionCenter extends GetxService {
     };
   }
 
-  Future<PermissionAccess> _readLocation() async {
-    final permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.deniedForever) {
-      final isRestricted = await handler.Permission.locationWhenInUse.status.isRestricted;
-      return isRestricted ? PermissionAccess.restricted : PermissionAccess.permanentlyDenied;
-    }
-    if (permission == LocationPermission.denied || permission == LocationPermission.unableToDetermine) {
-      return PermissionAccess.denied;
-    }
-    if (!await Geolocator.isLocationServiceEnabled()) return PermissionAccess.serviceOff;
-    return permission == LocationPermission.always ? PermissionAccess.granted : PermissionAccess.grantedWhileInUse;
+  Future<PermissionAccess?> _readLocation() async {
+    final status = await SangaLocationStatusReader.read();
+    final access = switch (status.authorization) {
+      null => null,
+      SangaLocationAuthorization.notDetermined => PermissionAccess.denied,
+      SangaLocationAuthorization.denied => PermissionAccess.permanentlyDenied,
+      SangaLocationAuthorization.restricted => PermissionAccess.restricted,
+      SangaLocationAuthorization.whenInUse => PermissionAccess.grantedWhileInUse,
+      SangaLocationAuthorization.always => PermissionAccess.granted,
+    };
+    return access != null && access.isUsable && status.isServiceOff ? PermissionAccess.serviceOff : access;
   }
 
   Future<PermissionAccess> _readHandler(handler.Permission permission) async {
