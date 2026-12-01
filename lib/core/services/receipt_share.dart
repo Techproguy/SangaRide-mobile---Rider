@@ -1,18 +1,35 @@
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:sanga_ride/core/api/api.dart';
+import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/model/history/history_detail.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
 import 'package:sanga_ride/model/trip/wrapup/receipt.dart';
+import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:share_plus/share_plus.dart';
 
 abstract final class ReceiptShare {
-  // TODO(board #283): share the POST /rides/{id}/receipt/share link with the text when it returns the website /r/receipts/{token} link
-  static Future<void> share(HistoryDetail detail) {
-    return SharePlus.instance.share(ShareParams(text: textOf(detail), subject: 'My Sanga receipt'));
+  static Future<void> share(HistoryDetail detail) async {
+    final link = await _linkFor(detail.id);
+    await SharePlus.instance.share(ShareParams(text: _withLink(textOf(detail), link), subject: 'My Sanga receipt'));
   }
 
-  static Future<void> shareTrip(TripReceipt receipt) {
-    return SharePlus.instance.share(ShareParams(text: textOfTrip(receipt), subject: 'My Sanga receipt'));
+  static Future<void> shareTrip(String rideId, TripReceipt receipt) async {
+    final link = await _linkFor(rideId);
+    await SharePlus.instance.share(
+      ShareParams(text: _withLink(textOfTrip(receipt), link), subject: 'My Sanga receipt'),
+    );
   }
+
+  static Future<String> _linkFor(String rideId) async {
+    final response = await Get.find<ApiService>().post(
+      AppEndpoints.receiptShareOf(rideId),
+      suppressErrorToast: true,
+    );
+    return JsonReader.of(response.dataMapOrEmpty).str('url');
+  }
+
+  static String _withLink(String text, String link) => '$text\n\nView or print your receipt: $link';
 
   static String textOfTrip(TripReceipt receipt) {
     final lines = [

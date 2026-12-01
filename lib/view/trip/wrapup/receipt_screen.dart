@@ -33,7 +33,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
 
   Future<void> _share(TripReceipt receipt) async {
     try {
-      await ReceiptShare.shareTrip(receipt);
+      await ReceiptShare.shareTrip(widget.tripId, receipt);
     } catch (_) {
       SangaToast.show('We couldn’t share your receipt. Give it another go.', tone: SangaToastTone.error);
     }
