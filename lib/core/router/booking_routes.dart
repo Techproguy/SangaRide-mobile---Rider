@@ -7,6 +7,7 @@ import 'package:sanga_ride/view/airport/arrival_details_screen.dart';
 import 'package:sanga_ride/view/airport/flight_details_screen.dart';
 import 'package:sanga_ride/view/airport/flight_found_screen.dart';
 import 'package:sanga_ride/view/airport/flight_tracking_screen.dart';
+import 'package:sanga_ride/view/ride/assist_help_screen.dart';
 import 'package:sanga_ride/view/ride/hourly_hours_screen.dart';
 import 'package:sanga_ride/view/ride/intercity_screen.dart';
 import 'package:sanga_ride/view/ride/repeat_setup_screen.dart';
@@ -19,6 +20,7 @@ import 'package:sanga_ride_core/sanga_ride_core.dart';
 abstract final class BookingRoutes {
   static const String intercity = '/ride/intercity';
   static const String hourlyHours = '/ride/hours';
+  static const String assistHelp = '/ride/assist-help';
   static const String repeatSetup = '/ride/repeat';
   static const String roundTripReturn = '/ride/return';
   static const String scheduledRides = '/rides/scheduled';
@@ -65,13 +67,16 @@ abstract final class BookingRoutes {
     TripType.airport => SangaRoutes.tripType,
   };
 
-  static String afterOptions(TripType type) => switch (type) {
+  static String afterOptions(TripType type, {bool isAssist = false}) => switch (type) {
     TripType.hourly => hourlyHours,
     TripType.delivery => DeliveryRoutes.review,
-    TripType.oneWay || TripType.roundTrip || TripType.intercity || TripType.airport => SangaRoutes.ridePreferences,
+    TripType.oneWay ||
+    TripType.roundTrip ||
+    TripType.intercity ||
+    TripType.airport => isAssist ? assistHelp : SangaRoutes.ridePreferences,
   };
 
-  static const String afterHours = SangaRoutes.ridePreferences;
+  static String afterHours({bool isAssist = false}) => isAssist ? assistHelp : SangaRoutes.ridePreferences;
 
   static String afterFare(TripType type) => switch (type) {
     TripType.intercity || TripType.airport => SangaRoutes.rideReview,
@@ -88,6 +93,7 @@ abstract final class BookingRoutes {
   static final List<RouteBase> all = [
     GoRoute(path: intercity, builder: (context, state) => const IntercityScreen()),
     GoRoute(path: hourlyHours, builder: (context, state) => const HourlyHoursScreen()),
+    GoRoute(path: assistHelp, builder: (context, state) => const AssistHelpScreen()),
     GoRoute(path: repeatSetup, builder: (context, state) => const RepeatSetupScreen()),
     GoRoute(path: roundTripReturn, builder: (context, state) => const RoundTripReturnScreen()),
     GoRoute(path: scheduledRides, builder: (context, state) => const ScheduledRidesScreen()),

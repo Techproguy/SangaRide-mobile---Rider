@@ -11,8 +11,11 @@ import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/booking.dart';
 import 'package:sanga_ride/view/airport/widgets/airport_review_lines.dart';
+import 'package:sanga_ride/view/ride/assist_copy.dart';
 import 'package:sanga_ride/view/airport/widgets/flight_summary_card.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
+import 'package:sanga_ride/core/services/rider_config.dart';
+import 'package:sanga_ride/view/ride/widgets/assist_review_widgets.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_review_cards.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_policy_notice.dart';
@@ -127,6 +130,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
               ),
               if (ride.option case final option?) _vehicleCard(ride, option),
               const RideForSummaryRow(),
+              const AssistFreeWaitNotice(),
               if (Get.find<RideForController>().rideFor case RideForFamily(:final member))
                 FamilyPaidByRow(familyName: member.groupName),
               if (ride.estimate?.policy case final policy? when !policy.inPolicy)
@@ -141,8 +145,17 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
                     SangaFareLine('Pricing', pricing.label),
                     ..._tripLines(context, ride),
                     SangaFareLine('Preferences', _preferencesLabel(ride.preferences)),
+                    ...assistReviewLines(ride),
                     if (ride.preferences.driverLanguage != const RidePreferences().driverLanguage)
-                      SangaFareLine('Driver language', ride.preferences.driverLanguage),
+                      SangaFareLine(
+                        'Driver language',
+                        RiderConfig.ridePreferences.value.languageLabel(ride.preferences.driverLanguage),
+                      ),
+                    if (ride.preferences.music != RidePreferences.noMusicPreference)
+                      SangaFareLine(
+                        AssistCopy.musicTitle,
+                        RiderConfig.ridePreferences.value.musicLabel(ride.preferences.music),
+                      ),
                   ],
                   totalLabel: switch ((pricing.isNegotiated, ride.timing)) {
                     (true, _) => 'YOUR FAIR FARE OFFER',

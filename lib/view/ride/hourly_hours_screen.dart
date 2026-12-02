@@ -39,7 +39,9 @@ class _HourlyHoursScreenState extends State<HourlyHoursScreen> {
       footer: Obx(
         () => SangaButton.primary(
           label: 'Confirm',
-          onPressed: _ride.hourlyCatalog == null ? null : () => context.push(BookingRoutes.afterHours),
+          onPressed: _ride.hourlyCatalog == null
+              ? null
+              : () => context.push(BookingRoutes.afterHours(isAssist: _ride.option?.isAssist ?? false)),
         ),
       ),
       children: [

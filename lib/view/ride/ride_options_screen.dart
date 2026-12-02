@@ -2,9 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
+import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/model/ride/ride_load_problem.dart';
+import 'package:sanga_ride/view/ride/assist_copy.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -18,9 +23,11 @@ class RideOptionsScreen extends StatefulWidget {
 
 class _RideOptionsScreenState extends State<RideOptionsScreen> {
   static const _skeletonCount = 6;
-  static const double _tooSmallOpacity = 0.4;
+  static const double _dimmedOpacity = 0.4;
+  static const String _familyHintSeenKey = 'assist_family_hint_seen';
 
   final _ride = Get.find<RideRequestController>();
+  bool? _showsFamilyHint;
 
   @override
   void initState() {
@@ -37,7 +44,7 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
           label: 'Confirm',
           onPressed: _ride.option == null || !_ride.fitsGroup(_ride.option!)
               ? null
-              : () => context.push(BookingRoutes.afterOptions(_ride.tripType)),
+              : () => context.push(BookingRoutes.afterOptions(_ride.tripType, isAssist: _ride.option!.isAssist)),
         ),
       ),
       children: [
@@ -68,31 +75,46 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
       );
     }
     final booking = _ride.airportBooking;
-    final hasTooSmall = booking != null && _ride.options.any((option) => !_ride.fitsGroup(option));
+    final hasTooSmall = booking != null && _ride.availableOptions.any((option) => !_ride.fitsGroup(option));
     return Column(
       spacing: SangaSpacing.md,
       children: [
+        if (_showsFamilyHint ??= _shouldHintFamily())
+          const SangaNotice(message: AssistCopy.familyHint, tone: SangaTone.neutral, icon: Icons.info_outline_rounded),
         if (hasTooSmall)
           SangaNotice(
             message: 'Some rides are too small for ${booking.details.passengersLabel}.',
             tone: SangaTone.neutral,
             icon: Icons.info_outline_rounded,
           ),
-        for (final option in _ride.options)
-          Opacity(
-            opacity: _ride.fitsGroup(option) ? 1 : _tooSmallOpacity,
-            child: SangaVehicleCard(
-              image: option.category.image,
-              name: option.name,
-              description: option.description,
-              seats: option.seats,
-              price: _ride.priceLabel(option),
-              isPriceLoading: _ride.isPricing(option),
-              isSelected: _ride.option?.id == option.id,
-              onTap: _ride.fitsGroup(option) ? () => _ride.selectOption(option) : null,
-            ),
-          ),
+        for (final option in _ride.options) _vehicleCard(option),
       ],
     );
+  }
+
+  Widget _vehicleCard(RideOption option) {
+    final isSelectable = option.isAvailable && _ride.fitsGroup(option);
+    return Opacity(
+      opacity: isSelectable ? 1 : _dimmedOpacity,
+      child: SangaVehicleCard(
+        image: option.category.image,
+        name: option.name,
+        description: option.isAvailable ? option.description : RideClassCopy.unavailable,
+        seats: option.seats,
+        price: option.isAvailable ? _ride.priceLabel(option) : '',
+        isPriceLoading: option.isAvailable && _ride.isPricing(option),
+        isSelected: _ride.option?.id == option.id,
+        onTap: isSelectable ? () => _ride.selectOption(option) : null,
+      ),
+    );
+  }
+
+  bool _shouldHintFamily() {
+    final isForFamily = Get.find<RideForController>().rideFor.kind == RideForKind.family;
+    final box = GetStorage();
+    if (!isForFamily || !_ride.availableOptions.any((option) => option.isAssist)) return false;
+    if (box.read<bool>(_familyHintSeenKey) ?? false) return false;
+    unawaited(box.write(_familyHintSeenKey, true));
+    return true;
   }
 }

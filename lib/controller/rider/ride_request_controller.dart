@@ -380,7 +380,7 @@ class RideRequestController extends GetxController {
   }
 
   void selectOption(RideOption option) {
-    if (option.id == _optionId.value) return;
+    if (option.id == _optionId.value || !option.isAvailable) return;
     _optionId.value = option.id;
     if (!option.isAssist) _assistance.value = null;
     _clearQuote();
@@ -491,7 +491,7 @@ class RideRequestController extends GetxController {
     try {
       final response = await _api.get(AppEndpoints.rideOptions, suppressErrorToast: true);
       final loaded = JsonReader.of({'options': (response.data as Map)['data']}).listOf('options', RideOption.fromJson);
-      _options.assignAll(loaded.where((option) => option.isAvailable));
+      _options.assignAll(loaded);
       _optionsLoadedAt = DateTime.now();
       _loadHourlyIfMissing();
       _preselectOption();
