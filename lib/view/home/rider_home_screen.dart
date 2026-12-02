@@ -24,7 +24,9 @@ import 'package:sanga_ride/model/places/saved_place.dart';
 import 'package:sanga_ride/view/airport/airport_entry.dart';
 import 'package:sanga_ride/view/delivery/send/delivery_entry.dart';
 import 'package:sanga_ride/view/home/widgets/home_panel.dart';
+import 'package:sanga_ride/view/home/restricted_actions.dart';
 import 'package:sanga_ride/view/home/widgets/map_top_bar.dart';
+import 'package:sanga_ride/view/home/widgets/restricted_panel.dart';
 import 'package:sanga_ride/view/notifications/widgets/notification_bell.dart';
 import 'package:sanga_ride/view/widgets/map/place_marker.dart';
 import 'package:sanga_ride/view/widgets/widgets.dart';
@@ -45,6 +47,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
   final _map = Get.find<MapController>();
   final _notifications = Get.find<NotificationsController>();
   final _restore = Get.find<SessionRestore>();
+  final _users = Get.find<UserController>();
   Set<Marker> _markers = const {};
   Worker? _placeWorker;
 
@@ -183,7 +186,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = Get.find<UserController>().user;
+    final user = _users.user;
     return AnnotatedRegion(
       value: SangaSystemUi.onLight,
       child: Scaffold(
@@ -208,8 +211,19 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
               Positioned.fill(
                 child: SangaMapSheet(
                   onVisibleHeightChanged: _onSheetHeight,
-                  child: Obx(
-                    () => HomePanel(
+                  child: Obx(() {
+                    final restriction = _users.user?.restriction;
+                    if (restriction != null) {
+                      return RestrictedPanel(
+                        restriction: restriction,
+                        owed: _users.user?.outstandingBalance,
+                        onAppeal: () => RestrictedActions.appeal(context),
+                        onSupport: () => RestrictedActions.support(context),
+                        onOwed: () =>
+                            unawaited(RestrictedActions.whatYouOwe(context, _users.user!.outstandingBalance!)),
+                      );
+                    }
+                    return HomePanel(
                       isLocked: _restore.isRestoring,
                       home: _home.home,
                       work: _home.work,
@@ -221,8 +235,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
                       onBookForSomeone: _bookForSomeone,
                       onAirport: () => openAirportRides(context),
                       onPromo: () => _search(category: RideCategory.lux),
-                    ),
-                  ),
+                    );
+                  }),
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/account/account_controller.dart';
+import 'package:sanga_ride/controller/rider/account/appeal_controller.dart';
 import 'package:sanga_ride/controller/rider/account/notification_preferences_controller.dart';
 import 'package:sanga_ride/controller/rider/account/notifications_controller.dart';
 import 'package:sanga_ride/controller/rider/account/phone_change_controller.dart';
@@ -11,6 +12,7 @@ import 'package:sanga_ride/controller/rider/support/support_tickets_controller.d
 
 void registerAccountControllers() {
   Get.lazyPut(() => AccountController(), fenix: true);
+  Get.lazyPut(() => AppealController(), fenix: true);
   Get.lazyPut(() => PhoneChangeController(), fenix: true);
   Get.lazyPut(() => NotificationsController(), fenix: true);
   Get.lazyPut(() => NotificationPreferencesController(), fenix: true);
@@ -22,6 +24,7 @@ void registerAccountControllers() {
 }
 
 void resetAccountAreaControllers() {
+  Get.delete<AppealController>(force: true);
   Get.delete<NotificationsController>(force: true);
   Get.delete<NotificationPreferencesController>(force: true);
   Get.delete<VerificationController>(force: true);

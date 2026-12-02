@@ -1,3 +1,4 @@
+import 'package:sanga_ride/model/account/account_restriction.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
 enum OnboardingStep {
@@ -48,6 +49,7 @@ class MeState {
     this.pendingTopUps = const [],
     this.onboardingStep,
     this.serverTime,
+    this.standing,
   });
 
   factory MeState.fromEnvelope(Object? body) {
@@ -69,6 +71,8 @@ class MeState {
       ),
       onboardingStep: OnboardingStep.tryFromCode(data.objectOrNull('onboarding')?.strOrNull('nextStep')),
       serverTime: data.timeOrNull('serverTime'),
+      // TODO(board #290): confirm /me/state carries status, restriction and outstandingBalance, else the profile fetch stays the only source
+      standing: AccountStanding.tryFromReader(data),
     );
   }
 
@@ -80,6 +84,7 @@ class MeState {
   final List<PendingTopUp> pendingTopUps;
   final OnboardingStep? onboardingStep;
   final DateTime? serverTime;
+  final AccountStanding? standing;
 
   static T? _tryRead<T>(JsonReader data, String key, T Function(JsonReader item) parse) {
     final item = data.objectOrNull(key);

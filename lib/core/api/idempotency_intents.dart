@@ -1,5 +1,7 @@
 abstract final class IdempotencyIntent {
+  static const String appeal = 'appeal';
   static const String blockDriver = 'block-driver';
+  static const String dataExport = 'data-export';
   static const String cancelScheduledRide = 'cancel-scheduled-ride';
   static const String confirmDriver = 'confirm-driver';
   static const String editSeries = 'edit-series';

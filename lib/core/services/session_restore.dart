@@ -176,7 +176,16 @@ class SessionRestore extends GetxService {
     _meState.value = state;
     _restoreFailed.value = false;
     _pendingRideRequestId.value = state.activeRideRequest?.id;
+    unawaited(_syncStanding(state));
     _openLateBoot(state);
+  }
+
+  Future<void> _syncStanding(MeState state) async {
+    final users = Get.find<UserController>();
+    final user = users.user;
+    final standing = state.standing;
+    if (standing != null && user != null) return users.setUser(user.withStanding(standing));
+    if (user?.isRestricted ?? false) await users.fetchMe();
   }
 
   void _loadProfileIfOnboarded(MeState state) {

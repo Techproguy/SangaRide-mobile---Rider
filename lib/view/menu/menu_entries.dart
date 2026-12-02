@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sanga_ride/controller/rider/account/data_export.dart';
 import 'package:sanga_ride/controller/rider/groups/groups_controller.dart';
+import 'package:sanga_ride/controller/shared/user_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
 import 'package:sanga_ride/core/router/group_routes.dart';
 import 'package:sanga_ride/core/router/history_routes.dart';
@@ -10,6 +14,7 @@ import 'package:sanga_ride/core/router/safety_routes.dart';
 import 'package:sanga_ride/core/router/support_routes.dart';
 import 'package:sanga_ride/core/router/verification_routes.dart';
 import 'package:sanga_ride/model/groups/group_kind.dart';
+import 'package:sanga_ride/core/copy/restriction_copy.dart';
 import 'package:sanga_ride/view/groups/group_copy.dart';
 import 'package:sanga_ride/view/groups/widgets/group_menu_trailing.dart';
 import 'package:sanga_ride/view/notifications/notification_copy.dart';
@@ -17,23 +22,27 @@ import 'package:sanga_ride/view/notifications/widgets/notification_menu_badge.da
 import 'package:sanga_ride/view/verification/widgets/verification_menu_badge.dart';
 
 class MenuEntry {
-  const MenuEntry({required this.label, required this.icon, required this.route, this.trailing, this.subtitle});
+  const MenuEntry({required this.label, required this.icon, this.route, this.action, this.trailing, this.subtitle});
 
   final String label;
   final IconData icon;
-  final String route;
+  final String? route;
+  final VoidCallback? action;
   final Widget? trailing;
   final String? Function()? subtitle;
 }
 
 class MenuSection {
-  const MenuSection({required this.title, required this.entries});
+  const MenuSection({required this.title, required this.entries, this.isVisible});
 
   final String title;
   final List<MenuEntry> entries;
+  final bool Function()? isVisible;
 }
 
 abstract final class MenuEntries {
+  static bool get _isRestricted => Get.find<UserController>().user?.isRestricted ?? false;
+
   static final List<MenuSection> sections = [
     MenuSection(
       title: 'Rides',
@@ -45,6 +54,7 @@ abstract final class MenuEntries {
     ),
     MenuSection(
       title: 'Groups',
+      isVisible: () => !_isRestricted,
       entries: [
         MenuEntry(
           label: 'Family',
@@ -77,6 +87,11 @@ abstract final class MenuEntries {
           icon: Icons.verified_outlined,
           route: VerificationRoutes.centre,
           trailing: const VerificationMenuBadge(),
+        ),
+        MenuEntry(
+          label: RestrictionCopy.downloadMyData,
+          icon: Icons.download_outlined,
+          action: () => unawaited(DataExport.request()),
         ),
       ],
     ),

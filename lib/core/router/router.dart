@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/core/router/routes.dart';
+import 'package:sanga_ride/core/services/account_gate.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride/view/widgets/widgets.dart';
 
@@ -20,7 +21,7 @@ class SangaRouter {
   );
 
   static String? _guard(BuildContext context, GoRouterState state) {
-    if (SessionStorage.tokens.hasSession) return null;
+    if (SessionStorage.tokens.hasSession) return AccountGate.redirectFor(state.uri.path);
     final isSignUpResume =
         state.uri.path == SangaRoutes.signUp && state.uri.queryParameters.containsKey(SangaRoutes.stepParam);
     if (isSignUpResume) return SangaRoutes.onboarding;
