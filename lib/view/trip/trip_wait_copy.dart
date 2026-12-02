@@ -13,6 +13,8 @@ extension TripWaitCopy on Trip {
   }
 
   String? arrivedWaitNotice(BuildContext context) {
+    final assistMinutes = ((assistFreeWait?.inSeconds ?? 0) / 60).round();
+    if (assistMinutes > 0) return 'Your driver will wait up to ${SangaPlural.count(assistMinutes, 'minute')} for free.';
     final wait = scheduledWait;
     if (wait != null) return _freeWaitSentence(context, wait);
     final minutes = freeWait.inMinutes;
