@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RideOptionLanguageRow extends StatelessWidget {
@@ -9,6 +10,7 @@ class RideOptionLanguageRow extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.subtitle,
   });
 
   static const double _menuWidth = 160;
@@ -16,9 +18,12 @@ class RideOptionLanguageRow extends StatelessWidget {
 
   final Widget leading;
   final String title;
+  final String? subtitle;
   final String value;
-  final List<String> options;
+  final List<RideChoice> options;
   final ValueChanged<String> onChanged;
+
+  String get _valueLabel => options.where((option) => option.code == value).firstOrNull?.label ?? value;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +33,16 @@ class RideOptionLanguageRow extends StatelessWidget {
         spacing: SangaSpacing.md,
         children: [
           leading,
-          Expanded(child: Text(title, style: SangaTextStyles.cardTitle)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: SangaSpacing.xxs,
+              children: [
+                Text(title, style: SangaTextStyles.cardTitle),
+                if (subtitle != null) Text(subtitle!, style: SangaTextStyles.cardSubtitle),
+              ],
+            ),
+          ),
           MenuAnchor(
             alignmentOffset: const Offset(0, SangaSpacing.xs),
             style: const MenuStyle(
@@ -47,22 +61,22 @@ class RideOptionLanguageRow extends StatelessWidget {
                     border: index == 0 ? null : const Border(top: BorderSide(color: SangaColors.cardBorder)),
                   ),
                   child: MenuItemButton(
-                    onPressed: () => onChanged(option),
+                    onPressed: () => onChanged(option.code),
                     style: ButtonStyle(
                       minimumSize: const WidgetStatePropertyAll(Size(_menuWidth, _optionHeight)),
                       padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: SangaSpacing.md)),
                       backgroundColor: WidgetStatePropertyAll(
-                        option == value ? SangaColors.primaryWash : Colors.transparent,
+                        option.code == value ? SangaColors.primaryWash : Colors.transparent,
                       ),
                     ),
-                    child: Text(option, style: SangaTextStyles.input),
+                    child: Text(option.label, style: SangaTextStyles.input),
                   ),
                 ),
             ],
             builder: (context, menu, _) => Semantics(
               button: true,
               expanded: menu.isOpen,
-              label: '$title, $value',
+              label: '$title, $_valueLabel',
               child: InkWell(
                 borderRadius: SangaRadii.digit,
                 onTap: () => menu.isOpen ? menu.close() : menu.open(),
@@ -72,7 +86,7 @@ class RideOptionLanguageRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: SangaSpacing.xxs,
                     children: [
-                      Text(value, style: SangaTextStyles.cardValue),
+                      Text(_valueLabel, style: SangaTextStyles.cardValue),
                       const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: SangaColors.textMuted),
                     ],
                   ),

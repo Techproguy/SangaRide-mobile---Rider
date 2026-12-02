@@ -3,7 +3,9 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/router/routes.dart';
+import 'package:sanga_ride/core/services/rider_config.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/view/ride/assist_copy.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_language_row.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -20,7 +22,14 @@ class RidePreferencesScreen extends StatelessWidget {
 
   static const _divider = Divider(height: 1, thickness: 1, color: SangaColors.cardBorder);
 
-  static const _languages = ['English', 'Yoruba', 'Igbo', 'Hausa', 'Pidgin'];
+  // TODO(board #328): drop the built in languages when GET /config sends ridePreferences.driverLanguages
+  static const List<RideChoice> _builtInLanguages = [
+    RideChoice(code: 'English', label: 'English'),
+    RideChoice(code: 'Yoruba', label: 'Yoruba'),
+    RideChoice(code: 'Igbo', label: 'Igbo'),
+    RideChoice(code: 'Hausa', label: 'Hausa'),
+    RideChoice(code: 'Pidgin', label: 'Pidgin'),
+  ];
 
   static final List<_Preference> _toggles = [
     (
@@ -69,6 +78,8 @@ class RidePreferencesScreen extends StatelessWidget {
       children: [
         Obx(() {
           final preferences = ride.preferences;
+          final options = RiderConfig.ridePreferences.value;
+          final languages = options.driverLanguages.isEmpty ? _builtInLanguages : options.driverLanguages;
           return Column(
             children: [
               for (final (index, toggle) in _toggles.indexed) ...[
@@ -82,11 +93,35 @@ class RidePreferencesScreen extends StatelessWidget {
                 ),
               ],
               _divider,
+              SangaToggleRow(
+                leading: const SangaIconBadge(child: Icon(Icons.accessibility_new_rounded)),
+                title: AssistCopy.serviceAnimalTitle,
+                subtitle: AssistCopy.serviceAnimalSubtitle,
+                value: preferences.serviceAnimal,
+                onChanged: (value) => ride.updatePreferences(preferences.copyWith(serviceAnimal: value)),
+              ),
+              if (preferences.serviceAnimal)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: SangaSpacing.md),
+                  child: Text(AssistCopy.consent, style: SangaTextStyles.caption),
+                ),
+              _divider,
+              if (options.music.isNotEmpty) ...[
+                RideOptionLanguageRow(
+                  leading: const SangaIconBadge(child: Icon(Icons.music_note_rounded)),
+                  title: AssistCopy.musicTitle,
+                  subtitle: AssistCopy.musicSubtitle,
+                  value: preferences.music,
+                  options: options.music,
+                  onChanged: (music) => ride.updatePreferences(preferences.copyWith(music: music)),
+                ),
+                _divider,
+              ],
               RideOptionLanguageRow(
                 leading: const SangaIconBadge(child: Icon(Icons.translate_rounded)),
                 title: 'Driver language',
                 value: preferences.driverLanguage,
-                options: _languages,
+                options: languages,
                 onChanged: (language) => ride.updatePreferences(preferences.copyWith(driverLanguage: language)),
               ),
             ],
