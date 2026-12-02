@@ -243,6 +243,7 @@ class Trip {
     this.returnFee,
     this.airport,
     this.delivery,
+    this.recipientLink,
     this.freeWait = Duration.zero,
     this.scheduledWait,
     this.hourlyMinutes,
@@ -290,6 +291,7 @@ class Trip {
           : reader.objectOrNull('package') == null
           ? null
           : _tryRead(() => TripDelivery.fromPackage(reader.object('package').raw, status: status)),
+      recipientLink: reader.objectOrNull('links')?.strOrNull('recipient'),
       freeWait: Duration(seconds: waiting?.intOr('freeWaitSeconds', 0) ?? 0),
       scheduledWait: ScheduledWait.maybeFrom(waiting ?? reader, pickupAt: _localTime(reader, 'scheduledFor')),
       hourlyMinutes: reader.intOrNull('hourlyDurationMin') ?? reader.objectOrNull('hourly')?.intOrNull('durationMin'),
@@ -373,6 +375,7 @@ class Trip {
   final Money? returnFee;
   final TripAirport? airport;
   final TripDelivery? delivery;
+  final String? recipientLink;
   final Duration freeWait;
   final ScheduledWait? scheduledWait;
   final int? hourlyMinutes;
@@ -413,6 +416,7 @@ class Trip {
       returnFee: returnFee,
       airport: airport,
       delivery: delivery,
+      recipientLink: recipientLink,
       freeWait: freeWait,
       scheduledWait: scheduledWait,
       hourlyMinutes: hourlyMinutes,

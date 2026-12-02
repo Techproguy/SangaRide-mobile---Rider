@@ -13,6 +13,7 @@ import 'package:sanga_ride/view/delivery/live/widgets/delivery_photo_strip.dart'
 import 'package:sanga_ride/view/delivery/live/widgets/delivery_timeline_entries.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_page_gate.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 class DeliveryTrackingScreen extends StatefulWidget {
   const DeliveryTrackingScreen({super.key, required this.tripId});
@@ -46,6 +47,8 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
     unawaited(context.push(route));
   }
 
+  Future<void> _shareLink(String link) => SharePlus.instance.share(ShareParams(text: link));
+
   @override
   Widget build(BuildContext context) {
     return TripPageGate(
@@ -74,6 +77,11 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                   if (trip.deliveryPhase case final DeliveryPhase phase) DeliveryLiveStatus(trip: trip, phase: phase),
                   SangaTimeline(entries: DeliveryTimelineEntries.of(delivery)),
                   DeliveryPhotoStrip(delivery: delivery),
+                  if (isLive && trip.recipientLink != null)
+                    SangaButton.outline(
+                      label: 'Share tracking link with ${delivery.recipient.firstName}',
+                      onPressed: () => unawaited(_shareLink(trip.recipientLink!)),
+                    ),
                 ],
               ),
           ],
