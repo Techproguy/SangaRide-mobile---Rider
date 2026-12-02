@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/place_search.dart';
+import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/core/copy/common_copy.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/widgets/place_search_results.dart';
@@ -42,6 +45,12 @@ class _PlaceSearchSheetState extends State<PlaceSearchSheet> {
 
   final _query = TextEditingController();
   late final _search = PlaceSearch(origin: widget.origin);
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(Get.find<RideForController>().loadCompanyPlaces());
+  }
 
   @override
   void dispose() {

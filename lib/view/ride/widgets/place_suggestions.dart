@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/rider_home_controller.dart';
 import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
 import 'package:sanga_ride/core/extensions/lat_lng.dart';
@@ -46,6 +47,7 @@ class PlaceSuggestions extends StatelessWidget {
   Widget build(BuildContext context) {
     final home = Get.find<RiderHomeController>();
     final places = Get.find<SavedPlacesController>();
+    final company = Get.find<RideForController>();
     return Obx(() {
       final saved = [
         if (home.home != null) (SangaAssets.placeHome, 'Home', home.home!),
@@ -78,6 +80,19 @@ class PlaceSuggestions extends StatelessWidget {
                       subtitle: _subtitleOf(place),
                       onTap: () => onPick(place),
                     ),
+                  ),
+              ],
+            ),
+          if (company.companyPlaces.isNotEmpty)
+            SangaListSection(
+              title: 'Company places',
+              children: [
+                for (final place in company.companyPlaces)
+                  SangaListRow.saved(
+                    icon: SangaAssets.placeWork,
+                    title: place.title,
+                    subtitle: _subtitleOf(place),
+                    onTap: () => onPick(place),
                   ),
               ],
             ),

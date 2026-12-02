@@ -14,6 +14,7 @@ abstract final class GroupEndpoints {
   static const String approvalApprove = '/groups/:groupId/approvals/:approvalId/approve';
   static const String approvalDecline = '/groups/:groupId/approvals/:approvalId/decline';
   static const String rides = '/groups/:groupId/rides';
+  static const String places = '/groups/:groupId/places';
   static const String approval = '/approvals/:id';
 
   static String groupOf(String id) => fillPath(group, {'groupId': id});
@@ -35,6 +36,8 @@ abstract final class GroupEndpoints {
       fillPath(approvalDecline, {'groupId': id, 'approvalId': approvalId});
 
   static String ridesOf(String id) => fillPath(rides, {'groupId': id});
+
+  static String placesOf(String id) => fillPath(places, {'groupId': id});
 
   static String approvalAt(String id) => fillPath(approval, {'id': id});
 

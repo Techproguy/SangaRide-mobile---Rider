@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/groups/group_bindings.dart';
 import 'package:sanga_ride/controller/rider/groups/groups_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
+import 'package:sanga_ride/core/api/group_endpoints.dart';
 import 'package:sanga_ride/core/services/auth_config.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/core/api/who_for_endpoints.dart';
@@ -23,6 +24,7 @@ class RideForController extends GetxController {
   );
   final Rxn<FamilyMember> _pickedMember = Rxn<FamilyMember>();
   final Rxn<BusinessProfile> _pickedProfile = Rxn<BusinessProfile>();
+  final RxList<Place> companyPlaces = <Place>[].obs;
 
   RideFor get rideFor => _rideFor.value;
 
@@ -151,6 +153,28 @@ class RideForController extends GetxController {
       log('loadBusinesses failed: $e');
       if (business is! RideForListLoaded) _business.value = RideForListFailed(problem: RideLoadProblem.of(e));
     }
+  }
+
+  Future<void> loadCompanyPlaces() async {
+    final current = rideFor;
+    if (current is! RideForBusiness) return companyPlaces.clear();
+    try {
+      final response = await _api.get(GroupEndpoints.placesOf(current.profile.id), suppressErrorToast: true);
+      if (rideFor == current) companyPlaces.assignAll(_placesIn(response.data));
+    } catch (e) {
+      log('loadCompanyPlaces failed: $e');
+      companyPlaces.clear();
+    }
+  }
+
+  List<Place> _placesIn(Object? body) {
+    final data = body is Map ? body['data'] : null;
+    final rows = data is Map ? data['places'] ?? data['items'] : data;
+    if (rows is! List) return const [];
+    return [
+      for (final row in rows)
+        if (row is Map) Place.fromJson(Map<String, dynamic>.from(row)),
+    ].where((place) => place.coordinates != null).toList();
   }
 
   IdempotencyKey? _codeKey;
