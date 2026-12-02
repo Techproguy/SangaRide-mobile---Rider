@@ -28,9 +28,9 @@ class RideForController extends GetxController {
 
   RideFor get rideFor => _rideFor.value;
 
-  PassengerFlowState get passengerState => _passenger.value;
-
   Rx<RideFor> get rideForRx => _rideFor;
+
+  PassengerFlowState get passengerState => _passenger.value;
 
   RideForListState<FamilyMember> get family => _family.value;
 
