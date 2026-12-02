@@ -47,6 +47,7 @@ abstract final class ServerCode {
   static const String requiresApproval = 'requires_approval';
   static const String rideNotFound = 'ride_not_found';
   static const String samePhone = 'same_phone';
+  static const String serviceUnavailable = 'service_unavailable';
   static const String ticketNotFound = 'ticket_not_found';
   static const String transactionNotFound = 'transaction_not_found';
   static const String tooYoung = 'too_young';

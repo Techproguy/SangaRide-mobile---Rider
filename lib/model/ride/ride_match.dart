@@ -1,6 +1,7 @@
 import 'package:sanga_ride/core/copy/common_copy.dart';
 import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride/model/location/place.dart';
+import 'package:sanga_ride/model/ride/ride_load_problem.dart';
 import 'package:sanga_ride/model/ride/server_deadline.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -76,6 +77,7 @@ enum MatchFailure {
   ),
   unconfirmed('We’re not sure it went through', 'We’ll check again. We won’t send your request twice.'),
   quoteExpired('Your price changed', 'We updated it. Have a look, then go again.'),
+  serviceUnavailable('This ride isn’t available', RideClassCopy.unavailable),
   walletTooLow('Your wallet needs a top up', 'There isn’t enough in your wallet for this ride. Top up, then go again.'),
   companyWalletTooLow(
     'Your company wallet can’t cover this ride',

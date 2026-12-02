@@ -1,6 +1,16 @@
 part of 'ride_request_controller.dart';
 
 extension RideRequestPayload on RideRequestController {
+  Map<String, dynamic> assistanceJsonFor(RideOption? target) {
+    final request = target?.isAssist ?? false ? assistance : null;
+    return {
+      'assistance': ?request?.toJson(),
+      if (request != null || preferences.serviceAnimal) 'assistanceConsent': true,
+    };
+  }
+
+  Map<String, dynamic> get assistanceJson => assistanceJsonFor(option);
+
   Map<String, dynamic> get bookingJson => {
     'tripType': tripType.code,
     'timing': timing.name,
@@ -35,7 +45,7 @@ extension RideRequestPayload on RideRequestController {
     final pickup = this.pickup;
     final dropoff = this.dropoff;
     final booking = deliveryBooking;
-    final rideClassId = option?.id ?? options.firstOrNull?.id;
+    final rideClassId = option?.id ?? availableOptions.firstOrNull?.id;
     if (pickup == null || dropoff == null || booking == null || rideClassId == null) return null;
     return {
       'quoteId': booking.quoteId,
@@ -67,6 +77,9 @@ extension RideRequestPayload on RideRequestController {
       'stops': [for (final stop in stops) stop.toLocationJson()],
       'dropoff': dropoff.toLocationJson(),
       'preferences': preferences.toJson(),
+      ...assistanceJson,
+      // TODO(board #328): drop rememberAssistance and save the help needs to the profile when the server confirms the field
+      if (assistance?.remember ?? false) 'rememberAssistance': true,
       'pricingOption': pricing.code,
       if (pricing == PricingOption.fairFare) 'offeredFare': price.major,
       ...Get.find<RideForController>().rideFor.bookingJson,

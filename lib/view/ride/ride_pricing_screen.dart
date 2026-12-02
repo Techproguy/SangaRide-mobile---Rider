@@ -88,13 +88,14 @@ class _RidePricingScreenState extends State<RidePricingScreen> {
   Widget _buildOptions(BuildContext context) {
     final estimate = _ride.estimate;
     if (estimate == null) return const SizedBox.shrink();
+    final isStandardOnly = (_ride.option?.isAssist ?? false) || estimate.offersOnlyStandard;
     return Column(
       spacing: SangaSpacing.md,
       children: [
-        for (final option in PricingOption.values)
+        for (final option in isStandardOnly ? const [PricingOption.standard] : PricingOption.values)
           if (option.isNegotiated)
             ?_fairFareCard(estimate)
-          else if (estimate.pricing[option] case final price?)
+          else if (estimate.priceOf(option) case final price?)
             SangaOptionCard(
               leading: SangaIconBadge(accent: _accentFor(option), child: Icon(_iconFor(option))),
               title: option.label,

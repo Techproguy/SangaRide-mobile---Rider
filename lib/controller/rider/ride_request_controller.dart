@@ -42,6 +42,7 @@ class RideRequestController extends GetxController {
   final RxList<RideOption> _options = <RideOption>[].obs;
   final RxnString _optionId = RxnString();
   final Rx<RidePreferences> _preferences = const RidePreferences().obs;
+  final Rxn<AssistRequest> _assistance = Rxn<AssistRequest>();
   final Rxn<PricingOption> _pricing = Rxn<PricingOption>();
   final Rxn<Money> _fairFareOffer = Rxn<Money>();
   final Rxn<FareEstimate> _estimate = Rxn<FareEstimate>();
@@ -74,9 +75,16 @@ class RideRequestController extends GetxController {
 
   List<RideOption> get options => _options;
 
+  List<RideOption> get availableOptions => [
+    for (final option in _options)
+      if (option.isAvailable) option,
+  ];
+
   RideOption? get option => _options.firstWhereOrNull((option) => option.id == _optionId.value);
 
   RidePreferences get preferences => _preferences.value;
+
+  AssistRequest? get assistance => _assistance.value;
 
   PricingOption? get pricing => _pricing.value;
 
@@ -174,14 +182,14 @@ class RideRequestController extends GetxController {
   Future<void> loadOptionFares() async {
     final pickup = this.pickup;
     final dropoff = this.dropoff;
-    if (pickup == null || dropoff == null || tripType == TripType.hourly || _options.isEmpty) return;
+    if (pickup == null || dropoff == null || tripType == TripType.hourly || availableOptions.isEmpty) return;
     final key = _fareRouteKey;
     if (key == _optionFaresKey) return;
     _optionFaresKey = key;
     _optionFares.clear();
     _isLoadingOptionFares.value = true;
     await Future.wait([
-      for (final option in _options)
+      for (final option in availableOptions)
         _api
             .post(
               AppEndpoints.rideEstimate,
@@ -191,6 +199,7 @@ class RideRequestController extends GetxController {
                 'dropoff': dropoff.toLocationJson(),
                 'stops': [for (final stop in stops) stop.toLocationJson()],
                 'preferences': preferences.toJson(),
+                ...assistanceJsonFor(option),
                 ...bookingJson,
               },
               suppressErrorToast: true,
@@ -277,7 +286,7 @@ class RideRequestController extends GetxController {
   Money? get price => switch (pricing) {
     null => null,
     PricingOption.fairFare => fairFareProblem == null ? fairFareOffer : null,
-    final option => estimate?.pricing[option],
+    final option => estimate?.priceOf(option),
   };
 
   void start({Place? pickup, Place? dropoff, RideCategory? category}) {
@@ -286,6 +295,7 @@ class RideRequestController extends GetxController {
     _stops.clear();
     _tripType.value = TripType.oneWay;
     _preferences.value = const RidePreferences();
+    _assistance.value = null;
     _pricing.value = null;
     _fairFareOffer.value = null;
     _estimate.value = null;
@@ -297,7 +307,7 @@ class RideRequestController extends GetxController {
     _staysWithRider.value = true;
     _airport.value = null;
     _delivery.value = null;
-    _optionId.value = category == null ? null : _options.firstWhereOrNull((o) => o.category == category)?.id;
+    _optionId.value = category == null ? null : availableOptions.firstWhereOrNull((o) => o.category == category)?.id;
     _preferredCategory = category;
     unawaited(loadCatalog());
   }
@@ -372,6 +382,12 @@ class RideRequestController extends GetxController {
   void selectOption(RideOption option) {
     if (option.id == _optionId.value) return;
     _optionId.value = option.id;
+    if (!option.isAssist) _assistance.value = null;
+    _clearQuote();
+  }
+
+  void setAssistance(AssistRequest? request) {
+    _assistance.value = request;
     _clearQuote();
   }
 
@@ -434,7 +450,7 @@ class RideRequestController extends GetxController {
     if (tripType != TripType.hourly) return readyCatalog?.hourly ?? const {};
     final selected = option?.id;
     final loaded = await Future.wait([
-      for (final option in options) _loadHourlyCatalog(option, isRequired: option.id == selected),
+      for (final option in availableOptions) _loadHourlyCatalog(option, isRequired: option.id == selected),
     ]);
     return Map.fromEntries([for (final entry in loaded) ?entry]);
   }
@@ -462,9 +478,9 @@ class RideRequestController extends GetxController {
   void _preselectOption() {
     final preferred = _preferredCategory;
     if (preferred != null && _optionId.value == null) {
-      _optionId.value = _options.firstWhereOrNull((o) => o.category == preferred)?.id;
+      _optionId.value = availableOptions.firstWhereOrNull((o) => o.category == preferred)?.id;
     }
-    _optionId.value ??= _options.firstWhereOrNull(fitsGroup)?.id;
+    _optionId.value ??= availableOptions.firstWhereOrNull(fitsGroup)?.id;
   }
 
   Future<void> loadOptions({bool force = false}) async {
@@ -480,7 +496,7 @@ class RideRequestController extends GetxController {
       _loadHourlyIfMissing();
       _preselectOption();
       unawaited(loadOptionFares());
-      if (_optionId.value != null && _options.every((option) => option.id != _optionId.value)) {
+      if (_optionId.value != null && availableOptions.every((option) => option.id != _optionId.value)) {
         _optionId.value = null;
         _clearQuote();
       }
@@ -509,6 +525,7 @@ class RideRequestController extends GetxController {
           'dropoff': dropoff.toLocationJson(),
           'stops': [for (final stop in stops) stop.toLocationJson()],
           'preferences': preferences.toJson(),
+          ...assistanceJson,
           ...bookingJson,
         },
         suppressErrorToast: true,

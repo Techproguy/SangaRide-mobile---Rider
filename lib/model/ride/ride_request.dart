@@ -46,6 +46,7 @@ class RideOption {
     required this.seats,
     required this.pricePerKm,
     required this.isAvailable,
+    this.unavailableReason,
   });
 
   factory RideOption.fromJson(JsonReader json) {
@@ -61,6 +62,7 @@ class RideOption {
       seats: seatsMin == seatsMax ? '$seatsMax' : '$seatsMin-$seatsMax',
       pricePerKm: json.money('perKmRate'),
       isAvailable: json.raw['available'] != false,
+      unavailableReason: json.strOrNull('unavailableReason'),
     );
   }
 
@@ -71,6 +73,9 @@ class RideOption {
   final String seats;
   final Money pricePerKm;
   final bool isAvailable;
+  final String? unavailableReason;
+
+  bool get isAssist => category == RideCategory.assist;
 
   int get maxSeats => int.tryParse(seats.split('-').last.trim()) ?? 1;
 }
@@ -118,15 +123,21 @@ class RidePreferences {
     this.femaleDriver = false,
     this.childSeat = false,
     this.extraLuggage = false,
+    this.serviceAnimal = false,
     this.driverLanguage = 'English',
+    this.music = noMusicPreference,
   });
+
+  static const String noMusicPreference = 'no_preference';
 
   final bool petFriendly;
   final bool quietRide;
   final bool femaleDriver;
   final bool childSeat;
   final bool extraLuggage;
+  final bool serviceAnimal;
   final String driverLanguage;
+  final String music;
 
   List<String> get activeLabels => [
     if (petFriendly) 'Pet friendly',
@@ -134,6 +145,7 @@ class RidePreferences {
     if (femaleDriver) 'Female driver',
     if (childSeat) 'Child seat',
     if (extraLuggage) 'Extra luggage',
+    if (serviceAnimal) 'Assistance animal',
   ];
 
   RidePreferences copyWith({
@@ -142,14 +154,18 @@ class RidePreferences {
     bool? femaleDriver,
     bool? childSeat,
     bool? extraLuggage,
+    bool? serviceAnimal,
     String? driverLanguage,
+    String? music,
   }) => RidePreferences(
     petFriendly: petFriendly ?? this.petFriendly,
     quietRide: quietRide ?? this.quietRide,
     femaleDriver: femaleDriver ?? this.femaleDriver,
     childSeat: childSeat ?? this.childSeat,
     extraLuggage: extraLuggage ?? this.extraLuggage,
+    serviceAnimal: serviceAnimal ?? this.serviceAnimal,
     driverLanguage: driverLanguage ?? this.driverLanguage,
+    music: music ?? this.music,
   );
 
   @override
@@ -160,10 +176,13 @@ class RidePreferences {
       other.femaleDriver == femaleDriver &&
       other.childSeat == childSeat &&
       other.extraLuggage == extraLuggage &&
-      other.driverLanguage == driverLanguage;
+      other.serviceAnimal == serviceAnimal &&
+      other.driverLanguage == driverLanguage &&
+      other.music == music;
 
   @override
-  int get hashCode => Object.hash(petFriendly, quietRide, femaleDriver, childSeat, extraLuggage, driverLanguage);
+  int get hashCode =>
+      Object.hash(petFriendly, quietRide, femaleDriver, childSeat, extraLuggage, serviceAnimal, driverLanguage, music);
 
   Map<String, dynamic> toJson() => {
     'petFriendly': petFriendly,
@@ -171,7 +190,9 @@ class RidePreferences {
     'femaleDriver': femaleDriver,
     'childSeat': childSeat,
     'extraLuggage': extraLuggage,
+    if (serviceAnimal) 'serviceAnimal': true,
     'driverLanguage': driverLanguage,
+    if (music != noMusicPreference) 'music': music,
   };
 }
 
@@ -188,6 +209,7 @@ class FareEstimate {
     this.hours,
     this.hourlyRate,
     this.quoteId,
+    this.freeWaitMinutes,
     this.fairFare,
     this.otherLines = const [],
   });
@@ -221,6 +243,7 @@ class FareEstimate {
       hourlyRate: json.moneyOrNull('hourlyRate'),
       quoteId: json.strOrNull('quoteId'),
       pricing: pricing,
+      freeWaitMinutes: _freeWaitMinutes(json),
       fairFare: minimumOffer == null || maximumOffer == null
           ? null
           : FairFareRange(min: minimumOffer, max: maximumOffer),
@@ -246,12 +269,26 @@ class FareEstimate {
       policy: policy == null ? null : RidePolicy.fromJson(policy),
   final Money? hourlyRate;
   final String? quoteId;
+  final int? freeWaitMinutes;
   final FairFareRange? fairFare;
   final List<({String label, Money amount})> otherLines;
 
   bool get hasDistanceFare => distanceFare?.isPositive ?? false;
+  static int? _freeWaitMinutes(JsonReader json) {
+    final until = json.timeOrNull('freeWaitUntil');
+    final from = json.timeOrNull('pickupAt') ?? json.timeOrNull('arriveByAt');
+    if (until == null || from == null) return null;
+    final minutes = until.difference(from).inMinutes;
+    return minutes > 0 ? minutes : null;
+  }
+
 
   Money adjustmentFor(PricingOption option) => (pricing[option] ?? total) - total;
+  bool get offersOnlyStandard => pricing.isNotEmpty && pricing.keys.every((option) => option == PricingOption.standard);
+
+  Money? priceOf(PricingOption option) =>
+      pricing[option] ?? (pricing.isEmpty && option == PricingOption.standard ? total : null);
+
 }
 
 enum FairFareProblem {
