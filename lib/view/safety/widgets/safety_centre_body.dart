@@ -33,8 +33,8 @@ class SafetyCentreBody extends StatelessWidget {
   static const double _sosCardHeight = 141;
 
   String get _sosMessage => centre.contacts.isEmpty
-      ? 'Tap SOS to alert the Sanga safety team'
-      : 'Tap SOS to alert your emergency contacts and the Sanga safety team';
+      ? 'Hold SOS to alert the Sanga safety team'
+      : 'Hold SOS to alert your emergency contacts and the Sanga safety team';
 
   @override
   Widget build(BuildContext context) {
