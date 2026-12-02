@@ -1,5 +1,6 @@
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride/model/safety/emergency_contact.dart';
+import 'package:sanga_ride/model/safety/emergency_number.dart';
 import 'package:sanga_ride/model/safety/sos.dart';
 
 enum CounterpartRole {
@@ -79,7 +80,7 @@ class SafetyCentre {
     required this.contacts,
     required this.maxContacts,
     required this.sosGrace,
-    required this.emergencyNumber,
+    required this.emergencyNumbers,
     required this.activeSos,
     required this.trip,
   });
@@ -92,16 +93,19 @@ class SafetyCentre {
       contacts: reader.listOf('emergencyContacts', (contact) => EmergencyContact.fromJson(contact.raw)),
       maxContacts: reader.integer('maxContacts'),
       sosGrace: Duration(seconds: reader.integer('sosGraceSeconds')),
-      emergencyNumber: _emergencyNumberOf(reader),
+      emergencyNumbers: _emergencyNumbersOf(reader),
       activeSos: activeSos == null ? null : _tryRead(() => Sos.fromJson(activeSos.raw)),
       trip: trip == null ? null : _tryRead(() => SafetyTrip.fromJson(trip.raw)),
     );
   }
 
-  static String _emergencyNumberOf(JsonReader reader) {
+  static List<EmergencyNumber> _emergencyNumbersOf(JsonReader reader) {
+    final listed = EmergencyNumber.listFrom(reader);
+    if (listed.isNotEmpty) return listed;
+    // TODO(board #344): drop the single emergencyNumber fallback when the server serves emergencyNumbers
     final number = reader.str('emergencyNumber').trim();
     if (number.isEmpty) throw JsonFormatError('Expected a number at "emergencyNumber"', reader.raw['emergencyNumber']);
-    return number;
+    return [EmergencyNumber(number: number)];
   }
 
   static T? _tryRead<T>(T Function() parse) {
@@ -115,7 +119,7 @@ class SafetyCentre {
   final List<EmergencyContact> contacts;
   final int maxContacts;
   final Duration sosGrace;
-  final String emergencyNumber;
+  final List<EmergencyNumber> emergencyNumbers;
   final Sos? activeSos;
   final SafetyTrip? trip;
 
@@ -125,7 +129,7 @@ class SafetyCentre {
     contacts: contacts,
     maxContacts: maxContacts,
     sosGrace: sosGrace,
-    emergencyNumber: emergencyNumber,
+    emergencyNumbers: emergencyNumbers,
     activeSos: activeSos,
     trip: trip,
   );

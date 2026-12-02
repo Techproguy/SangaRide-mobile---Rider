@@ -1,3 +1,4 @@
+import 'package:sanga_ride/model/safety/emergency_number.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
 enum SafetyTeamStatus {
@@ -62,6 +63,7 @@ class Sos {
     required this.contactsNotified,
     required this.contacts,
     required this.safetyTeam,
+    this.emergencyNumbers = const [],
   });
 
   factory Sos.fromJson(Map<String, dynamic> json) {
@@ -83,6 +85,7 @@ class Sos {
           : contactList.where((contact) => contact.wasReached).length,
       contacts: contactList,
       safetyTeam: SafetyTeamStatus.fromCode(team?.strOrNull('status') ?? reader.strOrNull('safetyTeam')),
+      emergencyNumbers: EmergencyNumber.listFrom(reader),
     );
   }
 
@@ -94,6 +97,7 @@ class Sos {
   final int contactsNotified;
   final List<SosContact> contacts;
   final SafetyTeamStatus safetyTeam;
+  final List<EmergencyNumber> emergencyNumbers;
 
   bool get isEnded => status == SosStatus.ended;
 

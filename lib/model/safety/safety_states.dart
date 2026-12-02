@@ -43,15 +43,17 @@ final class SosSending extends SosState {
 }
 
 final class SosActive extends SosState {
-  const SosActive(this.sos);
+  const SosActive(this.sos, {this.hasPolled = false});
 
   final Sos sos;
+  final bool hasPolled;
 }
 
 final class SosEnding extends SosState {
-  const SosEnding(this.sos);
+  const SosEnding(this.sos, {this.hasPolled = true});
 
   final Sos sos;
+  final bool hasPolled;
 }
 
 final class SosFailed extends SosState {

@@ -23,7 +23,7 @@ class SosController extends GetxController {
   final Rx<SosState> _state = Rx<SosState>(const SosIdle());
   final RxInt _contactCount = 0.obs;
   final Rxn<Duration> _grace = Rxn<Duration>();
-  final RxnString _emergencyNumber = RxnString();
+  final RxList<EmergencyNumber> _emergencyNumbers = <EmergencyNumber>[].obs;
   LivePoller? _poller;
   Worker? _meWorker;
   Timer? _graceTimer;
@@ -42,7 +42,14 @@ class SosController extends GetxController {
 
   int get contactCount => _contactCount.value;
 
-  String? get emergencyNumber => _emergencyNumber.value;
+  List<EmergencyNumber> get emergencyNumbers {
+    final current = state;
+    final active = switch (current) {
+      SosActive(:final sos) || SosEnding(:final sos) => sos.emergencyNumbers,
+      _ => const <EmergencyNumber>[],
+    };
+    return active.isEmpty ? _emergencyNumbers.toList() : active;
+  }
 
   @override
   void onInit() {
@@ -64,7 +71,7 @@ class SosController extends GetxController {
   void learnFrom(SafetyCentre centre) {
     _contactCount.value = centre.contacts.length;
     _grace.value = centre.sosGrace;
-    _emergencyNumber.value = centre.emergencyNumber;
+    _emergencyNumbers.assignAll(centre.emergencyNumbers);
   }
 
   Future<void> _resumeFromState() async {
@@ -75,7 +82,7 @@ class SosController extends GetxController {
       final response = await _api.get(SafetyEndpoints.sosOf(id), suppressErrorToast: true);
       if (!_epoch.isCurrent(epoch) || !isIdle) return;
       final sos = Sos.fromJson(response.dataMapOrEmpty);
-      if (!sos.isEnded) _activate(sos);
+      if (!sos.isEnded) _activate(sos, hasPolled: true);
     } catch (e) {
       log('sos resume failed: $e');
     }
@@ -141,7 +148,7 @@ class SosController extends GetxController {
     if (current is! SosActive) return false;
     final epoch = _epoch.next();
     _stopPolling();
-    _state.value = SosEnding(current.sos);
+    _state.value = SosEnding(current.sos, hasPolled: current.hasPolled);
     try {
       await _api.post(
         SafetyEndpoints.sosEndOf(current.sos.id),
@@ -156,7 +163,7 @@ class SosController extends GetxController {
     } catch (e) {
       log('end sos failed: $e');
       if (!_epoch.isCurrent(epoch)) return false;
-      _state.value = SosActive(current.sos);
+      _state.value = SosActive(current.sos, hasPolled: current.hasPolled);
       _startPolling(current.sos.id);
       SangaToast.show(SafetyProblem.of(e).message, tone: SangaToastTone.error);
       return false;
@@ -244,8 +251,8 @@ class SosController extends GetxController {
     }
   }
 
-  void _activate(Sos sos) {
-    _state.value = SosActive(sos);
+  void _activate(Sos sos, {bool hasPolled = false}) {
+    _state.value = SosActive(sos, hasPolled: hasPolled);
     _startPolling(sos.id);
   }
 
@@ -271,7 +278,7 @@ class SosController extends GetxController {
       if (sos.isEnded) {
         _finishRemotely();
       } else {
-        _state.value = SosActive(sos);
+        _state.value = SosActive(sos, hasPolled: true);
         unawaited(_pushLocation(sosId, epoch));
       }
     } catch (e) {

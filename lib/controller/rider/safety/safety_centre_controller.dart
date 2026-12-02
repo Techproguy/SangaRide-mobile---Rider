@@ -5,11 +5,13 @@ import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/safety/sos_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/safety_endpoints.dart';
+import 'package:sanga_ride/core/services/location_service.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
 class SafetyCentreController extends GetxController {
   final _api = Get.find<ApiService>();
+  final _location = LocationService();
 
   final Rx<SafetyCentreState> _state = Rx<SafetyCentreState>(const SafetyCentreLoading());
   String? _tripId;
@@ -35,9 +37,10 @@ class SafetyCentreController extends GetxController {
     final epoch = _epoch.next();
     _state.value = const SafetyCentreLoading();
     try {
+      final here = await _location.getLastKnownLocation();
       final response = await _api.get(
         SafetyEndpoints.centre,
-        queryParameters: {'tripId': ?_tripId},
+        queryParameters: {'tripId': ?_tripId, 'lat': ?here?.latitude, 'lng': ?here?.longitude},
         suppressErrorToast: true,
         profile: RequestProfile.interactive,
       );

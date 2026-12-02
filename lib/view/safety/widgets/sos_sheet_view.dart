@@ -9,7 +9,7 @@ class SosSheetView extends StatelessWidget {
     super.key,
     required this.state,
     required this.contactCount,
-    required this.emergencyNumber,
+    required this.emergencyNumbers,
     required this.onGraceComplete,
     required this.onCancel,
     required this.onRetry,
@@ -21,13 +21,13 @@ class SosSheetView extends StatelessWidget {
 
   final SosState state;
   final int contactCount;
-  final String? emergencyNumber;
+  final List<EmergencyNumber> emergencyNumbers;
   final VoidCallback onGraceComplete;
   final VoidCallback onCancel;
   final VoidCallback onRetry;
   final VoidCallback onCloseFailure;
   final VoidCallback onEnd;
-  final VoidCallback onCallEmergency;
+  final ValueChanged<EmergencyNumber> onCallEmergency;
   final VoidCallback onOpenContacts;
 
   _SosPhase get _phase => switch (state) {
@@ -46,8 +46,8 @@ class SosSheetView extends StatelessWidget {
     SosIdle() => const SizedBox.shrink(),
     SosActivating(:final startedAt, :final grace) => _activating(startedAt, grace),
     SosSending() => _sending(),
-    SosActive(:final sos) => _active(sos, isEnding: false),
-    SosEnding(:final sos) => _active(sos, isEnding: true),
+    SosActive(:final sos, :final hasPolled) => _active(sos, hasPolled: hasPolled, isEnding: false),
+    SosEnding(:final sos, :final hasPolled) => _active(sos, hasPolled: hasPolled, isEnding: true),
     SosFailed(:final problem) => _failed(problem),
   };
 
@@ -75,43 +75,55 @@ class SosSheetView extends StatelessWidget {
     );
   }
 
-  Widget _active(Sos sos, {required bool isEnding}) {
+  Widget _active(Sos sos, {required bool hasPolled, required bool isEnding}) {
     return SangaSosSheetContent(
       title: 'SOS active',
       message: sos.hasNotifiedContacts
           ? 'Your emergency contacts and the Sanga safety team have been notified'
           : 'The Sanga safety team has been notified',
       status: SangaElapsedTimer(since: sos.startedAt, serverOffset: sos.serverOffset),
-      body: _channels(sos),
+      body: _channels(sos, hasPolled: hasPolled),
       action: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: SangaSpacing.xs,
         children: [
-          if (emergencyNumber != null)
-            _CallEmergencyButton(number: emergencyNumber!, onPressed: isEnding ? null : onCallEmergency),
+          ..._callButtons(isEnabled: !isEnding),
           SangaButton.muted(label: 'End SOS', isLoading: isEnding, onPressed: onEnd),
         ],
       ),
     );
   }
 
-  Widget _channels(Sos sos) {
+  List<Widget> _callButtons({required bool isEnabled}) => [
+    for (final entry in emergencyNumbers)
+      SangaButton.outline(label: entry.callLabel, onPressed: isEnabled ? () => onCallEmergency(entry) : null),
+  ];
+
+  String _locationSubtitle(Sos sos, {required bool hasPolled}) {
+    if (sos.liveLocation) return 'Sharing in real time';
+    return hasPolled ? 'We couldn’t get your location' : 'Starting…';
+  }
+
+  String _contactsSubtitle(Sos sos, {required bool hasPolled}) {
+    if (sos.hasNotifiedContacts) return '${SangaPlural.count(sos.contactsNotified, 'contact')} notified';
+    return !hasPolled && contactCount > 0 ? 'Notifying your contacts…' : 'No contacts to notify yet';
+  }
+
+  Widget _channels(Sos sos, {required bool hasPolled}) {
     return Column(
       spacing: SangaSpacing.sm,
       children: [
         SangaSafetyChannelRow(
           icon: Icons.share_location_rounded,
           title: 'Live location sharing',
-          subtitle: sos.liveLocation ? 'Sharing in real time' : 'We couldn’t get your location',
+          subtitle: _locationSubtitle(sos, hasPolled: hasPolled),
           tone: sos.liveLocation ? SangaSafetyTone.success : SangaSafetyTone.primary,
         ),
         SangaSafetyChannelRow(
           icon: Icons.person_rounded,
           title: 'Emergency contacts',
-          subtitle: sos.hasNotifiedContacts
-              ? '${SangaPlural.count(sos.contactsNotified, 'contact')} notified'
-              : 'No contacts to notify yet',
+          subtitle: _contactsSubtitle(sos, hasPolled: hasPolled),
           onTap: onOpenContacts,
         ),
         SangaSafetyChannelRow(
@@ -136,20 +148,10 @@ class SosSheetView extends StatelessWidget {
         spacing: SangaSpacing.xs,
         children: [
           SangaButton.primary(label: 'Try again', onPressed: onRetry),
-          if (emergencyNumber != null) _CallEmergencyButton(number: emergencyNumber!, onPressed: onCallEmergency),
+          ..._callButtons(isEnabled: true),
           SangaButton.muted(label: 'Close', onPressed: onCloseFailure),
         ],
       ),
     );
   }
-}
-
-class _CallEmergencyButton extends StatelessWidget {
-  const _CallEmergencyButton({required this.number, required this.onPressed});
-
-  final String number;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => SangaButton.outline(label: 'Call $number', onPressed: onPressed);
 }

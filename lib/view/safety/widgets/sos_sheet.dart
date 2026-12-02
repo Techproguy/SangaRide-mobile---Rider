@@ -90,19 +90,17 @@ class _SosSheetState extends State<_SosSheet> {
     return Obx(() {
       final state = _sos.state;
       if (state is! SosIdle) _shown = state;
-      final number = _sos.emergencyNumber;
+      final numbers = _sos.emergencyNumbers;
       return SosSheetView(
         state: _shown,
         contactCount: _sos.contactCount,
-        emergencyNumber: number,
+        emergencyNumbers: numbers,
         onGraceComplete: () => unawaited(_sos.send()),
         onCancel: _sos.cancel,
         onRetry: () => unawaited(_sos.retry()),
         onCloseFailure: _sos.dismissFailure,
         onEnd: widget.onEnd,
-        onCallEmergency: () {
-          if (number != null) unawaited(dialNumber(number));
-        },
+        onCallEmergency: (entry) => unawaited(dialNumber(entry.number)),
         onOpenContacts: widget.onOpenContacts,
       );
     });

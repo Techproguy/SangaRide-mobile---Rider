@@ -76,6 +76,11 @@ class LocationService {
     }
   }
 
+  Future<LatLng?> getLastKnownLocation() async {
+    final position = await _lastKnown();
+    return position == null ? null : LatLng(position.latitude, position.longitude);
+  }
+
   Future<LatLng?> getCurrentLocation() async => (await resolveCurrentLocation()).position;
 
   Future<void> openLocationSettings() => Geolocator.openLocationSettings();
