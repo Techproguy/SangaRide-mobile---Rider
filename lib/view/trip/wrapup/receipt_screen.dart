@@ -6,6 +6,7 @@ import 'package:sanga_ride/controller/rider/trip/trip_receipt_controller.dart';
 import 'package:sanga_ride/core/services/receipt_share.dart';
 import 'package:sanga_ride/model/trip/wrapup/wrapup.dart';
 import 'package:sanga_ride/view/trip/widgets/booking_line.dart';
+import 'package:sanga_ride/view/trip/widgets/receipt_vat_card.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_delivery_card.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_paid_with.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_route_card.dart';
@@ -97,6 +98,7 @@ class _ReceiptBody extends StatelessWidget {
           totalLabel: 'TOTAL PAID',
           total: receipt.total.format(),
         ),
+        if (receipt.vat case final vat?) ReceiptVatCard(vat: vat),
         ReceiptPaidWith(paidWith: receipt.paidWith, paidAt: receipt.paidAt),
       ],
     );

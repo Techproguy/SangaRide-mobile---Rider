@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sanga_ride/model/history/history_detail.dart';
 import 'package:sanga_ride/view/widgets/card/payment_method_icon.dart';
 import 'package:sanga_ride/view/history/widgets/history_format.dart';
+import 'package:sanga_ride/view/trip/widgets/receipt_vat_card.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class HistoryPaymentCards extends StatelessWidget {
@@ -25,6 +26,7 @@ class HistoryPaymentCards extends StatelessWidget {
             totalLabel: 'TOTAL PAID',
             total: detail.fare.format(),
           ),
+        if (detail.vat case final vat?) ReceiptVatCard(vat: vat),
         SangaDetailList(
           title: 'Trip details',
           rows: [

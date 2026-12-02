@@ -5,6 +5,7 @@ import 'package:sanga_ride/model/history/history_item.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
 import 'package:sanga_ride/model/trip/fee_payer.dart';
+import 'package:sanga_ride/model/trip/receipt_vat.dart';
 import 'package:sanga_ride/model/trip/ride_booking.dart';
 import 'package:sanga_ride/model/ride/ride_request.dart';
 import 'package:sanga_ride/model/trip/trip.dart';
@@ -171,6 +172,7 @@ class HistoryDetail {
     this.delivery,
     this.returnFee,
     this.booking = const RideBooking(),
+    this.vat,
   });
 
   factory HistoryDetail.fromRide(
@@ -232,6 +234,7 @@ class HistoryDetail {
       delivery: delivery == null ? null : _tryParse(() => HistoryDelivery.fromJson(delivery.raw)),
       returnFee: trip.returnFee,
       booking: trip.booking,
+      vat: ReceiptVat.tryFrom(receiptReader),
     );
   }
 
@@ -272,6 +275,7 @@ class HistoryDetail {
   final HistoryDelivery? delivery;
   final Money? returnFee;
   final RideBooking booking;
+  final ReceiptVat? vat;
 
   bool get isCompleted => status == HistoryStatus.completed;
 
@@ -315,6 +319,7 @@ class HistoryDetail {
     delivery: delivery,
     returnFee: returnFee,
     booking: booking,
+    vat: vat,
   );
 }
 

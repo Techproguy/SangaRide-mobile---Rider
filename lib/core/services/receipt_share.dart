@@ -4,6 +4,7 @@ import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/model/history/history_detail.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
+import 'package:sanga_ride/model/trip/receipt_vat.dart';
 import 'package:sanga_ride/model/trip/wrapup/receipt.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:share_plus/share_plus.dart';
@@ -49,6 +50,7 @@ abstract final class ReceiptShare {
       '',
       for (final line in receipt.lines) '${line.label}: ${line.amount.format()}',
       'Total paid: ${receipt.total.format()}',
+      ..._vatLines(receipt.vat),
       'Paid with: ${receipt.paidWith.label}',
       '',
       'Thanks for riding with Sanga.',
@@ -77,11 +79,23 @@ abstract final class ReceiptShare {
       '',
       for (final line in detail.lines) '${line.label}: ${line.amount.format()}',
       'Total paid: ${detail.fare.format()}',
+      ..._vatLines(detail.vat),
       if (detail.paidWith != null) 'Paid with: ${detail.paidWith!.label}',
       '',
       'Thanks for riding with Sanga.',
     ];
     return lines.join('\n');
+  }
+
+  static List<String> _vatLines(ReceiptVat? vat) {
+    if (vat == null) return const [];
+    return [
+      '',
+      'Tax invoice',
+      for (final line in vat.lines) '${line.label}: ${line.value}',
+      '${ReceiptVat.grossLabel}: ${vat.gross.format()}',
+      '',
+    ];
   }
 
   static List<String> _driverLines(OfferDriver driver, DriverVehicle? vehicle) {
