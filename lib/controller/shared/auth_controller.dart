@@ -41,6 +41,10 @@ import 'package:sanga_ride_core/sanga_ride_core.dart'
 import 'package:sanga_ride_push/sanga_ride_push.dart' show PushService;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaAuthCopy, SangaRegion, SangaToast, SangaToastTone;
 
+class _WrongRoleAccount implements Exception {
+  const _WrongRoleAccount();
+}
+
 class AuthController extends GetxController {
   static int get otpLength => AuthConfig.requireOtpLength();
   static const Duration logoutRevokeCap = Duration(seconds: 3);
@@ -53,6 +57,7 @@ class AuthController extends GetxController {
   final RxnString _otpError = RxnString();
   final RxnString _phoneError = RxnString();
   final RxnString _requestError = RxnString();
+  bool _isDriverAccount = false;
 
   bool get isSendingCode => _isSendingCode.value;
 
@@ -65,6 +70,8 @@ class AuthController extends GetxController {
   String? get phoneError => _phoneError.value;
 
   String? get requestError => _requestError.value;
+
+  bool get isDriverAccount => _isDriverAccount;
 
   void clearOtpError() {
     if (_otpError.value != null) _otpError.value = null;
@@ -133,6 +140,7 @@ class AuthController extends GetxController {
   Future<bool> verifyOtp({required String phone, required String code, required OtpPurpose purpose}) async {
     if (_isVerifying.value) return false;
     _otpError.value = null;
+    _isDriverAccount = false;
     if (_isOffline) {
       _otpError.value = AuthProblem.offline.message;
       return false;
@@ -151,6 +159,9 @@ class AuthController extends GetxController {
       );
       await _startSession(response.dataMap);
       return true;
+    } on _WrongRoleAccount {
+      _isDriverAccount = true;
+      return false;
     } on ApiException catch (e) {
       _otpError.value = e.kind == ApiFailureKind.rejected ? _rejectedMessage(e) : AuthProblem.of(e).message;
       return false;
@@ -203,6 +214,9 @@ class AuthController extends GetxController {
         case final SocialSignupRequired reply:
           return SocialNeedsSignUp(SocialPrefill.of(credential, reply));
       }
+    } on _WrongRoleAccount {
+      SangaToast.show(SangaAuthCopy.driverAccountInRiderApp, tone: SangaToastTone.error);
+      return const SocialStopped();
     } on ApiException catch (e) {
       log('continueWith ${credential.provider} failed: $e');
       SangaToast.show(_socialMessage(e), tone: SangaToastTone.error);
@@ -219,7 +233,7 @@ class AuthController extends GetxController {
       case SocialProblem.badToken:
         return SangaAuthCopy.socialFailed;
       case SocialProblem.wrongApp:
-        return SangaAuthCopy.socialWrongApp;
+        return SangaAuthCopy.driverAccountInRiderApp;
       case SocialProblem.noAccount:
       case null:
         break;
@@ -250,6 +264,8 @@ class AuthController extends GetxController {
   }
 
   Future<void> _startSession(Map<String, dynamic> data) async {
+    final role = (data['user'] as Map<String, dynamic>?)?['role'];
+    if (role is String && role != SangaConstants.userType) throw const _WrongRoleAccount();
     final tokens = data['tokens'] as Map<String, dynamic>;
     await SessionStorage.tokens.save(
       accessToken: tokens['accessToken'] as String,
