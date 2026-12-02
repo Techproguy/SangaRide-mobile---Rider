@@ -28,6 +28,7 @@ class _RateScreenState extends State<RateScreen> {
   final _receipt = Get.find<TripReceiptController>();
   final _rating = Get.find<TripRatingController>();
   final _comment = TextEditingController();
+  var _isRated = false;
 
   @override
   void initState() {
@@ -38,20 +39,17 @@ class _RateScreenState extends State<RateScreen> {
 
   @override
   void dispose() {
+    if (!_isRated) unawaited(SkippedRatings.add(widget.tripId));
     _comment.dispose();
     super.dispose();
   }
 
   void _home() => context.go(SangaRoutes.home);
 
-  void _skip() {
-    unawaited(SkippedRatings.add(widget.tripId));
-    _home();
-  }
-
   Future<void> _submit(OfferDriver driver) async {
     final isDone = await _rating.submit();
     if (!isDone || !mounted) return;
+    _isRated = true;
     SangaToast.show('Thanks for rating ${driver.firstName}', tone: SangaToastTone.success);
     _home();
   }
@@ -74,7 +72,7 @@ class _RateScreenState extends State<RateScreen> {
               isLoading: isSubmitting,
               onPressed: driver != null && ratingState.rating.hasStars ? () => _submit(driver) : null,
             ),
-            SangaTextAction(label: 'Skip', onPressed: isSubmitting ? null : _skip, isMuted: true),
+            SangaTextAction(label: 'Skip', onPressed: isSubmitting ? null : _home, isMuted: true),
           ],
         ),
         children: [
