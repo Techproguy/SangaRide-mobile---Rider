@@ -153,6 +153,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.15"
+  didit_sdk_core:
+    dependency: transitive
+    description:
+      name: didit_sdk_core
+      sha256: d7270e24107f655e6a33c8285e8b36008c984b52a63a294b8364c8b2fe17b57f
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.16.2"
   dio:
     dependency: "direct main"
     description:
