@@ -53,7 +53,7 @@ class MemberAlerts {
 
   factory MemberAlerts.fromJson(Map<String, dynamic> json) {
     final reader = JsonReader(json);
-    // TODO(#270): drop the all-on alert defaults when group members return alerts{tripStarted,tripEnded,sos,overLimit}
+    // TODO(board #270): drop the all-on alert defaults when group members return alerts{tripStarted,tripEnded,sos,overLimit}
     return MemberAlerts(
       tripStarted: reader.boolOr('tripStarted', true),
       tripEnded: reader.boolOr('tripEnded', true),
@@ -144,7 +144,7 @@ class MemberLimits {
     );
   }
 
-  // TODO(#270): drop the minimum monthly spend when the group returns limits.minMonthlySpend
+  // TODO(board #270): drop the minimum monthly spend when the group returns limits.minMonthlySpend
   static const Map<SangaRegion, int> _minimumSpendByRegion = {SangaRegion.ng: 1000, SangaRegion.us: 5};
 
   static Money get minimumMonthlySpend => Money.major(_minimumSpendByRegion[SangaRegion.ofCurrency(SangaMoney.currency)] ?? 1);

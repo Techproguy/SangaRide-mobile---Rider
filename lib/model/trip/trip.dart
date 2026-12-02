@@ -203,7 +203,7 @@ class TripPlace {
 class TripFare {
   const TripFare({required this.total, this.counterOffer});
 
-  // TODO(#270): drop the finalFare, agreedFare, riderFare precedence when rides send fare.total
+  // TODO(board #270): drop the finalFare, agreedFare, riderFare precedence when rides send fare.total
   factory TripFare.fromJson(JsonReader json) => TripFare(
     total: json.moneyOrNull('finalFare') ?? json.moneyOrNull('agreedFare') ?? json.moneyOr('riderFare', Money.zero()),
   );

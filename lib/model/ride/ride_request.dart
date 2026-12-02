@@ -18,7 +18,7 @@ enum TripType {
 
   static TripType fromCode(String? code) => enumByCode(values, code, (type) => type.code, oneWay);
 
-  // TODO(#270): read the trip types per class when ride classes send tripTypes[]
+  // TODO(board #270): read the trip types per class when ride classes send tripTypes[]
   static List<TripType> get selectable => [
     for (final type in values)
       if (type != airport && type != delivery) type,
@@ -33,7 +33,7 @@ enum TripType {
   bool get handlesOwnRejections => this == delivery;
 }
 
-// TODO(#270): read ride classes and icons from the catalog and stop defaulting an unknown class to go when ride classes send iconUrl
+// TODO(board #270): read ride classes and icons from the catalog and stop defaulting an unknown class to go when ride classes send iconUrl
 enum RideCategory { go, plus, xl, lux, moto, assist }
 
 class RideOption {
@@ -74,7 +74,7 @@ class RideOption {
   int get maxSeats => int.tryParse(seats.split('-').last.trim()) ?? 1;
 }
 
-// TODO(#270): read the label, description and adjustment wording when estimate pricingOptions send label, description and adjustmentLabel
+// TODO(board #270): read the label, description and adjustment wording when estimate pricingOptions send label, description and adjustmentLabel
 enum PricingOption {
   standard('Standard', 'Best balance of price and speed', 'Standard rate'),
   fairFare('Fair Fare', 'You set the price', null),

@@ -4,10 +4,10 @@ import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 abstract final class DeliveryRules {
-  // TODO(#270): drop the document kind ids, default package type and forced smallest size when GET /deliveries/config returns kinds[].{requiresPhoto,impliedSizeId,impliedPackageTypeId}
+  // TODO(board #270): drop the document kind ids, default package type and forced smallest size when GET /deliveries/config returns kinds[].{requiresPhoto,impliedSizeId,impliedPackageTypeId}
   static const Set<String> documentsKindIds = {'document', 'documents'};
   static const String defaultPackageTypeId = 'not_fragile';
-  // TODO(#270): drop these field limits when GET /deliveries/config returns limits{itemNameMax,descriptionMax,recipientNameMax}
+  // TODO(board #270): drop these field limits when GET /deliveries/config returns limits{itemNameMax,descriptionMax,recipientNameMax}
   static const int itemNameMaxLength = 60;
   static const int descriptionMaxLength = 200;
   static const int recipientNameMaxLength = 60;

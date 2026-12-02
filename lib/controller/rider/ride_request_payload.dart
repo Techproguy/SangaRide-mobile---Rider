@@ -96,7 +96,7 @@ extension RideRequestPayload on RideRequestController {
   Future<String> _paymentMethodFor(Money? fare) async {
     // TODO(board #289): drop the wallet method for group rides when the server returns payer and picks it on POST /rides
     if (Get.find<RideForController>().rideFor.chargesGroupWallet) return PaymentMethod.wallet.code;
-    // TODO(#270): drop the local wallet-or-cash choice when estimate returns paymentMethods[] with walletCovers
+    // TODO(board #270): drop the local wallet-or-cash choice when estimate returns paymentMethods[] with walletCovers
     final wallet = Get.find<WalletController>();
     if (wallet.state is! WalletLoaded) await wallet.open();
     final balance = wallet.balance;

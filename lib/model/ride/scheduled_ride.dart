@@ -130,7 +130,7 @@ class ScheduledRide {
     }
   }
 
-  // TODO(#270): drop the 30 minute reminder lead when scheduled rides send reminder.leadMinutes and reminder.available
+  // TODO(board #270): drop the 30 minute reminder lead when scheduled rides send reminder.leadMinutes and reminder.available
   static const Duration reminderLead = Duration(minutes: 30);
 
   factory ScheduledRide.fromSeries(JsonReader json) {

@@ -4,7 +4,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 abstract final class DeliveryIssueRules {
   static const String safetyCategoryId = 'safety_concern';
-  // TODO(#270): drop the note limit and the safety category id when GET /issues/categories returns maxDescription and a pointsToSafety flag
+  // TODO(board #270): drop the note limit and the safety category id when GET /issues/categories returns maxDescription and a pointsToSafety flag
   static const int maxNoteLength = 300;
 
   static bool pointsToSafety(IssueType reason) => reason.id == safetyCategoryId;

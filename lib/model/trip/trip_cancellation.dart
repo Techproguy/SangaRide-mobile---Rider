@@ -5,7 +5,7 @@ import 'package:sanga_ride/model/trip/wrapup/payment.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
-// TODO(#270): drop the built-in cancel reasons, driver-late rule and note rule when GET /trips/{id}/cancellation returns reasons[{code,label,needsNote,maxNoteLength}]
+// TODO(board #270): drop the built-in cancel reasons, driver-late rule and note rule when GET /trips/{id}/cancellation returns reasons[{code,label,needsNote,maxNoteLength}]
 enum CancelReason {
   driverLate('driver_late', 'Driver is taking too long', 'Driver taking too long'),
   driverAsked('driver_asked', 'Driver asked me to cancel', 'Driver asked me to cancel'),

@@ -231,7 +231,7 @@ class RideRequestController extends GetxController {
 
   Money? get hourlyRate => hourlyCatalog?.hourlyRate;
 
-  // TODO(#270): drop the return slack and rounding step when booking rules send returnSlackMinutes and timeStepMinutes
+  // TODO(board #270): drop the return slack and rounding step when booking rules send returnSlackMinutes and timeStepMinutes
   static const Duration _returnSlack = Duration(minutes: 5);
   static const int _returnStepMinutes = 5;
 

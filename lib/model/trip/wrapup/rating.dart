@@ -7,7 +7,7 @@ class RatingTag {
   factory RatingTag.fromReader(JsonReader reader) =>
       RatingTag(code: reader.str('code'), label: reader.str('label'));
 
-  // TODO(#270): drop these code lists when GET /ratings/tags returns isPositive, appliesTo and minStars
+  // TODO(board #270): drop these code lists when GET /ratings/tags returns isPositive, appliesTo and minStars
   static const Set<String> _negativeCodes = {
     'LATE_ARRIVAL',
     'UNSAFE_DRIVING',
