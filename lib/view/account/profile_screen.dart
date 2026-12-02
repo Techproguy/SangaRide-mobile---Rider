@@ -26,6 +26,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final _controller = Get.find<AccountController>();
   bool _isLoggingOut = false;
+  bool? _pendingWaiver;
 
   @override
   void initState() {
@@ -150,6 +151,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Future<void> _setWaiver(bool isOn) async {
+    if (_pendingWaiver != null) return;
+    setState(() => _pendingWaiver = isOn);
+    final problem = await _controller.saveWaitFeeWaiver(isOn);
+    if (!mounted) return;
+    setState(() => _pendingWaiver = null);
+    if (problem != null) SangaToast.show(problem.message, tone: SangaToastTone.error);
+  }
+
+  Widget _accessibility(Account account) {
+    return SangaListSection(
+      title: AccountCopy.accessibilitySection,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: SangaSpacing.md),
+          child: SangaToggleRow(
+            leading: const SangaIconBadge(child: Icon(Icons.accessible_rounded)),
+            title: AccountCopy.extraTimeTitle,
+            subtitle: AccountCopy.extraTimeConsent,
+            value: _pendingWaiver ?? account.waitFeeWaiver,
+            onChanged: _pendingWaiver == null ? _setWaiver : null,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _accountActions() {
     return SangaListSection(
       title: SangaAccountCopy.accountSection,
@@ -181,7 +209,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _fields(account),
       const SizedBox(height: SangaSpacing.lg),
       Text(AccountCopy.memberLine(account), textAlign: TextAlign.center, style: SangaTextStyles.caption),
-      const SizedBox(height: SangaSpacing.xxl),
+      const SizedBox(height: SangaSpacing.xl),
+      _accessibility(account),
+      const SizedBox(height: SangaSpacing.xl),
       _accountActions(),
     ];
   }

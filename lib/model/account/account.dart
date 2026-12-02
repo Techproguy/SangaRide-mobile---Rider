@@ -13,6 +13,7 @@ class Account {
     required this.rating,
     required this.ridesCount,
     required this.memberSince,
+    this.waitFeeWaiver = false,
   });
 
   factory Account.fromJson(Map<String, dynamic> json) {
@@ -28,6 +29,7 @@ class Account {
       rating: reader.doubleOrNull('rating'),
       ridesCount: reader.intOr('ridesCount', 0),
       memberSince: reader.timeOrNull('createdAt')?.toLocal(),
+      waitFeeWaiver: reader.boolOr('waitFeeWaiver', false),
     );
   }
 
@@ -43,6 +45,7 @@ class Account {
   final double? rating;
   final int ridesCount;
   final DateTime? memberSince;
+  final bool waitFeeWaiver;
 
   String get fullName => [firstName, lastName].where((part) => part.isNotEmpty).join(' ');
 

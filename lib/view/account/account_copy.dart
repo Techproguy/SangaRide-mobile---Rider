@@ -23,6 +23,10 @@ abstract final class AccountCopy {
   static const String checkAgain = 'Check again';
   static const String email = 'Email';
   static const String save = 'Save';
+  static const String accessibilitySection = 'Accessibility';
+  static const String extraTimeTitle = 'I need extra time to get in and out';
+  static const String extraTimeConsent =
+      'Wait fees are never charged on any class. We only use this to waive wait fees.';
 
   static String tripsLine(Account account) {
     final rides = account.ridesCount;

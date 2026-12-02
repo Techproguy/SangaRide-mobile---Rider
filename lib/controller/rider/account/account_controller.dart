@@ -74,7 +74,11 @@ class AccountController extends GetxController {
   }
 
   Future<void> apply(Map<String, dynamic> json) async {
-    final account = Account.fromJson({'ridesCount': ?(this.account?.ridesCount ?? _users.user?.tripCount), ...json});
+    final account = Account.fromJson({
+      'ridesCount': ?(this.account?.ridesCount ?? _users.user?.tripCount),
+      'waitFeeWaiver': ?this.account?.waitFeeWaiver,
+      ...json,
+    });
     final current = _state.value;
     _state.value = current is AccountLoaded ? current.copyWith(account: account) : AccountLoaded(account);
     await _users.setUser(account.toUserModel());
@@ -84,6 +88,16 @@ class AccountController extends GetxController {
     try {
       final response = await _api.patch(AccountEndpoints.me, data: fields, suppressErrorToast: true);
       await apply(response.dataMapOrEmpty);
+      return null;
+    } on Object catch (error) {
+      return AccountProblem.of(error);
+    }
+  }
+
+  Future<AccountProblem?> saveWaitFeeWaiver(bool isOn) async {
+    try {
+      final response = await _api.patch(AccountEndpoints.me, data: {'waitFeeWaiver': isOn}, suppressErrorToast: true);
+      await apply({'waitFeeWaiver': isOn, ...response.dataMapOrEmpty});
       return null;
     } on Object catch (error) {
       return AccountProblem.of(error);
