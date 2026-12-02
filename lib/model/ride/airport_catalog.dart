@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import 'package:sanga_ride/model/location/place.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
@@ -46,17 +47,50 @@ List<String> _searchTokens(String text) {
   return folded.split(RegExp(r'[^a-z0-9]+')).where((token) => token.isNotEmpty).toList();
 }
 
+class AirportPoint {
+  const AirportPoint({required this.coordinates, this.instructions});
+
+  static AirportPoint? maybeFrom(JsonReader? json) {
+    if (json == null) return null;
+    final lat = json.numOrNull('lat');
+    final lng = json.numOrNull('lng');
+    if (lat == null || lng == null) return null;
+    final instructions = json.strOrNull('instructions')?.trim();
+    return AirportPoint(
+      coordinates: LatLng(lat.toDouble(), lng.toDouble()),
+      instructions: instructions == null || instructions.isEmpty ? null : instructions,
+    );
+  }
+
+  final LatLng coordinates;
+  final String? instructions;
+}
+
 class AirportTerminal {
-  const AirportTerminal({required this.id, required this.name, required this.kind});
+  const AirportTerminal({
+    required this.id,
+    required this.name,
+    required this.kind,
+    this.pickupPoint,
+    this.dropoffPoint,
+  });
 
   factory AirportTerminal.fromJson(Map<String, dynamic> raw) {
     final json = JsonReader(raw);
-    return AirportTerminal(id: json.str('id'), name: json.str('name'), kind: json.strOr('kind', ''));
+    return AirportTerminal(
+      id: json.str('id'),
+      name: json.str('name'),
+      kind: json.strOr('kind', ''),
+      pickupPoint: AirportPoint.maybeFrom(json.objectOrNull('pickupPoint')),
+      dropoffPoint: AirportPoint.maybeFrom(json.objectOrNull('dropoffPoint')),
+    );
   }
 
   final String id;
   final String name;
   final String kind;
+  final AirportPoint? pickupPoint;
+  final AirportPoint? dropoffPoint;
 }
 
 class Airport {
@@ -70,6 +104,9 @@ class Airport {
     required this.meetPoint,
     this.country,
     this.utcOffsetMinutes,
+    this.serviceable = true,
+    this.pickupAllowed = true,
+    this.dropoffAllowed = true,
   });
 
   factory Airport.fromJson(Map<String, dynamic> raw) {
@@ -85,6 +122,9 @@ class Airport {
       terminals: json.listOf('terminals', (item) => AirportTerminal.fromJson(item.raw)),
       meetPoint: json.strOr('meetPoint', ''),
       utcOffsetMinutes: json.intOrNull('utcOffsetMinutes'),
+      serviceable: json.boolOr('serviceable', true),
+      pickupAllowed: json.boolOr('pickupAllowed', true),
+      dropoffAllowed: json.boolOr('dropoffAllowed', true),
     );
   }
 
@@ -97,6 +137,17 @@ class Airport {
   final List<AirportTerminal> terminals;
   final String meetPoint;
   final int? utcOffsetMinutes;
+  final bool serviceable;
+  final bool pickupAllowed;
+  final bool dropoffAllowed;
+
+  DateTime arrivalInstant(DateTime date, TimeOfDay time) {
+    final offset = utcOffsetMinutes;
+    if (offset == null) return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    return DateTime.utc(date.year, date.month, date.day, time.hour, time.minute).subtract(Duration(minutes: offset));
+  }
+
+  AirportTerminal? terminalById(String? id) => terminals.where((terminal) => terminal.id == id).firstOrNull;
 
   DateTime localToday(DateTime serverNow) {
     final offset = utcOffsetMinutes;
@@ -125,11 +176,15 @@ class Airport {
     return 3;
   }
 
-  Place toPlace({String? terminalName}) => Place(
+  Place pickupPlace({AirportTerminal? terminal}) => _place(terminal, terminal?.pickupPoint);
+
+  Place dropoffPlace({AirportTerminal? terminal}) => _place(terminal, terminal?.dropoffPoint);
+
+  Place _place(AirportTerminal? terminal, AirportPoint? point) => Place(
     placeId: 'airport_$id',
-    name: terminalName == null ? name : '$terminalName, $name',
+    name: terminal == null ? name : '${terminal.name}, $name',
     address: location,
-    coordinates: coordinates,
+    coordinates: point?.coordinates ?? coordinates,
   );
 }
 

@@ -69,6 +69,20 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
     if (picked != null) _airport.setArrivalDate(picked);
   }
 
+  Future<void> _pickLandingTime() async {
+    final picked = await showSangaTimeSheet(
+      context: context,
+      title: 'Scheduled landing time',
+      initialTime: _airport.draft.landingTime ?? const TimeOfDay(hour: 12, minute: 0),
+    );
+    if (picked != null) _airport.setLandingTime(picked);
+  }
+
+  void _confirmManual() {
+    FocusScope.of(context).unfocus();
+    context.push(BookingRoutes.afterFlightDetails);
+  }
+
   Future<void> _confirm() async {
     setState(() => _numberTouched = true);
     FocusScope.of(context).unfocus();
@@ -88,7 +102,7 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
         () => SangaButton.primary(
           label: 'Confirm',
           isLoading: _airport.lookup is FlightSearching,
-          onPressed: _airport.draft.query == null ? null : _confirm,
+          onPressed: _footerAction(),
         ),
       ),
       children: [
@@ -109,6 +123,35 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
         ),
       ],
     );
+  }
+
+  VoidCallback? _footerAction() {
+    final draft = _airport.draft;
+    if (draft.isManualEntry) return draft.manualFlight == null ? null : _confirmManual;
+    return draft.query == null ? null : _confirm;
+  }
+
+  List<Widget> _manualFields(AirportDraft draft) {
+    final airport = draft.airport;
+    final landing = draft.landingTime;
+    return [
+      const SangaSectionHeader('Your landing'),
+      BookingPickerField(
+        label: 'Scheduled landing time',
+        icon: Icons.flight_land_rounded,
+        value: landing == null ? null : MaterialLocalizations.of(context).formatTimeOfDay(landing),
+        onTap: _pickLandingTime,
+      ),
+      if (airport != null && airport.terminals.isNotEmpty)
+        SangaSelectField<AirportTerminal>(
+          label: 'Terminal',
+          icon: Icons.meeting_room_outlined,
+          value: draft.manualTerminal,
+          options: [for (final terminal in airport.terminals) SangaSelectOption(terminal, terminal.name)],
+          onChanged: _airport.setManualTerminal,
+        ),
+      SangaButton.outline(label: 'Look up my flight instead', onPressed: _airport.stopManualEntry),
+    ];
   }
 
   Widget _buildForm(BuildContext context) {
@@ -154,7 +197,13 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
           value: arrival == null ? null : formatRideDate(arrival),
           onTap: _pickDate,
         ),
-        if (lookup is FlightLookupFailed) SangaNotice(message: lookup.message, icon: Icons.flight_rounded),
+        if (draft.isManualEntry)
+          ..._manualFields(draft)
+        else if (lookup is FlightLookupFailed) ...[
+          SangaNotice(message: lookup.message, icon: Icons.flight_rounded),
+          if (lookup.problem.offersManualEntry)
+            SangaButton.outline(label: 'Enter flight details yourself', onPressed: _airport.startManualEntry),
+        ],
       ],
     );
   }

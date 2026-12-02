@@ -22,6 +22,8 @@ class AirportSelectScreen extends StatefulWidget {
 }
 
 class _AirportSelectScreenState extends State<AirportSelectScreen> {
+  static const double _unavailableOpacity = 0.45;
+
   final _airport = Get.find<AirportController>();
   final _query = TextEditingController();
   String _search = '';
@@ -38,28 +40,40 @@ class _AirportSelectScreenState extends State<AirportSelectScreen> {
     super.dispose();
   }
 
+  bool get _isPickUp => widget.mode == AirportSelectMode.pickUp;
+
+  AirportTerminal? get _dropoffTerminal {
+    final airport = _airport.draft.airport;
+    if (airport == null) return null;
+    return _airport.draft.dropoffTerminal ?? (airport.terminals.length == 1 ? airport.terminals.first : null);
+  }
+
+  bool get _canConfirm {
+    final airport = _airport.draft.airport;
+    if (airport == null || !airport.serviceable) return false;
+    if (_isPickUp) return airport.pickupAllowed;
+    return airport.dropoffAllowed && (airport.terminals.isEmpty || _dropoffTerminal != null);
+  }
+
   void _confirm() {
     final airport = _airport.draft.airport;
     if (airport == null) return;
-    switch (widget.mode) {
-      case AirportSelectMode.pickUp:
-        context.push(BookingRoutes.afterAirportSelect);
-      case AirportSelectMode.dropOff:
-        Get.find<RideRequestController>().start(
-          pickup: Get.find<RiderHomeController>().currentPlace,
-          dropoff: airport.toPlace(),
-        );
-        context.pushReplacement(SangaRoutes.rideRoute);
+    if (_isPickUp) {
+      context.push(BookingRoutes.afterAirportSelect);
+      return;
     }
+    Get.find<RideRequestController>().start(
+      pickup: Get.find<RiderHomeController>().currentPlace,
+      dropoff: airport.dropoffPlace(terminal: _dropoffTerminal),
+    );
+    context.pushReplacement(SangaRoutes.rideRoute);
   }
 
   @override
   Widget build(BuildContext context) {
     return SangaPageLayout(
       title: 'Select airport',
-      footer: Obx(
-        () => SangaButton.primary(label: 'Confirm', onPressed: _airport.draft.airport == null ? null : _confirm),
-      ),
+      footer: Obx(() => SangaButton.primary(label: 'Confirm', onPressed: _canConfirm ? _confirm : null)),
       children: [
         SangaSearchField(
           controller: _query,
@@ -68,6 +82,7 @@ class _AirportSelectScreenState extends State<AirportSelectScreen> {
           onCleared: () => setState(() => _search = ''),
         ),
         const SizedBox(height: SangaSpacing.lg),
+        Obx(_buildSelectionNotes),
         Obx(
           () => RideOptionAsyncState(
             isLoading: _airport.catalog is AirportCatalogLoading,
@@ -83,6 +98,39 @@ class _AirportSelectScreenState extends State<AirportSelectScreen> {
             builder: _buildLists,
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildSelectionNotes() {
+    final airport = _airport.draft.airport;
+    if (airport == null || !airport.serviceable) return const SizedBox.shrink();
+    final blockedMessage = switch (widget.mode) {
+      AirportSelectMode.pickUp when !airport.pickupAllowed =>
+        'Airport pickups aren’t available at ${airport.name} yet.',
+      AirportSelectMode.dropOff when !airport.dropoffAllowed =>
+        'Airport drop offs aren’t available at ${airport.name} yet.',
+      _ => null,
+    };
+    final terminal = _dropoffTerminal;
+    final instructions = terminal?.dropoffPoint?.instructions;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SangaSpacing.md,
+      children: [
+        if (blockedMessage != null)
+          SangaNotice(message: blockedMessage, tone: SangaTone.warning, icon: Icons.info_outline_rounded),
+        if (!_isPickUp && airport.dropoffAllowed && airport.terminals.isNotEmpty)
+          SangaSelectField<AirportTerminal>(
+            label: 'Terminal',
+            icon: Icons.meeting_room_outlined,
+            value: terminal,
+            options: [for (final item in airport.terminals) SangaSelectOption(item, item.name)],
+            onChanged: _airport.setDropoffTerminal,
+          ),
+        if (instructions != null)
+          SangaNotice(message: 'Drop off: $instructions', tone: SangaTone.neutral, icon: Icons.pin_drop_outlined),
+        const SizedBox(height: SangaSpacing.xs),
       ],
     );
   }
@@ -117,27 +165,31 @@ class _AirportSelectScreenState extends State<AirportSelectScreen> {
     );
   }
 
+  Widget _airportRow(Airport airport, String? selectedId) {
+    final row = SangaAirportRow(
+      name: airport.name,
+      location: airport.serviceable ? airport.location : 'Not available yet',
+      code: airport.iata,
+      isSelected: airport.serviceable && airport.id == selectedId,
+      onTap: () {
+        FocusScope.of(context).unfocus();
+        _airport.selectAirport(airport);
+      },
+    );
+    if (airport.serviceable) return row;
+    return Opacity(
+      opacity: _unavailableOpacity,
+      child: IgnorePointer(child: row),
+    );
+  }
+
   Widget _section(String title, List<Airport> airports, String? selectedId) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SangaSpacing.sm,
       children: [
         SangaSectionHeader(title),
-        SangaListGroup(
-          children: [
-            for (final airport in airports)
-              SangaAirportRow(
-                name: airport.name,
-                location: airport.location,
-                code: airport.iata,
-                isSelected: airport.id == selectedId,
-                onTap: () {
-                  FocusScope.of(context).unfocus();
-                  _airport.selectAirport(airport);
-                },
-              ),
-          ],
-        ),
+        SangaListGroup(children: [for (final airport in airports) _airportRow(airport, selectedId)]),
       ],
     );
   }

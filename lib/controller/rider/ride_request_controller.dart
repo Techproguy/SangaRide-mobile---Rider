@@ -63,7 +63,6 @@ class RideRequestController extends GetxController {
   final Rx<BookingCatalogState> _catalog = Rx<BookingCatalogState>(const CatalogLoading());
   final Rxn<AirportBooking> _airport = Rxn<AirportBooking>();
   final Rxn<DeliveryBooking> _delivery = Rxn<DeliveryBooking>();
-  final Rxn<Money> _knownMeetGreetFee = Rxn<Money>();
 
   Place? get pickup => _pickup.value;
 
@@ -122,8 +121,6 @@ class RideRequestController extends GetxController {
   AirportBooking? get airportBooking => _airport.value;
 
   DeliveryBooking? get deliveryBooking => _delivery.value;
-
-  Money? get meetGreetFee => estimate?.meetGreetFee ?? _knownMeetGreetFee.value;
 
   bool fitsGroup(RideOption option) {
     final booking = airportBooking;
@@ -300,7 +297,6 @@ class RideRequestController extends GetxController {
     _staysWithRider.value = true;
     _airport.value = null;
     _delivery.value = null;
-    _knownMeetGreetFee.value = null;
     _optionId.value = category == null ? null : _options.firstWhereOrNull((o) => o.category == category)?.id;
     _preferredCategory = category;
     unawaited(loadCatalog());
@@ -520,7 +516,6 @@ class RideRequestController extends GetxController {
       if (!_estimateEpoch.isCurrent(request)) return false;
       final estimate = FareEstimate.fromJson((response.data as Map)['data']);
       _estimate.value = estimate;
-      if (estimate.meetGreetFee != null) _knownMeetGreetFee.value = estimate.meetGreetFee;
       return true;
     } catch (e) {
       log('loadEstimate failed: $e');

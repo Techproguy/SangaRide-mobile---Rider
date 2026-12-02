@@ -8,6 +8,7 @@ import 'package:sanga_ride/controller/rider/scheduled_rides_controller.dart';
 import 'package:sanga_ride/core/router/trip_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/scheduled_ride.dart';
+import 'package:sanga_ride/view/airport/widgets/airport_wait_copy.dart';
 import 'package:sanga_ride/view/airport/widgets/flight_summary_card.dart';
 import 'package:sanga_ride/view/airport/widgets/flight_timeline_steps.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
@@ -156,6 +157,12 @@ class _FlightTrackingScreenState extends State<FlightTrackingScreen> {
               label: 'Pick up',
               value: formatRideSchedule(context, tracking.pickupAt),
             ),
+            if (tracking.freeWaitUntil case final freeUntil?)
+              SangaDetailRow(
+                icon: Icons.timer_outlined,
+                label: 'Free waiting',
+                value: airportFreeWaitSentence(context, freeWaitUntil: freeUntil, landing: tracking.landing),
+              ),
             if (tracking.pickupAdjusted)
               SangaDetailRow(
                 icon: Icons.update_rounded,

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:sanga_ride/model/ride/airport_catalog.dart';
 import 'package:sanga_ride/model/ride/flight.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
@@ -25,19 +26,6 @@ enum Assistance {
   final String label;
 
   static Assistance fromCode(String? code) => codedEnum(values, (assistance) => assistance.code, code, orElse: none);
-}
-
-enum PickupType {
-  arrivalZone('arrival_zone', 'Arrival pick up zone', 'Meet your driver at the official arrivals pick up area'),
-  meetGreet('meet_greet', 'Meet and greet', 'Your driver waits in the arrival hall with a name sign');
-
-  const PickupType(this.code, this.label, this.description);
-
-  final String code;
-  final String label;
-  final String description;
-
-  static PickupType fromCode(String? code) => codedEnum(values, (type) => type.code, code, orElse: arrivalZone);
 }
 
 class ArrivalDetails {
@@ -73,23 +61,59 @@ class ArrivalDetails {
       );
 }
 
+class ManualFlight {
+  const ManualFlight({
+    required this.airline,
+    required this.digits,
+    required this.date,
+    required this.scheduledArrival,
+    this.terminal,
+  });
+
+  final Airline airline;
+  final String digits;
+  final DateTime date;
+  final DateTime scheduledArrival;
+  final AirportTerminal? terminal;
+
+  String get number => FlightNumber.display(airline.code, digits);
+
+  Map<String, dynamic> toJson() => {
+    'airline': airline.code,
+    'number': digits,
+    'date': FlightQuery.dateParam(date),
+    'scheduledArrival': scheduledArrival.toUtc().toIso8601String(),
+  };
+}
+
 class AirportBooking {
-  const AirportBooking({required this.airport, required this.flight, required this.pickupType, required this.details});
+  const AirportBooking({required this.airport, required this.details, this.flight, this.manualFlight})
+    : assert(flight != null || manualFlight != null);
 
   final Airport airport;
-  final Flight flight;
-  final PickupType pickupType;
+  final Flight? flight;
+  final ManualFlight? manualFlight;
   final ArrivalDetails details;
 
   int get passengers => details.passengers;
 
+  String get flightNumber => flight?.number ?? manualFlight!.number;
+
+  DateTime get arrival => flight?.estimatedArrival ?? manualFlight!.scheduledArrival;
+
+  String? get terminalId => flight?.terminal?.id ?? manualFlight?.terminal?.id;
+
+  String? get terminalName => flight?.terminal?.name ?? manualFlight?.terminal?.name;
+
+  AirportTerminal? get terminal => airport.terminalById(terminalId);
+
   Map<String, dynamic> toJson() => {
     'airportId': airport.id,
-    'flightId': flight.id,
-    if (flight.terminal case final terminal?) 'terminalId': terminal.id,
-    'pickupType': pickupType.code,
-    'luggage': {'count': details.luggageCount, 'size': details.luggageSize.code},
+    'terminalId': ?terminalId,
+    if (flight case final flight?) 'flightId': flight.id,
+    if (manualFlight case final manual?) 'manualFlight': manual.toJson(),
     'passengers': details.passengers,
+    'luggage': {'count': details.luggageCount, 'size': details.luggageSize.code},
     'assistance': details.assistance.code,
   };
 }
@@ -102,10 +126,10 @@ class ScheduledAirport {
     required this.passengers,
     required this.luggage,
     required this.assistance,
-    required this.pickupType,
     required this.meetPoint,
     required this.status,
     required this.airlineCode,
+    this.pickupInstructions,
     this.terminal,
     this.origin,
     this.destination,
@@ -123,12 +147,17 @@ class ScheduledAirport {
       passengers: json.intOr('passengers', 1),
       luggage: json.strOr('luggage', ''),
       assistance: Assistance.fromCode(json.strOrNull('assistance')),
-      pickupType: PickupType.fromCode(json.strOrNull('pickupType')),
       meetPoint: json.strOr('meetPoint', ''),
+      pickupInstructions: pickupInstructionsOf(json),
       status: FlightStatus.fromCode(json.strOrNull('flightStatus')),
       origin: _city(json.objectOrNull('origin')),
       destination: _city(json.objectOrNull('destination')),
     );
+  }
+
+  static String? pickupInstructionsOf(JsonReader json) {
+    final text = json.objectOrNull('pickupPoint')?.strOrNull('instructions')?.trim();
+    return text == null || text.isEmpty ? null : text;
   }
 
   static FlightCity? _city(JsonReader? json) {
@@ -147,9 +176,11 @@ class ScheduledAirport {
   final int passengers;
   final String luggage;
   final Assistance assistance;
-  final PickupType pickupType;
   final String meetPoint;
+  final String? pickupInstructions;
   final FlightStatus status;
+
+  String get pickupPointLabel => pickupInstructions ?? meetPoint;
 
   String get passengersLabel => passengersLabelOf(passengers);
 
@@ -159,7 +190,13 @@ class ScheduledAirport {
 }
 
 class TripAirport {
-  const TripAirport({required this.flightNumber, required this.status, required this.meetPoint});
+  const TripAirport({
+    required this.flightNumber,
+    required this.status,
+    required this.meetPoint,
+    this.pickupInstructions,
+    this.estimatedArrival,
+  });
 
   factory TripAirport.fromJson(Map<String, dynamic> raw) {
     final json = JsonReader(raw);
@@ -167,12 +204,18 @@ class TripAirport {
       flightNumber: json.str('flightNumber'),
       status: FlightStatus.fromCode(json.strOrNull('flightStatus')),
       meetPoint: json.str('meetPoint'),
+      pickupInstructions: ScheduledAirport.pickupInstructionsOf(json),
+      estimatedArrival: json.timeOrNull('estimatedArrival')?.toLocal(),
     );
   }
 
   final String flightNumber;
   final FlightStatus status;
   final String meetPoint;
+  final String? pickupInstructions;
+  final DateTime? estimatedArrival;
+
+  String get pickupPointLabel => pickupInstructions ?? meetPoint;
 }
 
 class AirportDraft {
@@ -182,7 +225,10 @@ class AirportDraft {
     this.numberText = '',
     this.arrivalDate,
     this.details = const ArrivalDetails(),
-    this.pickupType,
+    this.isManualEntry = false,
+    this.landingTime,
+    this.manualTerminal,
+    this.dropoffTerminal,
   });
 
   final Airport? airport;
@@ -190,7 +236,10 @@ class AirportDraft {
   final String numberText;
   final DateTime? arrivalDate;
   final ArrivalDetails details;
-  final PickupType? pickupType;
+  final bool isManualEntry;
+  final TimeOfDay? landingTime;
+  final AirportTerminal? manualTerminal;
+  final AirportTerminal? dropoffTerminal;
 
   String? get flightDigits {
     final airline = this.airline;
@@ -208,19 +257,53 @@ class AirportDraft {
     return FlightQuery(airlineCode: airline.code, number: digits, date: date, airportId: airport.id);
   }
 
+  ManualFlight? get manualFlight {
+    final airport = this.airport;
+    final airline = this.airline;
+    final date = arrivalDate;
+    final digits = flightDigits;
+    final time = landingTime;
+    final terminal = manualTerminal;
+    if (!isManualEntry || airport == null || airline == null || date == null || digits == null) return null;
+    if (time == null || (terminal == null && airport.terminals.isNotEmpty)) return null;
+    return ManualFlight(
+      airline: airline,
+      digits: digits,
+      date: date,
+      scheduledArrival: airport.arrivalInstant(date, time),
+      terminal: terminal,
+    );
+  }
+
   AirportDraft copyWith({
     Airport? airport,
     Airline? airline,
     String? numberText,
     DateTime? arrivalDate,
     ArrivalDetails? details,
-    PickupType? pickupType,
+    bool? isManualEntry,
+    TimeOfDay? landingTime,
+    AirportTerminal? manualTerminal,
+    AirportTerminal? dropoffTerminal,
   }) => AirportDraft(
     airport: airport ?? this.airport,
     airline: airline ?? this.airline,
     numberText: numberText ?? this.numberText,
     arrivalDate: arrivalDate ?? this.arrivalDate,
     details: details ?? this.details,
-    pickupType: pickupType ?? this.pickupType,
+    isManualEntry: isManualEntry ?? this.isManualEntry,
+    landingTime: landingTime ?? this.landingTime,
+    manualTerminal: manualTerminal ?? this.manualTerminal,
+    dropoffTerminal: dropoffTerminal ?? this.dropoffTerminal,
+  );
+
+  AirportDraft forAirport(Airport airport) => AirportDraft(
+    airport: airport,
+    airline: airline,
+    numberText: numberText,
+    arrivalDate: arrivalDate,
+    details: details,
+    isManualEntry: isManualEntry,
+    landingTime: landingTime,
   );
 }

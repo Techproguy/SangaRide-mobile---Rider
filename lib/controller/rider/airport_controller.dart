@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:math' as math;
 
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/api/airport_endpoints.dart';
@@ -55,11 +56,22 @@ class AirportController extends GetxController {
 
   AirportBooking? get booking {
     final airport = draft.airport;
+    if (airport == null || !airport.serviceable || !airport.pickupAllowed) return null;
+    final manual = draft.manualFlight;
+    if (draft.isManualEntry) {
+      return manual == null ? null : AirportBooking(airport: airport, manualFlight: manual, details: draft.details);
+    }
     final flight = this.flight;
-    final pickupType = draft.pickupType;
-    if (airport == null || flight == null || pickupType == null) return null;
-    return AirportBooking(airport: airport, flight: flight, pickupType: pickupType, details: draft.details);
+    return flight == null ? null : AirportBooking(airport: airport, flight: flight, details: draft.details);
   }
+
+  AirportTerminal? get pickupTerminal {
+    final airport = draft.airport;
+    if (airport == null) return null;
+    return airport.terminalById(draft.isManualEntry ? draft.manualTerminal?.id : flight?.terminal?.id);
+  }
+
+  String? get pickupInstructions => pickupTerminal?.pickupPoint?.instructions;
 
   void begin() {
     _lookupEpoch.next();
@@ -98,8 +110,8 @@ class AirportController extends GetxController {
   }
 
   void selectAirport(Airport airport) {
-    if (draft.airport?.id == airport.id) return;
-    _draft.value = draft.copyWith(airport: airport);
+    if (!airport.serviceable || draft.airport?.id == airport.id) return;
+    _draft.value = draft.forAirport(airport);
     _resetLookup();
   }
 
@@ -132,12 +144,20 @@ class AirportController extends GetxController {
   void setAssistance(Assistance assistance) =>
       _draft.value = draft.copyWith(details: draft.details.copyWith(assistance: assistance));
 
-  void setPickupType(PickupType type) => _draft.value = draft.copyWith(pickupType: type);
+  void startManualEntry() => _draft.value = draft.copyWith(isManualEntry: true);
+
+  void stopManualEntry() => _draft.value = draft.copyWith(isManualEntry: false);
+
+  void setLandingTime(TimeOfDay time) => _draft.value = draft.copyWith(landingTime: time);
+
+  void setManualTerminal(AirportTerminal terminal) => _draft.value = draft.copyWith(manualTerminal: terminal);
+
+  void setDropoffTerminal(AirportTerminal terminal) => _draft.value = draft.copyWith(dropoffTerminal: terminal);
 
   void commitPickup() {
     final airport = draft.airport;
     if (airport == null) return;
-    Get.find<RideRequestController>().setPickup(airport.toPlace(terminalName: flight?.terminal?.name));
+    Get.find<RideRequestController>().setPickup(airport.pickupPlace(terminal: pickupTerminal));
   }
 
   void _resetLookup() {

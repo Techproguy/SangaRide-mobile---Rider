@@ -68,6 +68,7 @@ class FlightTracking {
     required this.pickupAt,
     required this.pickupAdjusted,
     this.cancellation,
+    this.freeWaitUntil,
   });
 
   factory FlightTracking.fromJson(Map<String, dynamic> raw) {
@@ -81,6 +82,7 @@ class FlightTracking {
       pickupAt: json.time('pickupAt').toLocal(),
       pickupAdjusted: json.boolOr('pickupAdjusted', false),
       cancellation: cancellation == null ? null : FlightCancellation.fromJson(cancellation.raw),
+      freeWaitUntil: (json.objectOrNull('waiting') ?? json).timeOrNull('freeWaitUntil')?.toLocal(),
     );
   }
 
@@ -89,6 +91,9 @@ class FlightTracking {
   final DateTime pickupAt;
   final bool pickupAdjusted;
   final FlightCancellation? cancellation;
+  final DateTime? freeWaitUntil;
+
+  DateTime get landing => eventOf(FlightEventType.landed)?.at ?? flight.estimatedArrival;
 
   FlightEvent? eventOf(FlightEventType type) => events.where((event) => event.type == type).firstOrNull;
 

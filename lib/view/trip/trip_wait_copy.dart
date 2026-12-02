@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/view/airport/widgets/airport_wait_copy.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -8,15 +9,21 @@ extension TripWaitCopy on Trip {
     final wait = scheduledWait;
     if (wait == null) return null;
     final arriveBy = formatRideClock(context, wait.arriveByAt);
-    return 'Your driver will be there by $arriveBy. ${wait.freeWaitSentence(context)}';
+    return 'Your driver will be there by $arriveBy. ${_freeWaitSentence(context, wait)}';
   }
 
   String? arrivedWaitNotice(BuildContext context) {
     final wait = scheduledWait;
-    if (wait != null) return wait.freeWaitSentence(context);
+    if (wait != null) return _freeWaitSentence(context, wait);
     final minutes = freeWait.inMinutes;
     if (minutes <= 0) return null;
     return 'Your driver will wait up to ${SangaPlural.count(minutes, 'minute')} for you.';
+  }
+
+  String _freeWaitSentence(BuildContext context, ScheduledWait wait) {
+    final flight = airport;
+    if (flight == null) return wait.freeWaitSentence(context);
+    return airportFreeWaitSentence(context, freeWaitUntil: wait.freeWaitUntil, landing: flight.estimatedArrival);
   }
 }
 

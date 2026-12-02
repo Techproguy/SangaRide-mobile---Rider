@@ -33,7 +33,7 @@ class TripFlightLine extends StatelessWidget {
                     TextSpan(
                       text: airport.flightNumber,
                       style: SangaTextStyles.cardTitle,
-                      children: [TextSpan(text: ' · ${airport.meetPoint}', style: SangaTextStyles.cardSubtitle)],
+                      children: [TextSpan(text: ' · ${airport.pickupPointLabel}', style: SangaTextStyles.cardSubtitle)],
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

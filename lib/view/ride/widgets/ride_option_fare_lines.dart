@@ -14,7 +14,6 @@ List<SangaFareLine> rideFareLines({
         (estimate.hasDistanceFare || estimate.hours != null || estimate.otherLines.isEmpty))
       _usageLine(estimate, estimate.distanceFare!, pricePerKm, tripType),
     for (final line in estimate.otherLines) SangaFareLine(line.label, line.amount.format()),
-    if (estimate.meetGreetFee case final fee? when fee.isPositive) SangaFareLine('Meet and greet', fee.format()),
     if (estimate.boost case final boost? when boost.isPositive) SangaFareLine('Demand boost', boost.format()),
     if (estimate.discount case final discount? when discount.isPositive) SangaFareLine('Discount', '-${discount.format()}'),
     if (pricing.adjustmentLabel case final label? when !adjustment.isZero)

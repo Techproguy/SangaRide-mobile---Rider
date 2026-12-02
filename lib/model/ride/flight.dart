@@ -128,6 +128,10 @@ enum FlightProblem {
   wrongAirport('wrong_airport', 'That flight lands at a different airport. Check your flight or pick another airport.'),
   dateOutOfRange('date_out_of_range', 'That date is too far ahead for us to plan a pick up. Try a closer one.'),
   alreadyArrived('flight_already_arrived', 'That flight landed a while ago. Check the date and number.'),
+  lookupUnavailable(
+    'flight_lookup_unavailable',
+    'We can’t look up flights right now. Add your landing time and we’ll plan your pickup.',
+  ),
   connection('connection', SangaCommonCopy.offlineAnotherGo),
   unknown('unknown', 'We couldn’t check that flight. Try again in a moment.');
 
@@ -136,13 +140,19 @@ enum FlightProblem {
   final String code;
   final String message;
 
-  static FlightProblem fromCode(String? code) => enumByCode(values, code, (problem) => problem.code, unknown);
+  bool get offersManualEntry => this == notFound || this == lookupUnavailable;
 
-  static FlightProblem of(Object error) => switch (ProblemKind.of(error)) {
-    ProblemOffline() => connection,
-    ProblemRejected(:final code) => fromCode(code),
-    _ => unknown,
-  };
+  static FlightProblem fromCode(String? code) =>
+      enumByCode(values, code?.toLowerCase(), (problem) => problem.code, unknown);
+
+  static FlightProblem of(Object error) {
+    if (error is ApiException && fromCode(error.code) == lookupUnavailable) return lookupUnavailable;
+    return switch (ProblemKind.of(error)) {
+      ProblemOffline() => connection,
+      ProblemRejected(:final code) => fromCode(code),
+      _ => unknown,
+    };
+  }
 }
 
 sealed class FlightLookupState {

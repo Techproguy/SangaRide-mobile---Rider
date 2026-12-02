@@ -186,13 +186,12 @@ class FareEstimate {
     this.ratePerKm,
     this.hours,
     this.hourlyRate,
-    this.meetGreetFee,
     this.quoteId,
     this.fairFare,
     this.otherLines = const [],
   });
 
-  static const _knownLineCodes = {'base_fare', 'distance', 'discount', 'boost', 'meet_greet'};
+  static const _knownLineCodes = {'base_fare', 'distance', 'discount', 'boost'};
 
   factory FareEstimate.fromJson(Object? body) {
     final json = JsonReader.of(body);
@@ -218,7 +217,6 @@ class FareEstimate {
       ratePerKm: json.objectOrNull('rideClass')?.moneyOrNull('perKmRate'),
       hours: json.intOrNull('hours'),
       hourlyRate: json.moneyOrNull('hourlyRate'),
-      meetGreetFee: lines['meet_greet']?.moneyOrNull('amount'),
       quoteId: json.strOrNull('quoteId'),
       pricing: pricing,
       fairFare: minimumOffer == null || maximumOffer == null
@@ -243,7 +241,6 @@ class FareEstimate {
   final Money? ratePerKm;
   final int? hours;
   final Money? hourlyRate;
-  final Money? meetGreetFee;
   final String? quoteId;
   final FairFareRange? fairFare;
   final List<({String label, Money amount})> otherLines;

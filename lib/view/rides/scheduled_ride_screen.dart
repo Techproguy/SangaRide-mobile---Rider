@@ -5,6 +5,7 @@ import 'package:sanga_ride/controller/rider/scheduled_rides_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/scheduled_ride.dart';
+import 'package:sanga_ride/view/airport/widgets/airport_wait_copy.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
 import 'package:sanga_ride/view/airport/widgets/flight_status_view.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_review_cards.dart';
@@ -196,7 +197,13 @@ class _ScheduledRideScreenState extends State<ScheduledRideScreen> {
           label: 'Driver arrives by',
           value: wait.arriveByValue(context),
         ),
-        SangaDetailRow(icon: Icons.timer_outlined, label: 'Free waiting', value: wait.freeWaitValue(context)),
+        SangaDetailRow(
+          icon: Icons.timer_outlined,
+          label: 'Free waiting',
+          value: airport == null
+              ? wait.freeWaitValue(context)
+              : airportFreeWaitSentence(context, freeWaitUntil: wait.freeWaitUntil, landing: airport.estimatedArrival),
+        ),
       ],
       if (ride.repeat case final rule?)
         SangaDetailRow(icon: Icons.event_repeat_rounded, label: 'Repeats', value: formatRepeatRule(context, rule)),
@@ -217,12 +224,11 @@ class _ScheduledRideScreenState extends State<ScheduledRideScreen> {
           value: formatRideSchedule(context, airport.estimatedArrival),
         ),
       ],
-      SangaDetailRow(icon: Icons.hail_rounded, label: 'Pick up type', value: airport.pickupType.label),
       SangaDetailRow(icon: Icons.group_outlined, label: 'Passengers', value: '${airport.passengers}'),
       SangaDetailRow(icon: Icons.luggage_outlined, label: 'Luggage', value: airport.luggage),
       if (airport.assistance != Assistance.none)
         SangaDetailRow(icon: Icons.accessible_rounded, label: 'Assistance', value: airport.assistance.label),
-      SangaDetailRow(icon: Icons.place_outlined, label: 'Meet point', value: airport.meetPoint),
+      SangaDetailRow(icon: Icons.place_outlined, label: 'Meet point', value: airport.pickupPointLabel),
     ];
   }
 

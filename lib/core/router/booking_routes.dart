@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/core/router/delivery_routes.dart';
 import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/model/models.dart';
-import 'package:sanga_ride/view/airport/airport_pickup_screen.dart';
 import 'package:sanga_ride/view/airport/airport_select_screen.dart';
 import 'package:sanga_ride/view/airport/arrival_details_screen.dart';
 import 'package:sanga_ride/view/airport/flight_details_screen.dart';
@@ -31,7 +30,6 @@ abstract final class BookingRoutes {
   static const String airportFlight = '/ride/airport/flight';
   static const String airportFound = '/ride/airport/found';
   static const String airportArrival = '/ride/airport/arrival';
-  static const String airportPickup = '/ride/airport/pickup';
   static const String flightTracking = '/ride/flight/:id';
   static const String tripSource = 'trip';
 
@@ -49,8 +47,7 @@ abstract final class BookingRoutes {
   static const String afterAirportSelect = airportFlight;
   static const String afterFlightDetails = airportFound;
   static const String afterFlightFound = airportArrival;
-  static const String afterArrivalDetails = airportPickup;
-  static const String afterAirportPickup = SangaRoutes.rideOptions;
+  static const String afterArrivalDetails = SangaRoutes.rideOptions;
 
   static String afterTripType(TripType type) => switch (type) {
     TripType.intercity => intercity,
@@ -117,7 +114,6 @@ abstract final class BookingRoutes {
     GoRoute(path: airportFlight, builder: (context, state) => const FlightDetailsScreen()),
     GoRoute(path: airportFound, builder: (context, state) => const FlightFoundScreen()),
     GoRoute(path: airportArrival, builder: (context, state) => const ArrivalDetailsScreen()),
-    GoRoute(path: airportPickup, builder: (context, state) => const AirportPickupScreen()),
     GoRoute(
       path: flightTracking,
       builder: (context, state) => FlightTrackingScreen(

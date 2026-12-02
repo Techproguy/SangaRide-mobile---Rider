@@ -7,9 +7,9 @@ List<SangaFareLine> airportReviewLines(BuildContext context, AirportBooking book
   final details = booking.details;
   return [
     SangaFareLine('Trip', 'Airport pickup'),
-    SangaFareLine('Flight', booking.flight.number),
-    SangaFareLine('Arrives', formatRideSchedule(context, booking.flight.estimatedArrival)),
-    SangaFareLine('Pick up', booking.pickupType.label),
+    SangaFareLine('Flight', booking.flightNumber),
+    SangaFareLine('Arrives', formatRideSchedule(context, booking.arrival)),
+    if (booking.terminalName case final terminal?) SangaFareLine('Terminal', terminal),
     SangaFareLine('Passengers', '${details.passengers}'),
     SangaFareLine('Luggage', details.luggageLabel),
     if (details.assistance != Assistance.none) SangaFareLine('Assistance', details.assistance.label),

@@ -5,6 +5,7 @@ import 'package:sanga_ride/controller/rider/airport_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/airport/widgets/flight_summary_card.dart';
+import 'package:sanga_ride/view/airport/widgets/pickup_instructions_notice.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -40,6 +41,8 @@ class FlightFoundScreen extends StatelessWidget {
               children: [
                 FlightSummaryCard(flight: flight, airportName: airport.draft.airport?.name),
                 _notice(flight),
+                if (airport.pickupInstructions case final instructions?)
+                  PickupInstructionsNotice(instructions: instructions),
               ],
             ),
         ],

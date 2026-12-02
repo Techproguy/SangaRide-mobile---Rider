@@ -103,8 +103,9 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
           return Column(
             spacing: SangaSpacing.md,
             children: [
-              if (ride.airportBooking case final booking? when ride.tripType == TripType.airport)
-                FlightSummaryCard(flight: booking.flight, airportName: booking.airport.name),
+              if (ride.airportBooking case AirportBooking(:final flight?, :final airport)
+                  when ride.tripType == TripType.airport)
+                FlightSummaryCard(flight: flight, airportName: airport.name),
               RideOptionRouteCard(
                 pickup: ride.pickup,
                 stops: ride.stops.toList(),
