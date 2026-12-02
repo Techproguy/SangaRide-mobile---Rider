@@ -79,7 +79,9 @@ class _RiderSignUpFlowState extends State<RiderSignUpFlow> {
         onVerified: () => _goTo(RiderSignUpStep.aboutYou),
       ),
       RiderSignUpStep.verify => SignUpDetailsStep(onStarted: _startVerification),
-      RiderSignUpStep.aboutYou => AboutYouStep(onSaved: () => _goTo(RiderSignUpStep.selfie)),
+      RiderSignUpStep.aboutYou => AboutYouStep(
+        onSaved: () => _goTo(RiderSignUpStep.afterAboutYou(Get.find<SessionRestore>().meState)),
+      ),
       RiderSignUpStep.selfie => SelfieStep(onPassed: () => _goTo(RiderSignUpStep.home)),
       RiderSignUpStep.home => HomeLocationStep(onFinished: _land),
     };
