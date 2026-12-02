@@ -7,6 +7,7 @@ import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/controller/rider/groups/groups_controller.dart';
 import 'package:sanga_ride/controller/rider/wallet_bindings.dart';
 import 'package:sanga_ride/controller/rider/wallet_controller.dart';
+import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
@@ -214,7 +215,8 @@ class TripPaymentController extends GetxController {
     if (payment.method == PaymentMethod.wallet) unawaited(payerWallet.reloadQuietly());
   }
 
-  bool _isChoosable(TripPayment payment, PaymentMethod method) => payment.allowedMethods.contains(method);
+  bool _isChoosable(TripPayment payment, PaymentMethod method) =>
+      payment.allowedMethods.contains(method) && PaymentPolicy.current.offers(method);
 
   PaymentMethod? _rechoiceOf(TripPayment payment) {
     final preferred = _preferredOf(payment);

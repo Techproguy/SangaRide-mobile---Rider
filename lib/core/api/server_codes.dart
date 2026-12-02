@@ -8,6 +8,9 @@ abstract final class ServerCode {
   static const String sessionRevoked = 'session_revoked';
   static const String rateLimited = 'rate_limited';
   static const String accountSuspended = 'account_suspended';
+  static const String accountBanned = 'account_banned';
+  static const String paymentMethodUnavailable = 'payment_method_unavailable';
+  static const String walletUnavailable = 'wallet_unavailable';
   static const String accountNotFound = 'account_not_found';
   static const String activeTrip = 'active_trip';
   static const String alreadyNotified = 'already_notified';
@@ -44,10 +47,10 @@ abstract final class ServerCode {
   static const String phoneTaken = 'phone_taken';
   static const String photoUnreadable = 'photo_unreadable';
   static const String quoteExpired = 'quote_expired';
+  static const String serviceUnavailable = 'service_unavailable';
   static const String requiresApproval = 'requires_approval';
   static const String rideNotFound = 'ride_not_found';
   static const String samePhone = 'same_phone';
-  static const String serviceUnavailable = 'service_unavailable';
   static const String ticketNotFound = 'ticket_not_found';
   static const String transactionNotFound = 'transaction_not_found';
   static const String tooYoung = 'too_young';

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/wallet_endpoints.dart';
 import 'package:sanga_ride/model/account/load_problem.dart';
+import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/model/wallet/wallet.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -58,6 +59,7 @@ class WalletController extends GetxController {
   }
 
   Future<void> _load() async {
+    if (!scope.isGroup && !PaymentPolicy.current.walletEnabled) return;
     final epoch = _epoch.next();
     final previous = state;
     final overviewResult = _fetchOverview();

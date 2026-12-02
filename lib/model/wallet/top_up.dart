@@ -1,4 +1,5 @@
 import 'package:sanga_ride/core/api/server_codes.dart';
+import 'package:sanga_ride/core/copy/restriction_copy.dart';
 import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -164,6 +165,7 @@ enum TopUpFailure {
     'That transfer window closed',
     'We didn’t get your transfer in time. If you already sent it, it will show up in your wallet as soon as it lands.',
   ),
+  walletUnavailable(ServerCode.walletUnavailable, 'Wallet isn’t available', RestrictionCopy.walletUnavailable),
   connection(
     'connection',
     'You’re offline',

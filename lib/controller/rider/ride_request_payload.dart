@@ -103,18 +103,24 @@ extension RideRequestPayload on RideRequestController {
       _lockedQuoteId = quoteId;
       _lockedPaymentMethod = await _paymentMethodFor(price);
     }
-    return {...payload, 'quoteId': _lockedQuoteId, 'paymentMethod': _lockedPaymentMethod};
+    return {...payload, 'quoteId': _lockedQuoteId, 'paymentMethod': _acceptedMethod(_lockedPaymentMethod)};
+  }
+
+  String? _acceptedMethod(String? code) {
+    final method = PaymentMethod.tryFromCode(code);
+    return method == null ? code : PaymentPolicy.current.resolve(method).code;
   }
 
   Future<String> _paymentMethodFor(Money? fare) async {
     // TODO(board #289): drop the wallet method for group rides when the server returns payer and picks it on POST /rides
     if (Get.find<RideForController>().rideFor.chargesGroupWallet) return PaymentMethod.wallet.code;
     // TODO(board #270): drop the local wallet-or-cash choice when estimate returns paymentMethods[] with walletCovers
+    if (!PaymentPolicy.current.walletEnabled) return PaymentPolicy.current.resolve(PaymentMethod.cash).code;
     final wallet = Get.find<WalletController>();
     if (wallet.state is! WalletLoaded) await wallet.open();
     final balance = wallet.balance;
     final covers = fare != null && balance != null && balance >= fare;
-    return (covers ? PaymentMethod.wallet : PaymentMethod.cash).code;
+    return PaymentPolicy.current.resolve(covers ? PaymentMethod.wallet : PaymentMethod.cash).code;
   }
 
   void forgetLockedQuote() {

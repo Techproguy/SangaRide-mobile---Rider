@@ -1,4 +1,5 @@
 import 'package:sanga_ride/core/api/server_codes.dart';
+import 'package:sanga_ride/core/copy/restriction_copy.dart';
 import 'package:sanga_ride/model/account/account_problem.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaAuthCopy, SangaCommonCopy;
@@ -16,6 +17,7 @@ abstract final class ApiFailureCopy {
   static const String timedOut = 'That took too long. Give it another go.';
   static const String outcomeUnknown = 'We did not hear back in time. Check before you try again.';
   static const String server = SangaCommonCopy.serverTrouble;
+  static const String accountClosed = 'Your account is closed.';
   static const String unexpectedReply = 'We got a reply we could not read. Try again in a moment.';
 
   static String? toastFor(ApiException error, {required bool isAuthPath}) {
@@ -48,6 +50,8 @@ abstract final class ApiFailureCopy {
       ServerCode.otpTooManyAttempts ||
       ServerCode.otpTooSoon => _rateLimitMessage(error),
       ServerCode.accountSuspended => SangaCommonCopy.accountOnHold,
+      ServerCode.accountBanned => accountClosed,
+      ServerCode.paymentMethodUnavailable || ServerCode.walletUnavailable => RestrictionCopy.paymentUnavailable,
       ServerCode.sessionRevoked || ServerCode.tokenExpired => SangaCommonCopy.sessionEnded,
       ServerCode.accountNotFound => SangaAuthCopy.noAccountForNumber,
       ServerCode.validationFailed => _validationMessage(error),
@@ -59,7 +63,9 @@ abstract final class ApiFailureCopy {
     final errors = error.data['errors'];
     final first = errors is List && errors.isNotEmpty && errors.first is Map ? errors.first as Map : const {};
     final seconds = first['retryAfterSec'];
-    return seconds is int && seconds > 0 ? SangaCommonCopy.rateLimitedWaitFor(seconds) : SangaCommonCopy.rateLimitedWait;
+    return seconds is int && seconds > 0
+        ? SangaCommonCopy.rateLimitedWaitFor(seconds)
+        : SangaCommonCopy.rateLimitedWait;
   }
 
   static String _byStatus(ApiException error) => switch (error.statusCode) {

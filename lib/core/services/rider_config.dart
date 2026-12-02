@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/model/ride/ride_assist.dart';
 import 'package:sanga_ride/model/verification/id_document_type.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
@@ -48,26 +49,30 @@ abstract final class RiderConfig {
   static const String _storageKey = 'rider_server_config';
   static const String _documentTypesKey = 'riderDocumentTypes';
   static const String _uploadsKey = 'uploads';
-
   static const String _ridePreferencesKey = 'ridePreferences';
+
   static List<IdDocumentType> documentTypes = const [];
   static UploadLimits? uploads;
-
   static final Rx<RidePreferenceOptions> ridePreferences = Rx(const RidePreferenceOptions());
-  static void restore() => _read(GetStorage().read<Object?>(_storageKey));
+
+  static void restore() {
+    PaymentPolicy.restore();
+    _read(GetStorage().read<Object?>(_storageKey));
+  }
 
   static void apply(Object? data) {
+    PaymentPolicy.apply(data);
     final received = JsonReader.of(data);
     if (![_documentTypesKey, _uploadsKey, _ridePreferencesKey].any(received.has)) return;
     final stored = {
       _documentTypesKey: received.raw[_documentTypesKey],
       _uploadsKey: received.raw[_uploadsKey],
+      _ridePreferencesKey: received.raw[_ridePreferencesKey],
     };
     _read(stored);
     GetStorage().write(_storageKey, stored);
   }
 
-      _ridePreferencesKey: received.raw[_ridePreferencesKey],
   static IdDocumentType? documentTypeOf(String? code) =>
       documentTypes.where((type) => type.code == code).firstOrNull;
 
@@ -75,6 +80,6 @@ abstract final class RiderConfig {
     final reader = JsonReader.of(data);
     documentTypes = reader.listOf(_documentTypesKey, IdDocumentType.fromReader);
     uploads = UploadLimits.tryFromReader(reader.objectOrNull(_uploadsKey));
+    ridePreferences.value = RidePreferenceOptions.tryFromReader(reader.objectOrNull(_ridePreferencesKey));
   }
 }
-    ridePreferences.value = RidePreferenceOptions.tryFromReader(reader.objectOrNull(_ridePreferencesKey));

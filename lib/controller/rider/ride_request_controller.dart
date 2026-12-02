@@ -12,6 +12,7 @@ import 'package:sanga_ride/core/api/booking_endpoints.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/controller/rider/wallet_controller.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
+import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/booking.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
@@ -526,6 +527,7 @@ class RideRequestController extends GetxController {
           'stops': [for (final stop in stops) stop.toLocationJson()],
           'preferences': preferences.toJson(),
           ...assistanceJson,
+          ...Get.find<RideForController>().rideFor.bookingJson,
           ...bookingJson,
         },
         suppressErrorToast: true,
@@ -542,7 +544,6 @@ class RideRequestController extends GetxController {
       if (_estimateEpoch.isCurrent(request)) _isEstimating.value = false;
     }
   }
-          ...Get.find<RideForController>().rideFor.bookingJson,
 
   Future<void> refreshQuote() async {
     await loadEstimate();

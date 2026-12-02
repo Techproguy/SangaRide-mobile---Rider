@@ -4,6 +4,7 @@ import 'package:sanga_ride/view/wallet/top_up_amount_screen.dart';
 import 'package:sanga_ride/view/wallet/top_up_card_screen.dart';
 import 'package:sanga_ride/view/wallet/top_up_method_screen.dart';
 import 'package:sanga_ride/view/wallet/top_up_transfer_screen.dart';
+import 'package:sanga_ride/view/wallet/wallet_gate.dart';
 import 'package:sanga_ride/view/wallet/wallet_screen.dart';
 import 'package:sanga_ride/view/wallet/wallet_transaction_screen.dart';
 import 'package:sanga_ride/view/wallet/wallet_transactions_screen.dart';
@@ -53,35 +54,40 @@ abstract final class WalletRoutes {
   static List<RouteBase> _routes(String prefix) => [
     GoRoute(
       path: '$prefix$wallet',
-      builder: (context, state) => WalletScreen(scope: _scopeOf(state)),
+      builder: (context, state) => WalletGate(child: WalletScreen(scope: _scopeOf(state))),
     ),
     GoRoute(
       path: '$prefix$transactions',
-      builder: (context, state) => WalletTransactionsScreen(scope: _scopeOf(state)),
+      builder: (context, state) => WalletGate(child: WalletTransactionsScreen(scope: _scopeOf(state))),
     ),
     GoRoute(
       path: '$prefix$transaction',
-      builder: (context, state) => WalletTransactionScreen(scope: _scopeOf(state), id: state.pathParameters['id']!),
+      builder: (context, state) => WalletGate(
+        child: WalletTransactionScreen(scope: _scopeOf(state), id: state.pathParameters['id']!),
+      ),
     ),
     GoRoute(
       path: '$prefix$topUp',
-      builder: (context, state) => TopUpAmountScreen(
-        scope: _scopeOf(state),
-        initialAmount: int.tryParse(state.uri.queryParameters[_amountKey] ?? ''),
+      builder: (context, state) => WalletGate(
+        child: TopUpAmountScreen(
+          scope: _scopeOf(state),
+          initialAmount: int.tryParse(state.uri.queryParameters[_amountKey] ?? ''),
+        ),
       ),
     ),
     GoRoute(
       path: '$prefix$topUpMethod',
-      builder: (context, state) => TopUpMethodScreen(scope: _scopeOf(state)),
+      builder: (context, state) => WalletGate(child: TopUpMethodScreen(scope: _scopeOf(state))),
     ),
     GoRoute(
       path: '$prefix$topUpCard',
-      builder: (context, state) => TopUpCardScreen(scope: _scopeOf(state)),
+      builder: (context, state) => WalletGate(child: TopUpCardScreen(scope: _scopeOf(state))),
     ),
     GoRoute(
       path: '$prefix$topUpTransfer',
-      builder: (context, state) =>
-          TopUpTransferScreen(scope: _scopeOf(state), resumeId: state.uri.queryParameters[_resumeKey]),
+      builder: (context, state) => WalletGate(
+        child: TopUpTransferScreen(scope: _scopeOf(state), resumeId: state.uri.queryParameters[_resumeKey]),
+      ),
     ),
   ];
 

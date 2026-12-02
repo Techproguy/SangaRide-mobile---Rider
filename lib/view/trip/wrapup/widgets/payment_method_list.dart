@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/model/trip/wrapup/wrapup.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/wallet_method_tile.dart';
 import 'package:sanga_ride/view/widgets/card/payment_method_icon.dart';
@@ -28,26 +30,29 @@ class PaymentMethodList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      spacing: SangaSpacing.sm,
-      children: [
-        for (final method in methods)
-          if (method == PaymentMethod.wallet)
-            WalletMethodTile(
-              balance: walletBalance,
-              group: group,
-              isSelected: method == selected,
-              onSelect: () => onSelect(method),
-            )
-          else
-            SangaOptionCard(
-              leading: SangaIconBadge(child: Icon(PaymentMethodIcon.of(method))),
-              title: method.label,
-              subtitle: _subtitleOf(method),
-              isSelected: method == selected,
-              onTap: () => onSelect(method),
-            ),
-      ],
-    );
+    return Obx(() {
+      final offered = PaymentPolicy.current.only(methods);
+      return Column(
+        spacing: SangaSpacing.sm,
+        children: [
+          for (final method in offered)
+            if (method == PaymentMethod.wallet)
+              WalletMethodTile(
+                balance: walletBalance,
+                group: group,
+                isSelected: method == selected,
+                onSelect: () => onSelect(method),
+              )
+            else
+              SangaOptionCard(
+                leading: SangaIconBadge(child: Icon(PaymentMethodIcon.of(method))),
+                title: method.label,
+                subtitle: _subtitleOf(method),
+                isSelected: method == selected,
+                onTap: () => onSelect(method),
+              ),
+        ],
+      );
+    });
   }
 }

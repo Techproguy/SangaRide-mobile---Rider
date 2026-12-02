@@ -5,7 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' show GetxService;
 import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/error_handling.dart';
+import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/core/constants.dart';
+import 'package:sanga_ride/core/services/refusal_reactions.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaToast, SangaToastTone;
 import 'package:sanga_ride_core/sanga_ride_core.dart';
@@ -31,6 +33,7 @@ class ApiService extends GetxService {
         authPathPrefix: _authPrefix,
         healthPath: AppEndpoints.health,
         signedOutPaths: const {AppEndpoints.config},
+        sessionSurvivingCodes: const {ServerCode.accountSuspended, ServerCode.accountBanned},
         logBodies: kDebugMode,
         extraInterceptors: [AppCheckInterceptor(SendCodes.routes)],
       ),
@@ -163,6 +166,7 @@ class ApiService extends GetxService {
     } on ApiException catch (error) {
       SendCodes.noteRefusal(error);
       if (!suppress) _announce(endpoint, error);
+      RefusalReactions.react(this, error, wasAnnounced: !suppress);
       rethrow;
     }
   }
