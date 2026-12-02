@@ -15,7 +15,8 @@ List<SangaFareLine> rideFareLines({
       _usageLine(estimate, estimate.distanceFare!, pricePerKm, tripType),
     for (final line in estimate.otherLines) SangaFareLine(line.label, line.amount.format()),
     if (estimate.boost case final boost? when boost.isPositive) SangaFareLine('Demand boost', boost.format()),
-    if (estimate.discount case final discount? when discount.isPositive) SangaFareLine('Discount', '-${discount.format()}'),
+    if (estimate.discount case final discount? when discount.isPositive)
+      SangaFareLine('Discount', '-${discount.format()}'),
     if (pricing.adjustmentLabel case final label? when !adjustment.isZero)
       SangaFareLine(label, '${adjustment.isNegative ? '-' : '+'}${adjustment.abs().format()}'),
   ];
@@ -25,7 +26,10 @@ SangaFareLine _usageLine(FareEstimate estimate, Money distanceFare, Money priceP
   final hours = estimate.hours;
   final hourlyRate = estimate.hourlyRate;
   if (hours != null && hourlyRate != null) {
-    return SangaFareLine('${SangaPlural.count(hours, 'hour')} at ${SangaMoney.perHourOf(hourlyRate)}', distanceFare.format());
+    return SangaFareLine(
+      '${SangaPlural.count(hours, 'hour')} at ${SangaMoney.perHourOf(hourlyRate)}',
+      distanceFare.format(),
+    );
   }
   final label = switch (tripType) {
     TripType.roundTrip => 'Round trip distance',

@@ -115,13 +115,7 @@ class MatchStep {
 }
 
 class MatchRequest {
-  const MatchRequest({
-    required this.id,
-    required this.status,
-    required this.steps,
-    this.searchDeadline,
-    this.driver,
-  });
+  const MatchRequest({required this.id, required this.status, required this.steps, this.searchDeadline, this.driver});
 
   factory MatchRequest.fromJson(Object? body) {
     final json = JsonReader.of(body);

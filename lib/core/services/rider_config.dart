@@ -40,9 +40,7 @@ class UploadLimits {
 
   List<String> get documentExtensions => _extensionsFor(documentFormats);
 
-  static List<String> _extensionsFor(List<String> mimeTypes) => [
-    for (final mime in mimeTypes) ...?_extensionsOf[mime],
-  ];
+  static List<String> _extensionsFor(List<String> mimeTypes) => [for (final mime in mimeTypes) ...?_extensionsOf[mime]];
 }
 
 abstract final class RiderConfig {
@@ -73,8 +71,7 @@ abstract final class RiderConfig {
     GetStorage().write(_storageKey, stored);
   }
 
-  static IdDocumentType? documentTypeOf(String? code) =>
-      documentTypes.where((type) => type.code == code).firstOrNull;
+  static IdDocumentType? documentTypeOf(String? code) => documentTypes.where((type) => type.code == code).firstOrNull;
 
   static void _read(Object? data) {
     final reader = JsonReader.of(data);

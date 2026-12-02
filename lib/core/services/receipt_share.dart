@@ -24,10 +24,7 @@ abstract final class ReceiptShare {
 
   static Future<String> _linkFor(String rideId) async {
     try {
-      final response = await Get.find<ApiService>().post(
-        AppEndpoints.receiptShareOf(rideId),
-        suppressErrorToast: true,
-      );
+      final response = await Get.find<ApiService>().post(AppEndpoints.receiptShareOf(rideId), suppressErrorToast: true);
       return JsonReader.of(response.dataMapOrEmpty).str('url');
     } on Object {
       return '';

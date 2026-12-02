@@ -211,6 +211,7 @@ class FareEstimate {
     this.quoteId,
     this.freeWaitMinutes,
     this.fairFare,
+    this.policy,
     this.otherLines = const [],
   });
 
@@ -230,10 +231,10 @@ class FareEstimate {
     Money? lineAmount(String code) => lines[code]?.moneyOrNull('amount');
     final minimumOffer = json.moneyOrNull('minimumOffer');
     final maximumOffer = json.moneyOrNull('maximumOffer');
+    final policy = json.objectOrNull('policy');
     return FareEstimate(
       baseFare: lineAmount('base_fare'),
       distanceKm: json.numOrNull('distanceKm'),
-    this.policy,
       distanceFare: lineAmount('distance'),
       discount: lineAmount('discount'),
       boost: lineAmount('boost'),
@@ -242,8 +243,9 @@ class FareEstimate {
       hours: json.intOrNull('hours'),
       hourlyRate: json.moneyOrNull('hourlyRate'),
       quoteId: json.strOrNull('quoteId'),
-      pricing: pricing,
       freeWaitMinutes: _freeWaitMinutes(json),
+      policy: policy == null ? null : RidePolicy.fromJson(policy),
+      pricing: pricing,
       fairFare: minimumOffer == null || maximumOffer == null
           ? null
           : FairFareRange(min: minimumOffer, max: maximumOffer),
@@ -254,7 +256,6 @@ class FareEstimate {
               (label: label, amount: amount),
       ],
     );
-    final policy = json.objectOrNull('policy');
   }
 
   final Money? baseFare;
@@ -266,14 +267,13 @@ class FareEstimate {
   final Map<PricingOption, Money> pricing;
   final Money? ratePerKm;
   final int? hours;
-      policy: policy == null ? null : RidePolicy.fromJson(policy),
   final Money? hourlyRate;
   final String? quoteId;
   final int? freeWaitMinutes;
   final FairFareRange? fairFare;
+  final RidePolicy? policy;
   final List<({String label, Money amount})> otherLines;
 
-  bool get hasDistanceFare => distanceFare?.isPositive ?? false;
   static int? _freeWaitMinutes(JsonReader json) {
     final until = json.timeOrNull('freeWaitUntil');
     final from = json.timeOrNull('pickupAt') ?? json.timeOrNull('arriveByAt');
@@ -282,13 +282,14 @@ class FareEstimate {
     return minutes > 0 ? minutes : null;
   }
 
+  bool get hasDistanceFare => distanceFare?.isPositive ?? false;
 
-  Money adjustmentFor(PricingOption option) => (pricing[option] ?? total) - total;
   bool get offersOnlyStandard => pricing.isNotEmpty && pricing.keys.every((option) => option == PricingOption.standard);
 
   Money? priceOf(PricingOption option) =>
       pricing[option] ?? (pricing.isEmpty && option == PricingOption.standard ? total : null);
 
+  Money adjustmentFor(PricingOption option) => (pricing[option] ?? total) - total;
 }
 
 enum FairFareProblem {
@@ -308,7 +309,6 @@ class FairFareRange {
 
   final Money min;
   final Money max;
-  final RidePolicy? policy;
 
   FairFareProblem? problemFor(Money offer) {
     if (offer < min) return FairFareProblem.tooLow;

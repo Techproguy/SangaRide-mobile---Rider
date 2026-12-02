@@ -227,7 +227,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             switch (state) {
               AccountLoading() => const SangaSkeleton.heights([96, 24, 56, 56, 56, 56]),
-              AccountFailed(:final problem) => SangaFailureMessage(message: problem.message, onRetry: _controller.retry),
+              AccountFailed(:final problem) => SangaFailureMessage(
+                message: problem.message,
+                onRetry: _controller.retry,
+              ),
               AccountLoaded() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _loaded(state)),
             },
           ],

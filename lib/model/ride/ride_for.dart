@@ -158,15 +158,15 @@ sealed class RideFor {
 
   Map<String, dynamic> get bookingJson;
 
-  bool get chargesGroupWallet => switch (this) {
-    RideForFamily() || RideForBusiness() => true,
-    RideForMe() || RideForSomeone() => false,
   String? get groupName => switch (this) {
     RideForBusiness(:final profile) => profile.companyName,
     RideForFamily(:final member) => member.groupName,
     RideForMe() || RideForSomeone() => null,
   };
 
+  bool get chargesGroupWallet => switch (this) {
+    RideForFamily() || RideForBusiness() => true,
+    RideForMe() || RideForSomeone() => false,
   };
 }
 
