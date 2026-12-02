@@ -42,7 +42,7 @@ class EmergencyContactsCard extends StatelessWidget {
             opacity: contact.id == removingId ? _removingOpacity : 1,
             child: SangaContactRow(
               name: contact.name,
-              phone: contact.displayPhone,
+              phone: contact.isVerified ? contact.displayPhone : '${contact.displayPhone} · Not verified',
               onCall: () => onCall(contact),
               onRemove: removingId == null ? () => onRemove(contact) : null,
             ),
