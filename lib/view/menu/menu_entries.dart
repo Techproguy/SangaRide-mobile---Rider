@@ -12,6 +12,7 @@ import 'package:sanga_ride/core/router/verification_routes.dart';
 import 'package:sanga_ride/model/groups/group_kind.dart';
 import 'package:sanga_ride/view/groups/group_copy.dart';
 import 'package:sanga_ride/view/groups/widgets/group_menu_trailing.dart';
+import 'package:sanga_ride/view/notifications/notification_copy.dart';
 import 'package:sanga_ride/view/notifications/widgets/notification_menu_badge.dart';
 import 'package:sanga_ride/view/verification/widgets/verification_menu_badge.dart';
 
@@ -70,6 +71,7 @@ abstract final class MenuEntries {
           route: NotificationRoutes.list,
           trailing: const NotificationMenuBadge(),
         ),
+        MenuEntry(label: NotificationCopy.settingsTitle, icon: Icons.tune_rounded, route: NotificationRoutes.settings),
         MenuEntry(
           label: 'Verification centre',
           icon: Icons.verified_outlined,

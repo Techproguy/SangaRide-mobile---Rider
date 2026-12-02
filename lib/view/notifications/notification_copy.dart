@@ -22,6 +22,12 @@ abstract final class NotificationCopy {
   static const String allQuietMessage = 'You’re all caught up. New updates will show up here.';
   static const String loadFailed = 'We couldn’t load your notifications';
 
+  static const String settingsTitle = 'Notification settings';
+  static const String settingsIntro = 'Choose which updates reach you as push notifications.';
+  static const String settingsLoadFailed = 'We couldn’t load your notification settings';
+  static const String settingsEmpty = 'Nothing to set yet';
+  static const String settingsEmptyMessage = 'Notification choices will show up here when they are available.';
+
   static String bellTooltip(int unread) => unread == 0 ? title : '$title, $unread unread';
 
   static String unread(int count) => '$count unread';
