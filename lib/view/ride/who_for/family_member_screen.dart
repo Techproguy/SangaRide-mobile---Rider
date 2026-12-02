@@ -31,11 +31,6 @@ class _FamilyMemberScreenState extends State<FamilyMemberScreen> {
     context.pop(true);
   }
 
-  String _subtitleOf(FamilyMember member) {
-    final parts = [if (member.isYou) 'You', if (member.relationship.isNotEmpty) member.relationship];
-    return parts.join(' · ');
-  }
-
   @override
   Widget build(BuildContext context) {
     return SangaPageLayout(
@@ -46,9 +41,9 @@ class _FamilyMemberScreenState extends State<FamilyMemberScreen> {
           () => RideForListBody<FamilyMember>(
             state: _flow.family,
             emptyIcon: GroupCopy.icon(GroupKind.family),
-            emptyTitle: _flow.isInFamily ? 'Ask your admin first' : 'No family members yet',
+            emptyTitle: _flow.isInFamily ? 'No one else here yet' : 'No family members yet',
             emptyMessage: _flow.isInFamily
-                ? 'Your family admin hasn’t let you book rides for the group yet.'
+                ? 'Invite someone to your family group, or ask your admin to let you book rides for them.'
                 : 'Create or join a family group from the menu, then book rides for everyone in it here.',
             failedTitle: 'We couldn’t load your family',
             onRetry: _flow.loadFamily,
@@ -58,8 +53,8 @@ class _FamilyMemberScreenState extends State<FamilyMemberScreen> {
                 for (final member in members)
                   SangaOptionCard(
                     leading: WhoForAvatar(name: member.name),
-                    title: member.isYou ? '${member.name} (You)' : member.name,
-                    subtitle: _subtitleOf(member),
+                    title: member.name,
+                    subtitle: member.relationLabel,
                     isSelected: _flow.pickedMember?.id == member.id,
                     onTap: () => _flow.pickMember(member),
                   ),
@@ -69,7 +64,7 @@ class _FamilyMemberScreenState extends State<FamilyMemberScreen> {
                       SangaCalloutLine(
                         icon: SangaAssets.shield,
                         text:
-                            'This ride can be paid from ${member.groupName}’s wallet, as long as ${member.isYou ? 'your' : '${member.firstName}’s'} limits allow it.',
+                            'This ride can be paid from ${member.groupName}’s wallet, as long as ${member.firstName}’s limits allow it.',
                       ),
                     ],
                   ).sangaAnimate(

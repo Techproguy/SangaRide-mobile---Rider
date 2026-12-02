@@ -11,7 +11,11 @@ class RideForSummaryTile extends StatelessWidget {
   final RideFor rideFor;
   final VoidCallback onChange;
 
-  String get _subtitle => [rideFor.summary, rideFor.detail].whereType<String>().join(' · ');
+  String get _subtitle => switch (rideFor) {
+    RideForBusiness(:final profile, :final purpose) =>
+      'You\n${['Charged to ${profile.companyName}', if (purpose.isNotEmpty) purpose].join(' · ')}',
+    _ => [rideFor.summary, rideFor.detail].whereType<String>().join(' · '),
+  };
 
   @override
   Widget build(BuildContext context) {

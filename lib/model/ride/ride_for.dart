@@ -133,6 +133,9 @@ class FamilyMember {
   final bool isYou;
 
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
+
+  String get relationLabel =>
+      relationship.isEmpty ? '' : '${relationship[0].toUpperCase()}${relationship.substring(1)}';
 }
 
 class BusinessProfile {
@@ -215,7 +218,7 @@ final class RideForFamily extends RideFor {
   String get summary => member.name;
 
   @override
-  String? get detail => member.relationship;
+  String? get detail => member.relationLabel.isEmpty ? null : member.relationLabel;
 
   @override
   Map<String, dynamic> get bookingJson => {'bookedFor': 'family', 'familyMemberId': member.id};

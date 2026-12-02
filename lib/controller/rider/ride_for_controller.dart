@@ -105,7 +105,7 @@ class RideForController extends GetxController {
           ? <FamilyMember>[]
           : [
               for (final member in found.detail.members)
-                if (!member.isInvited)
+                if (!member.isInvited && member.id != found.me?.id)
                   FamilyMember(
                     id: member.id,
                     groupId: found.detail.id,
