@@ -27,6 +27,8 @@ abstract final class VerificationCopy {
   static const String notNow = 'Not now';
   static const String talkToSupport = 'Need help? Talk to support';
   static const String centreTitle = 'Verification centre';
+  static const String verifyYourIdentity = 'Verify your identity';
+  static const String verifyIdentitySubtitle = 'So drivers know it’s you';
   static const String selfieTitle = 'Selfie verification';
   static const String selfieSubtitle = 'So drivers know it’s you';
   static const String selfiePassed = 'Looking good! Your selfie is saved.';

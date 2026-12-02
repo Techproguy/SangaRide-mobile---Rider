@@ -9,6 +9,7 @@ import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/core/api/places_endpoints.dart';
 import 'package:sanga_ride/core/constants.dart';
+import 'package:sanga_ride/core/services/identity_check.dart';
 import 'package:sanga_ride/core/services/selfie_verifier.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/core/copy/auth_problem_copy.dart';
@@ -16,7 +17,7 @@ import 'package:sanga_ride/model/auth/auth_problem.dart';
 import 'package:sanga_ride/model/auth/social_outcome.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/places/saved_place.dart';
-import 'package:sanga_ride_core/sanga_ride_core.dart' show ConnectionMonitor, OtpSession;
+import 'package:sanga_ride_core/sanga_ride_core.dart' show ConnectionMonitor, DiditCheck, OtpSession;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaRegion, SangaSelfieOutcome;
 
 typedef SignUpDraft = ({String firstName, String lastName, String phone});
@@ -31,6 +32,7 @@ class RiderSignUpController extends GetxController {
 
   final _api = Get.find<ApiService>();
   final _selfie = SelfieVerifier();
+  late final DiditCheck identity = buildIdentityCheck(api: _api, read: () => readVerification(_api));
 
   final RxBool _isSaving = false.obs;
   final RxnString _phoneError = RxnString();
@@ -126,6 +128,12 @@ class RiderSignUpController extends GetxController {
       await Get.find<SessionRestore>().refreshQuietly();
       return response;
     });
+  }
+
+  @override
+  void onClose() {
+    identity.dispose();
+    super.onClose();
   }
 
   Future<SangaSelfieOutcome> verifySelfie(String photoPath) => _selfie.verify(photoPath);

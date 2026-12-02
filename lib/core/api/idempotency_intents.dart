@@ -48,6 +48,7 @@ abstract final class IdempotencyIntent {
   static const String tripRating = 'trip-rating';
   static const String tripShare = 'trip-share';
   static const String unblockDriver = 'unblock-driver';
+  static const String kycSession = 'kyc-session';
   static const String verificationSubmit = 'verification-submit';
 
   static String approval(String action) => 'approval-$action';

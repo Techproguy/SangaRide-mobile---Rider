@@ -15,8 +15,11 @@ abstract final class VerificationRoutes {
     GoRoute(path: document, builder: (context, state) => const VerificationDocumentScreen()),
   ];
 
-  static String itemOf(VerificationItem item) => switch (item.kind) {
-    VerificationItemKind.document => document,
-    VerificationItemKind.selfie => selfie,
-  };
+  static String itemOf(VerificationItem item) {
+    if (item.isDidit) return selfie;
+    return switch (item.kind) {
+      VerificationItemKind.document => document,
+      VerificationItemKind.selfie => selfie,
+    };
+  }
 }

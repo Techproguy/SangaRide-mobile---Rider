@@ -9,6 +9,7 @@ import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/core/api/upload_purposes.dart';
 import 'package:sanga_ride/core/api/verification_endpoints.dart';
 import 'package:sanga_ride/core/services/auth_config.dart';
+import 'package:sanga_ride/core/services/identity_check.dart';
 import 'package:sanga_ride/core/services/image_compression_service.dart';
 import 'package:sanga_ride/core/services/package_photo_service.dart';
 import 'package:sanga_ride/core/services/rider_config.dart';
@@ -25,6 +26,7 @@ class VerificationController extends GetxController {
 
   final _api = Get.find<ApiService>();
   final _selfie = SelfieVerifier();
+  late final DiditCheck identity = buildIdentityCheck(api: _api, read: _readAndApply);
 
   final Rx<VerificationState> _state = Rx<VerificationState>(const VerificationLoading());
   final Rx<DocumentDraft> _draft = Rx<DocumentDraft>(const DocumentDraft());
@@ -59,7 +61,15 @@ class VerificationController extends GetxController {
   }
 
   @override
+  void onInit() {
+    super.onInit();
+    identity.state.addListener(_onIdentityChanged);
+  }
+
+  @override
   void onClose() {
+    identity.state.removeListener(_onIdentityChanged);
+    identity.dispose();
     _stopPolling();
     _submission?.dispose();
     super.onClose();
@@ -255,6 +265,19 @@ class VerificationController extends GetxController {
     } on Object catch (error) {
       if (_isCurrent(side, epoch)) _setSide(side, PhotoFailed(failure: DeliveryFailure.of(error), path: path));
     }
+  }
+
+  void _onIdentityChanged() {
+    final stage = identity.state.value.stage;
+    if (stage == DiditStage.approved || stage == DiditStage.declined || stage == DiditStage.inReview) {
+      unawaited(load());
+    }
+  }
+
+  Future<Verification> _readAndApply() async {
+    final verification = await _readStatus();
+    _applyVerification(verification);
+    return verification;
   }
 
   Future<Verification> _readStatus() async {

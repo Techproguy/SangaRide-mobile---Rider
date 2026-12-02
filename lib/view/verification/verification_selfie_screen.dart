@@ -4,16 +4,31 @@ import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/account/verification_controller.dart';
 import 'package:sanga_ride/core/services/permission_center.dart';
 import 'package:sanga_ride/view/verification/verification_copy.dart';
+import 'package:sanga_ride/view/verification/widgets/identity_check_view.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
-class VerificationSelfieScreen extends StatefulWidget {
+class VerificationSelfieScreen extends StatelessWidget {
   const VerificationSelfieScreen({super.key});
 
   @override
-  State<VerificationSelfieScreen> createState() => _VerificationSelfieScreenState();
+  Widget build(BuildContext context) {
+    return IdentityCheckView(
+      check: Get.find<VerificationController>().identity,
+      isPage: true,
+      onPassed: () => context.pop(true),
+      fallback: const _LegacySelfieScreen(),
+    );
+  }
 }
 
-class _VerificationSelfieScreenState extends State<VerificationSelfieScreen> {
+class _LegacySelfieScreen extends StatefulWidget {
+  const _LegacySelfieScreen();
+
+  @override
+  State<_LegacySelfieScreen> createState() => _LegacySelfieScreenState();
+}
+
+class _LegacySelfieScreenState extends State<_LegacySelfieScreen> {
   final _controller = Get.find<VerificationController>();
   final _permissions = Get.find<PermissionCenter>();
   bool _isPrimed = false;

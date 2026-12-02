@@ -53,6 +53,7 @@ class VerificationItem {
     required this.reason,
     required this.expiresAt,
     this.documentTypes = const [],
+    this.provider,
   });
 
   factory VerificationItem.fromReader(JsonReader reader) => VerificationItem(
@@ -63,6 +64,8 @@ class VerificationItem {
     reason: ItemReason.tryFromReader(reader),
     expiresAt: reader.timeOrNull('expiresAt')?.toLocal(),
     documentTypes: reader.strings('documentTypes'),
+    // TODO(board #348): drop the local provider read once the verification items payload ships provider per item
+    provider: reader.strOrNull('provider'),
   );
 
   final String id;
@@ -72,6 +75,11 @@ class VerificationItem {
   final ItemReason? reason;
   final DateTime? expiresAt;
   final List<String> documentTypes;
+  final String? provider;
+
+  bool get isDidit => provider == 'didit';
+
+  bool get isIdentity => isDidit || kind == VerificationItemKind.selfie;
 
   bool get needsAction => status.needsAction;
 
@@ -83,6 +91,7 @@ class VerificationItem {
     reason: reason,
     expiresAt: expiresAt,
     documentTypes: documentTypes,
+    provider: provider,
   );
 }
 
@@ -125,6 +134,21 @@ class Verification {
     for (final item in items)
       if (item.needsAction) item,
   ];
+
+  DiditResult get identityResult {
+    final identity = [
+      for (final item in items)
+        if (item.isIdentity) item,
+    ];
+    final blocked = identity.where((item) => item.status == ItemStatus.rejected || item.status == ItemStatus.expired);
+    if (blocked.isNotEmpty) return DiditResult(DiditResultKind.declined, reason: blocked.first.reason?.message);
+    if (identity.isEmpty) return const DiditResult(DiditResultKind.waiting);
+    if (identity.every((item) => item.status == ItemStatus.verified || item.status == ItemStatus.expiring)) {
+      return const DiditResult(DiditResultKind.approved);
+    }
+    if (identity.any((item) => item.status == ItemStatus.pending)) return const DiditResult(DiditResultKind.inReview);
+    return const DiditResult(DiditResultKind.waiting);
+  }
 
   VerificationItem? get nextItem => actionItems.firstOrNull;
 
