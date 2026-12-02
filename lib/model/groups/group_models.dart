@@ -9,6 +9,7 @@ export 'package:sanga_ride/model/groups/group_failure.dart';
 export 'package:sanga_ride/model/groups/group_kind.dart';
 export 'package:sanga_ride/model/groups/group_member.dart';
 export 'package:sanga_ride/model/groups/group_state.dart';
+export 'package:sanga_ride/model/groups/ride_policy.dart';
 
 class GroupSummary {
   const GroupSummary({

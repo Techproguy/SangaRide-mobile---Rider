@@ -525,6 +525,7 @@ class RideRequestController extends GetxController {
       if (_estimateEpoch.isCurrent(request)) _isEstimating.value = false;
     }
   }
+          ...Get.find<RideForController>().rideFor.bookingJson,
 
   Future<void> refreshQuote() async {
     await loadEstimate();

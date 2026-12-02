@@ -69,20 +69,23 @@ enum GroupRideBlock {
     'Over your monthly limit',
     'This ride goes past your monthly limit. Ask an admin to raise it, or pay for this one yourself.',
   ),
-  outsideTimeWindow(
-    'outside_time_window',
+  outsidePolicyHours(
+    'outside_policy_hours',
     'Not at this time',
     'Group rides are only allowed during set hours, and this isn’t one of them.',
+    aliases: ['outside_time_window'],
   ),
-  rideTypeNotAllowed(
-    'ride_type_not_allowed',
+  rideClassNotAllowed(
+    'ride_class_not_allowed',
     'That ride type isn’t allowed',
     'Pick one of the ride types your group allows.',
+    aliases: ['ride_type_not_allowed'],
   ),
   placeNotApproved(
-    'place_not_approved',
+    'outside_approved_places',
     'That place isn’t on your list',
     'Group rides can only go to places an admin approved.',
+    aliases: ['place_not_approved'],
   ),
   dailyRideLimit('daily_ride_limit', 'That’s all for today', 'You’ve used up today’s group rides. Try again tomorrow.'),
   ridesNotAllowed(
@@ -101,11 +104,33 @@ enum GroupRideBlock {
     'Nobody answered in time. Send the ride again or ask an admin directly.',
   );
 
-  const GroupRideBlock(this.code, this.title, this.message);
+  const GroupRideBlock(this.code, this.title, this.message, {this.aliases = const []});
 
   final String code;
   final String title;
   final String message;
+  final List<String> aliases;
 
-  static GroupRideBlock? tryFromCode(String? code) => values.where((block) => block.code == code).firstOrNull;
+  bool get offersPersonalRide => this != approvalExpired;
+
+  String messageFor({required String group, String? startHour, String? endHour}) {
+    final start = _hourLabel(startHour);
+    final end = _hourLabel(endHour);
+    return switch (this) {
+      outsidePolicyHours when start != null && end != null => '$group rides are allowed $start to $end',
+      placeNotApproved => 'This trip isn’t to or from one of $group’s approved places.',
+      _ => message,
+    };
+  }
+
+  static String? _hourLabel(String? hour) {
+    final match = RegExp(r'^0?(\d{1,2})(?::(\d{2}))?').firstMatch(hour?.trim() ?? '');
+    if (match == null) return null;
+    return '${match.group(1)}:${match.group(2) ?? '00'}';
+  }
+
+  static GroupRideBlock? tryFromCode(String? code) {
+    final wanted = code?.toLowerCase();
+    return values.where((block) => block.code == wanted || block.aliases.contains(wanted)).firstOrNull;
+  }
 }

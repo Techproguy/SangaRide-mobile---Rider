@@ -60,9 +60,12 @@ final class MatchAwaitingApproval extends RideMatchState {
 }
 
 final class MatchBlocked extends RideMatchState {
-  const MatchBlocked(this.block);
+  const MatchBlocked(this.block, {this.customMessage});
 
   final GroupRideBlock block;
+  final String? customMessage;
+
+  String get message => customMessage ?? block.message;
 }
 
 final class MatchFailed extends RideMatchState {

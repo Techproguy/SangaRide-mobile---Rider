@@ -28,6 +28,8 @@ class RideForController extends GetxController {
 
   PassengerFlowState get passengerState => _passenger.value;
 
+  Rx<RideFor> get rideForRx => _rideFor;
+
   RideForListState<FamilyMember> get family => _family.value;
 
   final RxBool _isInFamily = false.obs;

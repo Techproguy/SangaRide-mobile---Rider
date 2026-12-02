@@ -285,10 +285,23 @@ class RideMatchController extends GetxController {
       _state.value = MatchFailed(_walletShortFailure(), code: error.code, data: error.data);
       return;
     }
+    if (error.code == ServerCode.serviceUnavailable) {
+      _state.value = MatchFailed(MatchFailure.serviceUnavailable, code: error.code, data: error.data);
+      return;
+    }
     final block = GroupRideBlock.tryFromCode(error.code);
     _state.value = block == null
         ? MatchFailed(MatchFailure.couldNotStart, code: error.code, data: error.data)
-        : MatchBlocked(block);
+        : MatchBlocked(block, customMessage: _blockMessage(block, error.data));
+  }
+
+  String _blockMessage(GroupRideBlock block, Map<String, dynamic> data) {
+    final json = JsonReader.of(data);
+    return block.messageFor(
+      group: Get.find<RideForController>().rideFor.groupName ?? 'Group',
+      startHour: json.strOrNull('startHour'),
+      endHour: json.strOrNull('endHour'),
+    );
   }
 
   MatchFailure _walletShortFailure() => switch (Get.find<RideForController>().rideFor.kind) {

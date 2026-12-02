@@ -1,4 +1,5 @@
 import 'package:sanga_ride/core/format/money_json.dart';
+import 'package:sanga_ride/model/groups/ride_policy.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -210,6 +211,7 @@ class FareEstimate {
     return FareEstimate(
       baseFare: lineAmount('base_fare'),
       distanceKm: json.numOrNull('distanceKm'),
+    this.policy,
       distanceFare: lineAmount('distance'),
       discount: lineAmount('discount'),
       boost: lineAmount('boost'),
@@ -229,6 +231,7 @@ class FareEstimate {
               (label: label, amount: amount),
       ],
     );
+    final policy = json.objectOrNull('policy');
   }
 
   final Money? baseFare;
@@ -240,6 +243,7 @@ class FareEstimate {
   final Map<PricingOption, Money> pricing;
   final Money? ratePerKm;
   final int? hours;
+      policy: policy == null ? null : RidePolicy.fromJson(policy),
   final Money? hourlyRate;
   final String? quoteId;
   final FairFareRange? fairFare;
@@ -267,6 +271,7 @@ class FairFareRange {
 
   final Money min;
   final Money max;
+  final RidePolicy? policy;
 
   FairFareProblem? problemFor(Money offer) {
     if (offer < min) return FairFareProblem.tooLow;

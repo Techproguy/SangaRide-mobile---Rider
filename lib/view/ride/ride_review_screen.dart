@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:go_router/go_router.dart';
@@ -14,8 +15,10 @@ import 'package:sanga_ride/view/airport/widgets/flight_summary_card.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_review_cards.dart';
+import 'package:sanga_ride/view/ride/widgets/ride_policy_notice.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride/view/ride/widgets/scheduled_success.dart';
+import 'package:sanga_ride/view/ride/who_for/widgets/business_paid_by_row.dart';
 import 'package:sanga_ride/view/ride/who_for/widgets/ride_for_summary_row.dart';
 import 'package:sanga_ride/view/ride/widgets/trip_type_icon.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -29,9 +32,19 @@ class RideReviewScreen extends StatefulWidget {
 
 class _RideReviewScreenState extends State<RideReviewScreen> {
   final _match = Get.find<RideMatchController>();
+  late final Worker _rideForWorker;
+
+  @override
+  void initState() {
+    super.initState();
+    _rideForWorker = ever(Get.find<RideForController>().rideForRx, (_) {
+      unawaited(Get.find<RideRequestController>().refreshQuote());
+    });
+  }
 
   @override
   void dispose() {
+    _rideForWorker.dispose();
     if (_match.isLive) scheduleMicrotask(_match.abandon);
     super.dispose();
   }
@@ -114,6 +127,13 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
               ),
               if (ride.option case final option?) _vehicleCard(ride, option),
               const RideForSummaryRow(),
+              if (Get.find<RideForController>().rideFor case RideForFamily(:final member))
+                FamilyPaidByRow(familyName: member.groupName),
+              if (ride.estimate?.policy case final policy? when !policy.inPolicy)
+                RidePolicyNotice(
+                  policy: policy,
+                  group: Get.find<RideForController>().rideFor.groupName ?? 'Your group',
+                ),
               if (pricing != null && price != null)
                 SangaFareBreakdown(
                   title: 'Ride details',
@@ -148,7 +168,13 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
         SangaButton.primary(
           label: _submitLabel(ride),
           isLoading: isBusy,
-          onPressed: ride.estimate == null || ride.pricing == null || _match.isLive || !ride.isReadyToReview || isBusy
+          onPressed:
+              ride.estimate == null ||
+                  ride.pricing == null ||
+                  _match.isLive ||
+                  !ride.isReadyToReview ||
+                  isBusy ||
+                  (ride.estimate?.policy?.blocksBooking ?? false)
               ? null
               : () => _submit(ride),
         ),
@@ -166,8 +192,10 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
     );
   }
 
-  String _submitLabel(RideRequestController ride) =>
-      ride.tripType == TripType.airport ? 'Book airport pickup' : _timingLabel(ride);
+  String _submitLabel(RideRequestController ride) {
+    if (ride.estimate?.policy?.asksApproval ?? false) return 'Ask for approval';
+    return ride.tripType == TripType.airport ? 'Book airport pickup' : _timingLabel(ride);
+  }
 
   String _timingLabel(RideRequestController ride) => switch (ride.timing) {
     RideTiming.repeat => 'Book repeat ride',

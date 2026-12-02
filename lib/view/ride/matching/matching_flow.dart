@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/core/router/wallet_routes.dart';
-import 'package:sanga_ride/model/groups/group_models.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/matching/approval_sheet.dart';
 import 'package:sanga_ride/view/ride/matching/searching_sheet.dart';
@@ -39,13 +39,10 @@ Future<void> _present(BuildContext context, {required bool replacingOffers}) asy
     if (approval == ApprovalOutcome.cancelled) return _announceCancelled(match);
   }
   switch (match.state) {
-    case MatchBlocked(:final block):
-      return _showBlocked(context, block);
+    case final MatchBlocked blocked:
+      return _showBlocked(context, blocked, replacingOffers: replacingOffers);
     case MatchFailed(:final code, :final reason)
-        when code != null &&
-            !reason.isWalletShort &&
-            trip.tripType.handlesOwnRejections &&
-            !replacingOffers:
+        when code != null && !reason.isWalletShort && trip.tripType.handlesOwnRejections && !replacingOffers:
       return;
     case MatchFailed(:final reason) when reason == MatchFailure.quoteExpired:
       return _showQuoteChanged(context, trip);
@@ -94,7 +91,21 @@ void _announceCancelled(RideMatchController match) {
   );
 }
 
-Future<void> _showBlocked(BuildContext context, GroupRideBlock block) => _showCaution(context, block.title, block.message);
+Future<void> _showBlocked(BuildContext context, MatchBlocked blocked, {required bool replacingOffers}) async {
+  if (!blocked.block.offersPersonalRide) return _showCaution(context, blocked.block.title, blocked.message);
+  final bookPersonally = await showSangaStatusSheet(
+    context: context,
+    status: SangaStatus.caution,
+    title: blocked.block.title,
+    message: blocked.message,
+    actionLabel: 'Book as a personal ride',
+    secondaryLabel: SangaCommonCopy.backToHome,
+  );
+  if (!context.mounted) return;
+  if (!bookPersonally) return context.go(SangaRoutes.home);
+  Get.find<RideForController>().select(const RideForMe());
+  await startMatching(context, replacingOffers: replacingOffers);
+}
 
 Future<void> _showCaution(BuildContext context, String title, String message) async {
   final stay = await showSangaStatusSheet(
@@ -156,7 +167,9 @@ Future<void> _showFailure(BuildContext context, MatchFailure reason, {required b
     return;
   }
   if (reason == MatchFailure.walletTooLow) return _showWalletTooLow(context);
-  if (reason.isWalletShort) return _showCaution(context, reason.title, reason.message);
+  if (reason.isWalletShort || reason == MatchFailure.serviceUnavailable) {
+    return _showCaution(context, reason.title, reason.message);
+  }
   final shouldRetry = await showSangaStatusSheet(
     context: context,
     status: switch (reason) {
