@@ -11,7 +11,7 @@ enum AccountProblem {
   deleteUnconfirmed('We’re not sure the request went through. Check again before you try deleting.'),
   invalidEmail('That email doesn’t look right. Check it and try again.', code: ServerCode.invalidEmail),
   emailTaken('Another account already uses that email.', code: ServerCode.emailTaken),
-  tooYoung('You don’t meet the minimum age to ride with Sanga yet.', code: ServerCode.tooYoung),
+  tooYoung('You don’t meet the minimum age to use Sanga Ride yet', code: ServerCode.tooYoung),
   nameRequired('Add your first and last name.', code: ServerCode.nameRequired),
   invalidPhone(CommonCopy.invalidPhoneSentence, code: ServerCode.invalidPhone),
   phoneTaken('This number already has an account.', code: ServerCode.phoneTaken),
@@ -37,7 +37,7 @@ enum AccountProblem {
   String get message {
     if (this == updateRequired) return SendCodes.updateMessage;
     final age = ServerConfig.current.minimumRiderAge;
-    return this == tooYoung && age != null ? 'You need to be at least $age to ride with Sanga.' : _message;
+    return this == tooYoung && age != null ? 'You need to be $age or older to use Sanga Ride' : _message;
   }
 
   bool get opensSettings => this == cameraDenied || this == photosDenied;
@@ -64,6 +64,7 @@ enum AccountProblem {
   }
 
   static AccountProblem fromCode(String? code) => switch (code) {
+    ServerCode.ageRequirementNotMet => tooYoung,
     ServerCode.otpInvalid => otpMismatch,
     ServerCode.emailAlreadyExists => emailTaken,
     ServerCode.phoneAlreadyExists => phoneTaken,

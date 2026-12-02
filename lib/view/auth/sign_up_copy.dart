@@ -1,5 +1,6 @@
 abstract final class SignUpCopy {
   static const String driverAccount = 'This is a driver account';
+  static const String addYourBirthday = 'Add your birthday';
   static const String aboutYou = 'A bit about you';
   static const String aboutYouSubtitle = 'For receipts and keeping your account safe';
   static const String emailHint = 'user@gmail.com';

@@ -31,6 +31,7 @@ class _AboutYouStepState extends State<AboutYouStep> {
   late final _privacy = TapGestureRecognizer()..onTap = () => openSangaLegal(context, SangaLegal.privacy);
   DateTime? _birthday;
   String? _emailError;
+  String? _birthdayError;
   var _hasAgreed = false;
 
   bool get _canContinue => _email.text.trim().isNotEmpty && _hasAgreed;
@@ -56,10 +57,12 @@ class _AboutYouStepState extends State<AboutYouStep> {
     if (!_emailPattern.hasMatch(_email.text.trim())) {
       return setState(() => _emailError = SangaAuthCopy.validEmail);
     }
+    final birthday = _birthday;
+    if (birthday == null) return setState(() => _birthdayError = SignUpCopy.addYourBirthday);
     final referral = _referral.text.trim();
     final saved = await _signUp.saveProfile(
       email: _email.text.trim(),
-      birthday: _birthday,
+      birthday: birthday,
       referralCode: referral.isEmpty ? null : referral,
     );
     if (saved && mounted) widget.onSaved();
@@ -82,11 +85,12 @@ class _AboutYouStepState extends State<AboutYouStep> {
             isRequired: true,
             hintText: SignUpCopy.emailHint,
             controller: _email,
-            errorText: _emailError ?? _signUp.emailError,
+            errorText: _emailError ?? _signUp.emailError ?? _signUp.fieldError(RiderSignUpController.emailField),
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             onChanged: (_) {
               _signUp.clearEmailError();
+              _signUp.clearFieldError(RiderSignUpController.emailField);
               setState(() => _emailError = null);
             },
           ),
@@ -98,17 +102,27 @@ class _AboutYouStepState extends State<AboutYouStep> {
           ),
         ),
         const SizedBox(height: SangaSpacing.xl),
-        SangaBirthdayField(
-          minimumAge: ServerConfig.current.minimumRiderAge,
-          isRequired: false,
-          onPicked: (date) => _birthday = date,
+        Obx(
+          () => SangaBirthdayField(
+            minimumAge: ServerConfig.current.minimumRiderAge,
+            errorText: _birthdayError ?? _signUp.fieldError(RiderSignUpController.birthdayField),
+            onPicked: (date) {
+              _birthday = date;
+              _signUp.clearFieldError(RiderSignUpController.birthdayField);
+              setState(() => _birthdayError = null);
+            },
+          ),
         ),
         const SizedBox(height: SangaSpacing.xl),
-        SangaTextField(
-          label: SignUpCopy.referralCode,
-          controller: _referral,
-          textInputAction: TextInputAction.done,
-          textCapitalization: TextCapitalization.characters,
+        Obx(
+          () => SangaTextField(
+            label: SignUpCopy.referralCode,
+            controller: _referral,
+            errorText: _signUp.fieldError(RiderSignUpController.referralField),
+            onChanged: (_) => _signUp.clearFieldError(RiderSignUpController.referralField),
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.characters,
+          ),
         ),
         const SizedBox(height: SangaSpacing.xl),
         SangaCheckRow(
