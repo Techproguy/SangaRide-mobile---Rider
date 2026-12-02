@@ -104,7 +104,7 @@ class HistoryItem {
 
   factory HistoryItem.fromGroupRide(JsonReader ride) => HistoryItem(
     memberName: ride.strOrNull('memberName') ?? ride.objectOrNull('member')?.strOrNull('name'),
-    purpose: _readable(ride.strOrNull('purpose')),
+    purpose: _readable(ride.strOrNull('purpose') ?? ride.objectOrNull('business')?.strOrNull('purpose')),
     id: ride.str('id'),
     kind: HistoryKind.fromCode(ride.strOrNull('kind')),
     status: HistoryStatus.fromCode(ride.strOrNull('status')),
