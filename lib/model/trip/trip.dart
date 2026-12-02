@@ -7,6 +7,7 @@ import 'package:sanga_ride/model/ride/airport.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
 import 'package:sanga_ride/model/ride/ride_request.dart';
 import 'package:sanga_ride/model/trip/fee_payer.dart';
+import 'package:sanga_ride/model/trip/ride_booking.dart';
 import 'package:sanga_ride/model/trip/scheduled_wait.dart';
 import 'package:sanga_ride/model/trip/server_time.dart';
 import 'package:sanga_ride/model/trip/trip_delivery.dart';
@@ -244,6 +245,8 @@ class Trip {
     this.airport,
     this.delivery,
     this.recipientLink,
+    this.booking = const RideBooking(),
+    this.freeWaitUntil,
     this.freeWait = Duration.zero,
     this.scheduledWait,
     this.hourlyMinutes,
@@ -292,6 +295,8 @@ class Trip {
           ? null
           : _tryRead(() => TripDelivery.fromPackage(reader.object('package').raw, status: status)),
       recipientLink: reader.objectOrNull('links')?.strOrNull('recipient'),
+      booking: RideBooking.fromJson(reader),
+      freeWaitUntil: _localTime(waiting ?? reader, 'freeWaitUntil') ?? _localTime(reader, 'freeWaitUntil'),
       freeWait: Duration(seconds: waiting?.intOr('freeWaitSeconds', 0) ?? 0),
       scheduledWait: ScheduledWait.maybeFrom(waiting ?? reader, pickupAt: _localTime(reader, 'scheduledFor')),
       hourlyMinutes: reader.intOrNull('hourlyDurationMin') ?? reader.objectOrNull('hourly')?.intOrNull('durationMin'),
@@ -376,6 +381,8 @@ class Trip {
   final TripAirport? airport;
   final TripDelivery? delivery;
   final String? recipientLink;
+  final RideBooking booking;
+  final DateTime? freeWaitUntil;
   final Duration freeWait;
   final ScheduledWait? scheduledWait;
   final int? hourlyMinutes;
@@ -417,6 +424,8 @@ class Trip {
       airport: airport,
       delivery: delivery,
       recipientLink: recipientLink,
+      booking: booking,
+      freeWaitUntil: freeWaitUntil,
       freeWait: freeWait,
       scheduledWait: scheduledWait,
       hourlyMinutes: hourlyMinutes,
@@ -433,6 +442,16 @@ class Trip {
   bool get isPaymentSettled => payment?.isSettled ?? false;
 
   bool get canAddStops => !isDelivery;
+
+  bool get isAssist => rideType == RideCategory.assist;
+
+  Duration? get assistFreeWait {
+    final until = freeWaitUntil;
+    final arrived = eventTime(TripEventType.driverArrived);
+    if (!isAssist || until == null || arrived == null) return null;
+    final wait = until.difference(arrived);
+    return wait > Duration.zero ? wait : null;
+  }
 
   bool get isHourly => (hourlyMinutes ?? 0) > 0;
 

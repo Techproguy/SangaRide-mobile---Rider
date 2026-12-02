@@ -2,6 +2,7 @@ import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride/model/location/place.dart';
 import 'package:sanga_ride/model/account/load_problem.dart';
 import 'package:sanga_ride/model/ride/ride_request.dart';
+import 'package:sanga_ride/model/trip/ride_booking.dart';
 import 'package:sanga_ride/model/trip/trip.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -77,6 +78,7 @@ class HistoryItem {
     this.memberName,
     this.purpose,
     this.packagePhotoUrl,
+    this.booking = const RideBooking(),
   });
 
   factory HistoryItem.fromRide(JsonReader ride) {
@@ -92,6 +94,7 @@ class HistoryItem {
       isReturned: isReturnedRide(ride),
       itemName: item?.strOrNull('name'),
       packagePhotoUrl: item?.strOrNull('photoUrl'),
+      booking: RideBooking.fromJson(ride),
     );
   }
 
@@ -116,6 +119,7 @@ class HistoryItem {
       dropoff: Place(placeId: '', name: '', address: ride.strOr('dropoffAddress', '')),
     ),
     fare: ride.money('fare'),
+    booking: RideBooking.fromJson(ride),
   );
 
   final String id;
@@ -136,6 +140,7 @@ class HistoryItem {
   final String? memberName;
   final String? purpose;
   final String? packagePhotoUrl;
+  final RideBooking booking;
 
   bool get canRebook => kind == HistoryKind.ride;
 }

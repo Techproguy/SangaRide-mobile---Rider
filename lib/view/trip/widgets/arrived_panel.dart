@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/view/trip/trip_booking_copy.dart';
 import 'package:sanga_ride/view/trip/trip_wait_copy.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_action_tiles.dart';
+import 'package:sanga_ride/view/trip/widgets/trip_booking_lines.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_driver_header.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_panel_body.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -25,7 +27,7 @@ class ArrivedPanel extends StatelessWidget {
   final VoidCallback onMessage;
   final VoidCallback onSafety;
   final VoidCallback onAddStops;
-  final VoidCallback onCancel;
+  final VoidCallback? onCancel;
   final VoidCallback onConfirmDetails;
 
   @override
@@ -35,6 +37,7 @@ class ArrivedPanel extends StatelessWidget {
       children: [
         TripDriverHeader(driver: trip.driver),
         const TripPanelDivider(),
+        if (trip.booking.hasLines) TripBookingLines(booking: trip.booking),
         Text('Your driver is at the pickup', style: SangaTextStyles.cardTitle.copyWith(color: SangaColors.success)),
         TripActionTiles(
           unreadCount: unreadCount,

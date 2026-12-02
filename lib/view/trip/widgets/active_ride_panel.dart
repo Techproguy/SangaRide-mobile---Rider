@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/view/trip/trip_booking_copy.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_action_tiles.dart';
+import 'package:sanga_ride/view/trip/widgets/trip_booking_lines.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_driver_header.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_panel_body.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_progress_bar.dart';
@@ -29,7 +31,7 @@ class ActiveRidePanel extends StatelessWidget {
   final VoidCallback onSafety;
   final VoidCallback onAddStops;
   final VoidCallback onExtend;
-  final VoidCallback onCancel;
+  final VoidCallback? onCancel;
   final Widget action;
 
   @override
@@ -54,6 +56,7 @@ class ActiveRidePanel extends StatelessWidget {
           ),
         ),
         const TripPanelDivider(),
+        if (trip.booking.hasLines) TripBookingLines(booking: trip.booking),
         TripProgressBar(status: trip.status, nextStop: trip.nextStopNumber, legProgress: trip.legProgress),
         const TripPanelDivider(),
         TripActionTiles(

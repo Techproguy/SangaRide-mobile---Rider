@@ -6,11 +6,13 @@ import 'package:sanga_ride/core/router/delivery_live_routes.dart';
 import 'package:sanga_ride/core/router/safety_routes.dart';
 import 'package:sanga_ride/core/router/trip_routes.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/view/trip/trip_booking_copy.dart';
 import 'package:sanga_ride/view/trip/widgets/call_driver.dart';
 import 'package:sanga_ride/view/trip/widgets/delivery_package_line.dart';
 import 'package:sanga_ride/view/trip/widgets/delivery_progress_bar.dart';
 import 'package:sanga_ride/view/trip/widgets/share_trip.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_action_tiles.dart';
+import 'package:sanga_ride/view/trip/widgets/trip_booking_lines.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_driver_header.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_page_gate.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_link_chip.dart';
@@ -62,10 +64,11 @@ class _Details extends StatelessWidget {
       spacing: SangaSpacing.md,
       children: [
         _group(context, fare),
-        SangaButton.danger(
-          label: trip.isDelivery ? 'Cancel delivery' : 'Cancel ride',
-          onPressed: () => context.push(TripRoutes.cancelOf(trip.id)),
-        ),
+        if (trip.booking.canManage)
+          SangaButton.danger(
+            label: trip.isDelivery ? 'Cancel delivery' : 'Cancel ride',
+            onPressed: () => context.push(TripRoutes.cancelOf(trip.id)),
+          ),
       ],
     );
   }
@@ -80,6 +83,11 @@ class _Details extends StatelessWidget {
             trailing: TripLinkChip(label: 'View map', onPressed: context.pop),
           ),
         ),
+        if (trip.booking.hasLines)
+          Padding(
+            padding: _cell,
+            child: TripBookingLines(booking: trip.booking),
+          ),
         Padding(
           padding: _cell,
           child: SangaRouteSummary(

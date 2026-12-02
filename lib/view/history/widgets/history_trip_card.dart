@@ -3,6 +3,7 @@ import 'package:sanga_ride/model/history/history_detail.dart';
 import 'package:sanga_ride/view/history/widgets/history_timeline.dart';
 import 'package:sanga_ride/view/history/widgets/rebook_button.dart';
 import 'package:sanga_ride/view/ride/matching/widgets/driver_photo.dart';
+import 'package:sanga_ride/view/trip/widgets/booking_line.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class HistoryTripCard extends StatelessWidget {
@@ -17,6 +18,11 @@ class HistoryTripCard extends StatelessWidget {
     return SangaListGroup(
       children: [
         Padding(padding: const EdgeInsets.all(SangaSpacing.md), child: _header()),
+        if (BookingLine.of(detail.booking) case final lines when lines.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.all(SangaSpacing.md),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: SangaSpacing.sm, children: lines),
+          ),
         Padding(
           padding: const EdgeInsets.all(SangaSpacing.md),
           child: SangaRouteSummary(

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sanga_ride/core/copy/common_copy.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/view/trip/trip_booking_copy.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_action_tiles.dart';
+import 'package:sanga_ride/view/trip/widgets/trip_booking_lines.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_driver_header.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_panel_body.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -26,7 +28,7 @@ class VerifyingPanel extends StatelessWidget {
   final VoidCallback onMessage;
   final VoidCallback onSafety;
   final VoidCallback onAddStops;
-  final VoidCallback onCancel;
+  final VoidCallback? onCancel;
   final VoidCallback onShowPin;
   final VoidCallback onReport;
 
@@ -36,6 +38,7 @@ class VerifyingPanel extends StatelessWidget {
       children: [
         TripDriverHeader(driver: trip.driver),
         const TripPanelDivider(),
+        if (trip.booking.hasLines) TripBookingLines(booking: trip.booking),
         Text('Share your PIN to start the ride', style: SangaTextStyles.cardTitle.copyWith(color: SangaColors.primary)),
         TripActionTiles(
           unreadCount: unreadCount,

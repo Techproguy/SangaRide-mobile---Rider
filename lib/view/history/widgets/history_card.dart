@@ -4,6 +4,7 @@ import 'package:sanga_ride/model/history/history_item.dart';
 import 'package:sanga_ride/view/history/widgets/history_delivery_cards.dart';
 import 'package:sanga_ride/view/history/widgets/rebook_button.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
+import 'package:sanga_ride/view/trip/widgets/booking_line.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class HistoryCard extends StatelessWidget {
@@ -103,6 +104,7 @@ class HistoryCard extends StatelessWidget {
             if (item.status == HistoryStatus.unknown)
               const SangaTag.scheduled(label: 'Updating', icon: Icons.sync_rounded),
             if (item.memberName case final name?) _who(name),
+            ...BookingLine.of(item.booking),
           ],
         ),
         _stop(SangaStopKind.pickup, item.route.pickup.title, item.route.pickup.subtitle),

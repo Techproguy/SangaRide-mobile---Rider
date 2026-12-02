@@ -1,6 +1,7 @@
 import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
 import 'package:sanga_ride/model/ride/ride_request.dart';
+import 'package:sanga_ride/model/trip/ride_booking.dart';
 import 'package:sanga_ride/model/trip/trip_delivery.dart';
 import 'package:sanga_ride/model/trip/wrapup/payment.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
@@ -119,6 +120,7 @@ class TripReceipt {
     this.delivery,
     this.rideClassName,
     this.knowsCategory = false,
+    this.booking = const RideBooking(),
   });
 
   factory TripReceipt.fromJson(Map<String, dynamic> json) {
@@ -150,6 +152,7 @@ class TripReceipt {
       rideClassName: rideClass?.strOrNull('name'),
       ratedStars: reader.objectOrNull('rating')?.intOrNull('stars'),
       delivery: delivery == null || delivery.raw.isEmpty ? null : ReceiptDelivery.fromJson(delivery.raw),
+      booking: RideBooking.fromJson(reader),
     );
   }
 
@@ -170,6 +173,7 @@ class TripReceipt {
   final ReceiptDelivery? delivery;
   final String? rideClassName;
   final bool knowsCategory;
+  final RideBooking booking;
 
   bool get isDelivery => delivery != null;
 
@@ -191,6 +195,7 @@ class TripReceipt {
     delivery: delivery,
     rideClassName: rideClassName,
     knowsCategory: true,
+    booking: booking,
   );
 
   bool get isRated => ratedStars != null;

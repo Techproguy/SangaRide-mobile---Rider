@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_receipt_controller.dart';
 import 'package:sanga_ride/core/services/receipt_share.dart';
 import 'package:sanga_ride/model/trip/wrapup/wrapup.dart';
+import 'package:sanga_ride/view/trip/widgets/booking_line.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_delivery_card.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_paid_with.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_route_card.dart';
@@ -86,6 +87,8 @@ class _ReceiptBody extends StatelessWidget {
     return Column(
       spacing: SangaSpacing.md,
       children: [
+        if (BookingLine.of(receipt.booking) case final lines when lines.isNotEmpty)
+          Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: SangaSpacing.sm, children: lines),
         ReceiptRouteCard(receipt: receipt),
         if (receipt.delivery case final ReceiptDelivery delivery) ReceiptDeliveryCard(delivery: delivery),
         SangaFareBreakdown(

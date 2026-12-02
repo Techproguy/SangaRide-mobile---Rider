@@ -131,7 +131,7 @@ extension _TripPanels on _TripScreenState {
         onMessage: _openChat,
         onSafety: _openSafety,
         onAddStops: _openAddStops,
-        onCancel: _openCancel,
+        onCancel: trip.booking.canManage ? _openCancel : null,
       ),
       TripArrived(:final trip) => ArrivedPanel(
         trip: trip,
@@ -141,7 +141,7 @@ extension _TripPanels on _TripScreenState {
         onSafety: _openSafety,
         onConfirmDetails: _openDetailsCheck,
         onAddStops: _openAddStops,
-        onCancel: _openCancel,
+        onCancel: trip.booking.canManage ? _openCancel : null,
       ),
       TripVerifying(:final trip) => VerifyingPanel(
         trip: trip,
@@ -152,7 +152,7 @@ extension _TripPanels on _TripScreenState {
         onShowPin: () => unawaited(_showPin(trip)),
         onReport: _openReport,
         onAddStops: _openAddStops,
-        onCancel: _openCancel,
+        onCancel: trip.booking.canManage ? _openCancel : null,
       ),
       TripAuthenticated(:final trip) => AuthenticatedPanel(
         trip: trip,
@@ -171,7 +171,7 @@ extension _TripPanels on _TripScreenState {
         onShare: () => unawaited(shareTrip(trip.id)),
         onAddStops: _openAddStops,
         onExtend: _openExtend,
-        onCancel: _openCancel,
+        onCancel: trip.booking.canManage ? _openCancel : null,
         action: SangaButton.primary(label: 'See details', onPressed: _openDetails),
       ),
       TripAtDropoff(:final trip) => ActiveRidePanel(
@@ -183,7 +183,7 @@ extension _TripPanels on _TripScreenState {
         onShare: () => unawaited(shareTrip(trip.id)),
         onAddStops: _openAddStops,
         onExtend: _openExtend,
-        onCancel: _openCancel,
+        onCancel: trip.booking.canManage ? _openCancel : null,
         action: trip.isPaymentSettled
             ? TripPaymentWait(payment: trip.payment!)
             : SangaButton.primary(label: 'Complete ride', onPressed: _makePayment),

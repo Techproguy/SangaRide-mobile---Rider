@@ -15,6 +15,7 @@ import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/delivery/live/widgets/delivery_refused_content.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
+import 'package:sanga_ride/view/trip/trip_booking_copy.dart';
 import 'package:sanga_ride/view/trip/widgets/active_ride_panel.dart';
 import 'package:sanga_ride/view/trip/widgets/arrived_panel.dart';
 import 'package:sanga_ride/view/trip/widgets/authenticated_panel.dart';
