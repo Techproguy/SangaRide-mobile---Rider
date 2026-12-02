@@ -11,6 +11,7 @@ class NotificationCategory {
     return NotificationCategory(key: key, label: reader.strOr('label', _titled(key)), isOn: optOuts.boolOr(key, true));
   }
 
+  // TODO(board #62): drop the key-derived label when availableCategories sends a label per category
   static String _titled(String key) => '${key[0].toUpperCase()}${key.substring(1)}';
 
   final String key;
