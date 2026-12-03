@@ -43,6 +43,7 @@ class _LostItemScreenState extends State<LostItemScreen> {
     super.dispose();
   }
 
+  // TODO(board #418): add up to 3 photos to the report when the upload purpose for lost items is confirmed
   LostItemDraft get _draft => LostItemDraft(description: _description.text, contactPhone: _phone.text);
 
   void _validate() {

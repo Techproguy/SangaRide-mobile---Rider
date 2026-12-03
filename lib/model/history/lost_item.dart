@@ -1,21 +1,20 @@
+import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/model/history/history_detail.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
 abstract final class LostItemRules {
+  // TODO(board #418): read the reportable window from the trip when the server sends lostItemReportableUntil
   static const Duration window = Duration(days: 30);
   static const int minDescription = 3;
   static const int maxDescription = 1000;
-  static const String alreadyReportedCode = 'lost_item_already_reported';
   static final RegExp e164 = RegExp(r'^\+[1-9]\d{7,14}$');
 
-  /// A completed ride can be reported up to [window] after it ended.
   static bool isEligible(HistoryDetail detail, DateTime now) {
     if (!detail.isCompleted || detail.kind.isDelivery) return false;
     final age = now.difference(detail.occurredAt);
     return age.isNegative || age <= window;
   }
 
-  /// Drops spaces, dashes, dots and brackets people type in phone numbers.
   static String normalizePhone(String value) => value.replaceAll(RegExp(r'[\s\-().]'), '');
 }
 
@@ -62,6 +61,7 @@ class LostItemDraft {
 class LostItemReport {
   const LostItemReport({required this.issueId, required this.reference});
 
+  // TODO(board #418): read the one case id and reference field the server sends when the report response is confirmed
   factory LostItemReport.fromJson(Map<String, dynamic> json) {
     final reader = JsonReader(json);
     return LostItemReport(
@@ -129,10 +129,10 @@ abstract final class LostItemErrors {
     return message is String && message.trim().isNotEmpty ? message.trim() : null;
   }
 
-  /// Reads a rejected report. Returns null when [error] isn't a rejection this form handles.
+  // TODO(board #418): read the existing case id from the 409 body when the server confirms where it sends it
   static LostItemOutcome? rejectionOf(ApiException error) {
     final errors = _errors(error);
-    if (error.hasCode(LostItemRules.alreadyReportedCode) || error.statusCode == 409) {
+    if (error.hasCode(ServerCode.lostItemAlreadyReported) || error.statusCode == 409) {
       final issueId = errors.map((entry) => entry['issueId']).whereType<String>().firstOrNull;
       return LostItemAlreadyReported(issueId: issueId);
     }

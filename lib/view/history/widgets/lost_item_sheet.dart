@@ -7,8 +7,8 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 enum _LostItemChoice { messageSupport, report }
 
-/// Step 1 of a lost item report. Calling the driver isn't offered: the masked
-/// line only opens during a trip (completed rides answer 409 call_not_allowed).
+// TODO(board #418): offer the masked call to the driver here when the server allows calls after a ride is completed
+
 Future<void> showLostItemSheet(BuildContext context, {required String rideId}) async {
   final choice = await showSangaSheet<_LostItemChoice>(
     context: context,

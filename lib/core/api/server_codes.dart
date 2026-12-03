@@ -17,6 +17,7 @@ abstract final class ServerCode {
   static const String cardDeclined = 'card_declined';
   static const String cardExpired = 'card_expired';
   static const String invalidCard = 'invalid_card';
+  static const String callsUnavailable = 'calls_unavailable';
   static const String chatEnded = 'chat_ended';
   static const String chatUnavailable = 'chat_unavailable';
   static const String driverNotFound = 'driver_not_found';
@@ -30,6 +31,7 @@ abstract final class ServerCode {
   static const String insufficientWalletBalance = 'insufficient_wallet_balance';
   static const String invalidEmail = 'invalid_email';
   static const String invalidOption = 'invalid_option';
+  static const String lostItemAlreadyReported = 'lost_item_already_reported';
   static const String invalidPhone = 'invalid_phone';
   static const String signupRequired = 'signup_required';
   static const String nameRequired = 'name_required';
