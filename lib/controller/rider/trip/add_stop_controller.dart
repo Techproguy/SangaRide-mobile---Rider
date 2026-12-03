@@ -114,6 +114,7 @@ class AddStopController extends GetxController {
     if (state is AddStopReviewing && !isBusy) _state.value = AddStopDrafting(added);
   }
 
+  // TODO(board #385): quote through POST /rides/{id}/route-change and read newQuote when the server ships it
   Future<void> requestQuote({bool isRefresh = false}) async {
     final id = _tripId;
     final stops = added;
