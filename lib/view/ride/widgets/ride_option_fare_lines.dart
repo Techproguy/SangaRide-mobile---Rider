@@ -7,7 +7,10 @@ List<SangaFareLine> rideFareLines({
   required Money pricePerKm,
   required TripType tripType,
 }) {
-  final adjustment = estimate.adjustmentFor(pricing);
+  if (estimate.cardOf(pricing)?.lines case final lines? when lines.isNotEmpty) {
+    return [for (final line in lines) SangaFareLine(line.label, line.signedAmount)];
+  }
+  // TODO(board #385): drop the local line assembly when every estimate sends pricingOptions[].lines
   return [
     if (estimate.baseFare case final fare? when fare.isPositive) SangaFareLine('Base fare', fare.format()),
     if (estimate.distanceFare != null &&
@@ -17,8 +20,6 @@ List<SangaFareLine> rideFareLines({
     if (estimate.boost case final boost? when boost.isPositive) SangaFareLine('Demand boost', boost.format()),
     if (estimate.discount case final discount? when discount.isPositive)
       SangaFareLine('Discount', '-${discount.format()}'),
-    if (pricing.adjustmentLabel case final label? when !adjustment.isZero)
-      SangaFareLine(label, '${adjustment.isNegative ? '-' : '+'}${adjustment.abs().format()}'),
   ];
 }
 

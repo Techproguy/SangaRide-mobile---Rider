@@ -5,6 +5,7 @@ import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
 import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/view/ride/widgets/ride_not_serviceable.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_quote.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -18,6 +19,7 @@ class RidePricingScreen extends StatefulWidget {
 
 class _RidePricingScreenState extends State<RidePricingScreen> {
   static const double _offerFieldWidth = 108;
+  static const int _skeletonCount = 3;
 
   final _ride = Get.find<RideRequestController>();
   late final _offer = TextEditingController(text: _ride.fairFareOffer?.wholeMajor.toString() ?? '');
@@ -25,14 +27,14 @@ class _RidePricingScreenState extends State<RidePricingScreen> {
   static IconData _iconFor(PricingOption option) => switch (option) {
     PricingOption.standard => Icons.balance_rounded,
     PricingOption.fairFare => Icons.handshake_outlined,
-    PricingOption.saver => Icons.savings_outlined,
+    PricingOption.boost => Icons.trending_up_rounded,
     PricingOption.priority => Icons.bolt_rounded,
   };
 
   static Color _accentFor(PricingOption option) => switch (option) {
     PricingOption.standard => SangaColors.tierStandard,
     PricingOption.fairFare => SangaColors.tierFairFare,
-    PricingOption.saver => SangaColors.dangerStrong,
+    PricingOption.boost => SangaColors.warning,
     PricingOption.priority => SangaColors.primary,
   };
 
@@ -70,17 +72,19 @@ class _RidePricingScreenState extends State<RidePricingScreen> {
         ),
       ),
       children: [
-        Obx(
-          () => RideOptionAsyncState(
+        Obx(() {
+          final unavailable = _ride.notServiceableMessage;
+          if (unavailable != null) return RideNotServiceable(message: unavailable);
+          return RideOptionAsyncState(
             isLoading: _ride.isEstimating,
             hasFailed: _ride.estimate == null,
             errorTitle: 'We couldn’t work out your prices',
             failureMessage: _ride.estimateProblem?.message,
             onRetry: _ride.loadQuote,
-            skeletonCount: PricingOption.values.length,
+            skeletonCount: _skeletonCount,
             builder: _buildOptions,
-          ),
-        ),
+          );
+        }),
       ],
     );
   }
@@ -88,27 +92,26 @@ class _RidePricingScreenState extends State<RidePricingScreen> {
   Widget _buildOptions(BuildContext context) {
     final estimate = _ride.estimate;
     if (estimate == null) return const SizedBox.shrink();
-    final isStandardOnly = (_ride.option?.isAssist ?? false) || estimate.offersOnlyStandard;
     return Column(
       spacing: SangaSpacing.md,
       children: [
-        for (final option in isStandardOnly ? const [PricingOption.standard] : PricingOption.values)
-          if (option.isNegotiated)
-            ?_fairFareCard(estimate)
-          else if (estimate.priceOf(option) case final price?)
+        for (final card in estimate.options)
+          if (card.option.isNegotiated)
+            ?_fairFareCard(estimate, card)
+          else
             SangaOptionCard(
-              leading: SangaIconBadge(accent: _accentFor(option), child: Icon(_iconFor(option))),
-              title: option.label,
-              subtitle: option.description,
-              value: price.format(),
-              isSelected: _ride.pricing == option,
-              onTap: () => _ride.selectPricing(option),
+              leading: SangaIconBadge(accent: _accentFor(card.option), child: Icon(_iconFor(card.option))),
+              title: card.title,
+              subtitle: card.subtitle,
+              value: card.price.format(),
+              isSelected: _ride.pricing == card.option,
+              onTap: () => _ride.selectPricing(card.option),
             ),
       ],
     );
   }
 
-  Widget? _fairFareCard(FareEstimate estimate) {
+  Widget? _fairFareCard(FareEstimate estimate, PricingCard card) {
     final range = estimate.fairFare;
     if (range == null) return null;
     final problem = _ride.pricing == PricingOption.fairFare ? _ride.fairFareProblem : null;
@@ -121,8 +124,8 @@ class _RidePricingScreenState extends State<RidePricingScreen> {
             accent: _accentFor(PricingOption.fairFare),
             child: Icon(_iconFor(PricingOption.fairFare)),
           ),
-          title: PricingOption.fairFare.label,
-          subtitle: PricingOption.fairFare.description,
+          title: card.title,
+          subtitle: card.subtitle,
           trailing: SizedBox(
             width: _offerFieldWidth,
             child: SangaMoneyField(controller: _offer, hintText: 'Amount', onChanged: _onOfferChanged),

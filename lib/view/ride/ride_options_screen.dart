@@ -11,6 +11,7 @@ import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
 import 'package:sanga_ride/view/ride/assist_copy.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
+import 'package:sanga_ride/view/ride/widgets/ride_not_serviceable.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -42,7 +43,7 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
       footer: Obx(
         () => SangaButton.primary(
           label: 'Confirm',
-          onPressed: _ride.option == null || !_ride.fitsGroup(_ride.option!)
+          onPressed: _ride.notServiceableMessage != null || _ride.option == null || !_ride.fitsGroup(_ride.option!)
               ? null
               : () => context.push(BookingRoutes.afterOptions(_ride.tripType, isAssist: _ride.option!.isAssist)),
         ),
@@ -74,6 +75,7 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
         onAction: _ride.loadOptions,
       );
     }
+    if (_ride.notServiceableMessage case final message?) return RideNotServiceable(message: message);
     final booking = _ride.airportBooking;
     final hasTooSmall = booking != null && _ride.availableOptions.any((option) => !_ride.fitsGroup(option));
     return Column(

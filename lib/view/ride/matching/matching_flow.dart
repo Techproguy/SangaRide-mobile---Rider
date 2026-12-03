@@ -11,6 +11,7 @@ import 'package:sanga_ride/view/ride/matching/approval_sheet.dart';
 import 'package:sanga_ride/view/ride/matching/searching_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride/view/ride/widgets/scheduled_success.dart';
+import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 Future<void> startMatching(BuildContext context, {bool replacingOffers = false}) async {
@@ -46,6 +47,8 @@ Future<void> _present(BuildContext context, {required bool replacingOffers}) asy
       return;
     case MatchFailed(:final reason) when reason == MatchFailure.quoteExpired:
       return _showQuoteChanged(context, trip);
+    case MatchFailed(:final reason, :final serverMessage, :final data) when reason == MatchFailure.offerOutOfRange:
+      return _showOfferOutOfRange(context, trip, serverMessage, data);
     case MatchFailed(:final reason):
       return _showFailure(context, reason, replacingOffers: replacingOffers);
     case MatchNoDriver():
@@ -148,6 +151,29 @@ Future<void> _showQuoteChanged(BuildContext context, RideRequestController trip)
     message: trip.price == null
         ? 'We couldn’t refresh it. Go back and pick your price again.'
         : 'It’s now ${trip.price!.format()}. Have a look, then go again.',
+    actionLabel: 'Got it',
+  );
+}
+
+Future<void> _showOfferOutOfRange(
+  BuildContext context,
+  RideRequestController trip,
+  String? serverMessage,
+  Map<String, dynamic> data,
+) async {
+  final json = JsonReader.of(data);
+  final currency = trip.estimate?.total.currency;
+  final minimum = Money.tryParse(json.raw['minimumOffer'], currency: currency);
+  final maximum = Money.tryParse(json.raw['maximumOffer'], currency: currency);
+  final range = minimum == null || maximum == null
+      ? null
+      : 'Offer between ${minimum.format()} and ${maximum.format()}.';
+  await showSangaStatusSheet(
+    context: context,
+    status: SangaStatus.caution,
+    icon: Icons.sell_outlined,
+    title: MatchFailure.offerOutOfRange.title,
+    message: [serverMessage ?? MatchFailure.offerOutOfRange.message, ?range].join(' '),
     actionLabel: 'Got it',
   );
 }

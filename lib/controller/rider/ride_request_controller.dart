@@ -12,6 +12,7 @@ import 'package:sanga_ride/core/api/booking_endpoints.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/controller/rider/wallet_controller.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
+import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/booking.dart';
@@ -56,6 +57,7 @@ class RideRequestController extends GetxController {
   final Rxn<RideLoadProblem> _optionsProblem = Rxn<RideLoadProblem>();
   final RxBool _isEstimating = false.obs;
   final Rxn<RideLoadProblem> _estimateProblem = Rxn<RideLoadProblem>();
+  final RxnString _notServiceableMessage = RxnString();
   final RxBool _isRestoring = false.obs;
   final Rxn<RepeatRule> _repeatRule = Rxn<RepeatRule>();
   final Rxn<DateTime> _returnAt = Rxn<DateTime>();
@@ -112,6 +114,8 @@ class RideRequestController extends GetxController {
   bool get isEstimating => _isEstimating.value;
 
   RideLoadProblem? get estimateProblem => _estimateProblem.value;
+
+  String? get notServiceableMessage => _notServiceableMessage.value;
 
   bool get isRestoring => _isRestoring.value;
 
@@ -188,6 +192,7 @@ class RideRequestController extends GetxController {
     if (key == _optionFaresKey) return;
     _optionFaresKey = key;
     _optionFares.clear();
+    _notServiceableMessage.value = null;
     _isLoadingOptionFares.value = true;
     await Future.wait([
       for (final option in availableOptions)
@@ -209,7 +214,10 @@ class RideRequestController extends GetxController {
               if (_optionFaresKey != key) return;
               _optionFares[option.id] = FareEstimate.fromJson((response.data as Map)['data']).total;
             })
-            .catchError((Object e) => log('option fare failed: $e')),
+            .catchError((Object e) {
+              log('option fare failed: $e');
+              if (_optionFaresKey == key) _noteServiceability(e);
+            }),
     ]);
     if (_optionFaresKey == key) _isLoadingOptionFares.value = false;
   }
@@ -517,6 +525,7 @@ class RideRequestController extends GetxController {
     final request = _estimateEpoch.next();
     _isEstimating.value = true;
     _estimateProblem.value = null;
+    _notServiceableMessage.value = null;
     try {
       final response = await _api.post(
         AppEndpoints.rideEstimate,
@@ -538,11 +547,18 @@ class RideRequestController extends GetxController {
       return true;
     } catch (e) {
       log('loadEstimate failed: $e');
-      if (_estimateEpoch.isCurrent(request)) _estimateProblem.value = RideLoadProblem.of(e);
+      if (_estimateEpoch.isCurrent(request)) {
+        _estimateProblem.value = RideLoadProblem.of(e);
+        _noteServiceability(e);
+      }
       return false;
     } finally {
       if (_estimateEpoch.isCurrent(request)) _isEstimating.value = false;
     }
+  }
+
+  void _noteServiceability(Object error) {
+    if (error is ApiException && error.code == ServerCode.notServiceable) _notServiceableMessage.value = error.message;
   }
 
   Future<void> refreshQuote() async {

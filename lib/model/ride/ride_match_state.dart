@@ -69,11 +69,12 @@ final class MatchBlocked extends RideMatchState {
 }
 
 final class MatchFailed extends RideMatchState {
-  const MatchFailed(this.reason, {this.code, this.data = const {}});
+  const MatchFailed(this.reason, {this.code, this.data = const {}, this.serverMessage});
 
   final MatchFailure reason;
   final String? code;
   final Map<String, dynamic> data;
+  final String? serverMessage;
 }
 
 final class MatchOffersLoading extends RideMatchState {

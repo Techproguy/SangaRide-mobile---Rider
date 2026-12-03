@@ -1,5 +1,7 @@
 import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride/model/groups/ride_policy.dart';
+import 'package:sanga_ride/model/ride/pricing_card.dart';
+import 'package:sanga_ride/model/ride/pricing_option.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -78,29 +80,6 @@ class RideOption {
   bool get isAssist => category == RideCategory.assist;
 
   int get maxSeats => int.tryParse(seats.split('-').last.trim()) ?? 1;
-}
-
-// TODO(board #270): read the label, description and adjustment wording when estimate pricingOptions send label, description and adjustmentLabel
-enum PricingOption {
-  standard('Standard', 'Best balance of price and speed', 'Standard rate'),
-  fairFare('Fair Fare', 'You set the price', null),
-  saver('Saver', 'Lowest price, longest wait', 'Saver discount'),
-  priority('Priority', 'Faster matching', 'Priority extra');
-
-  bool get isNegotiated => this == fairFare;
-
-  const PricingOption(this.label, this.description, this.adjustmentLabel);
-
-  String get code => switch (this) {
-    fairFare => 'fair',
-    _ => name,
-  };
-
-  static PricingOption? fromCode(String? code) => values.where((option) => option.code == code).firstOrNull;
-
-  final String label;
-  final String description;
-  final String? adjustmentLabel;
 }
 
 enum RideTiming {
@@ -199,7 +178,7 @@ class RidePreferences {
 class FareEstimate {
   const FareEstimate({
     required this.total,
-    required this.pricing,
+    this.cards = const [],
     this.baseFare,
     this.distanceKm,
     this.distanceFare,
@@ -219,15 +198,8 @@ class FareEstimate {
 
   factory FareEstimate.fromJson(Object? body) {
     final json = JsonReader.of(body);
-    final pricing = <PricingOption, Money>{
-      for (final card in json.listOf('pricingOptions', (item) => item))
-        if ((PricingOption.fromCode(card.strOrNull('code')), card.moneyOrNull('price')) case (
-          final option?,
-          final price?,
-        ))
-          option: price,
-    };
-    final lines = {for (final line in json.listOf('lines', (item) => item)) line.strOr('code', ''): line};
+    final cards = [for (final item in json.listOf('pricingOptions', (item) => item)) ?PricingCard.tryFromJson(item)];
+    final lines = {for (final line in json.listOf('lines', (item) => item)) line.strOr('code', '').toLowerCase(): line};
     Money? lineAmount(String code) => lines[code]?.moneyOrNull('amount');
     final minimumOffer = json.moneyOrNull('minimumOffer');
     final maximumOffer = json.moneyOrNull('maximumOffer');
@@ -245,7 +217,7 @@ class FareEstimate {
       quoteId: json.strOrNull('quoteId'),
       freeWaitMinutes: _freeWaitMinutes(json),
       policy: policy == null ? null : RidePolicy.fromJson(policy),
-      pricing: pricing,
+      cards: cards,
       fairFare: minimumOffer == null || maximumOffer == null
           ? null
           : FairFareRange(min: minimumOffer, max: maximumOffer),
@@ -264,7 +236,7 @@ class FareEstimate {
   final Money? discount;
   final Money? boost;
   final Money total;
-  final Map<PricingOption, Money> pricing;
+  final List<PricingCard> cards;
   final Money? ratePerKm;
   final int? hours;
   final Money? hourlyRate;
@@ -284,12 +256,12 @@ class FareEstimate {
 
   bool get hasDistanceFare => distanceFare?.isPositive ?? false;
 
-  bool get offersOnlyStandard => pricing.isNotEmpty && pricing.keys.every((option) => option == PricingOption.standard);
+  // TODO(board #385): drop the single standard card built from total when every estimate sends pricingOptions[]
+  List<PricingCard> get options => cards.isEmpty ? [PricingCard(option: PricingOption.standard, price: total)] : cards;
 
-  Money? priceOf(PricingOption option) =>
-      pricing[option] ?? (pricing.isEmpty && option == PricingOption.standard ? total : null);
+  PricingCard? cardOf(PricingOption option) => options.where((card) => card.option == option).firstOrNull;
 
-  Money adjustmentFor(PricingOption option) => (pricing[option] ?? total) - total;
+  Money? priceOf(PricingOption option) => cardOf(option)?.price;
 }
 
 enum FairFareProblem {
@@ -298,7 +270,7 @@ enum FairFareProblem {
 
   String messageFor(FairFareRange range) => switch (this) {
     tooLow => 'Offer at least ${range.min.format()} so drivers say yes',
-    tooHigh => 'That’s above Standard. Offer up to ${range.max.format()}',
+    tooHigh => 'Offer up to ${range.max.format()}',
   };
 }
 

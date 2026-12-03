@@ -59,6 +59,12 @@ abstract final class ServerCode {
   static const String unsupportedType = 'unsupported_type';
   static const String uploadFailed = 'upload_failed';
   static const String wrongStage = 'wrong_stage';
+  static const String notServiceable = 'not_serviceable';
+  static const String offeredFareOutOfRange = 'offered_fare_out_of_range';
+  static const String tipExists = 'tip_exists';
+  static const String bikeSmallOnly = 'bike_small_only';
+  static const String bikeNotAllowedHere = 'bike_not_allowed_here';
+  static const String reviewExists = 'review_exists';
 
   static bool isOtpMismatch(String? code) => code == otpMismatch || code == otpInvalid;
 

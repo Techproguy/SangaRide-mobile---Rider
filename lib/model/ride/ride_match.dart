@@ -78,6 +78,7 @@ enum MatchFailure {
   unconfirmed('We’re not sure it went through', 'We’ll check again. We won’t send your request twice.'),
   quoteExpired('Your price changed', 'We updated it. Have a look, then go again.'),
   serviceUnavailable('This ride isn’t available', RideClassCopy.unavailable),
+  offerOutOfRange('That offer is out of range', 'Pick a price inside the range and go again.'),
   walletTooLow('Your wallet needs a top up', 'There isn’t enough in your wallet for this ride. Top up, then go again.'),
   companyWalletTooLow(
     'Your company wallet can’t cover this ride',

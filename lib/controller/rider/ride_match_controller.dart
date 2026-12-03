@@ -285,6 +285,15 @@ class RideMatchController extends GetxController {
       _state.value = MatchFailed(_walletShortFailure(), code: error.code, data: error.data);
       return;
     }
+    if (error.code == ServerCode.offeredFareOutOfRange) {
+      _state.value = MatchFailed(
+        MatchFailure.offerOutOfRange,
+        code: error.code,
+        data: error.data,
+        serverMessage: error.message,
+      );
+      return;
+    }
     if (error.code == ServerCode.serviceUnavailable) {
       _state.value = MatchFailed(MatchFailure.serviceUnavailable, code: error.code, data: error.data);
       return;
