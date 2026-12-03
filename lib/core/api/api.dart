@@ -12,6 +12,7 @@ import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaToast, SangaToastTone;
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_app_check/sanga_app_check.dart';
+import 'package:sanga_ride_crash/sanga_ride_crash.dart';
 import 'package:sanga_ride/core/api/send_codes.dart';
 
 export 'package:sanga_ride/core/api/error_handling.dart';
@@ -35,7 +36,7 @@ class ApiService extends GetxService {
         signedOutPaths: const {AppEndpoints.config},
         sessionSurvivingCodes: const {ServerCode.accountSuspended, ServerCode.accountBanned},
         logBodies: kDebugMode,
-        extraInterceptors: [AppCheckInterceptor(SendCodes.routes)],
+        extraInterceptors: [AppCheckInterceptor(SendCodes.routes), SangaCrashInterceptor()],
       ),
     );
   }
