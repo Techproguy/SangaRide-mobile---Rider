@@ -164,8 +164,8 @@ class TripReceipt {
     final category = classCategory ?? RideCategory.values.asNameMap()[reader.strOrNull('category')];
     return TripReceipt(
       tripId: reader.str('rideId'),
-      pickup: ReceiptPlace.fromJson(reader.object('pickup').raw),
-      dropoff: ReceiptPlace.fromJson(reader.object('dropoff').raw),
+      pickup: ReceiptPlace.fromJson(reader.objectOrNull('pickup')?.raw ?? const {}),
+      dropoff: ReceiptPlace.fromJson(reader.objectOrNull('dropoff')?.raw ?? const {}),
       stops: reader.listOf('stops', (stop) => ReceiptPlace.fromJson(stop.raw)),
       distanceKm: reader.doubleOrNull('distanceKm'),
       durationMinutes: reader.intOrNull('durationMin'),

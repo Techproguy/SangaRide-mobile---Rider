@@ -47,17 +47,20 @@ class HistoryRoute {
   factory HistoryRoute.fromJson(Map<String, dynamic> json) {
     final reader = JsonReader(json);
     return HistoryRoute(
-      pickup: Place.fromJson(reader.object('pickup').raw),
+      pickup: Place.fromJson(reader.objectOrNull('pickup')?.raw ?? const {}),
       stops: reader.listOf('stops', (stop) => Place.fromJson(stop.raw)),
-      dropoff: Place.fromJson(reader.object('dropoff').raw),
+      dropoff: Place.fromJson(reader.objectOrNull('dropoff')?.raw ?? const {}),
     );
   }
 
   factory HistoryRoute.fromRide(JsonReader json) => HistoryRoute(
-    pickup: TripPlace.fromJson(json.object('pickup').raw).toPlace(),
+    pickup: _placeOf(json.objectOrNull('pickup')),
     stops: json.listOf('stops', (stop) => TripPlace.fromJson(stop.raw).toPlace()),
-    dropoff: TripPlace.fromJson(json.object('dropoff').raw).toPlace(),
+    dropoff: _placeOf(json.objectOrNull('dropoff')),
   );
+
+  static Place _placeOf(JsonReader? place) =>
+      place == null ? Place.fromJson(const {}) : TripPlace.fromJson(place.raw).toPlace();
 
   final Place pickup;
   final List<Place> stops;

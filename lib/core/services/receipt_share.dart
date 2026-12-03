@@ -56,7 +56,7 @@ abstract final class ReceiptShare {
       '',
       'From: ${_describe(receipt.pickup.name, receipt.pickup.address)}',
       for (final (index, stop) in receipt.stops.indexed) 'Stop ${index + 1}: ${_describe(stop.name, stop.address)}',
-      'To: ${_describe(receipt.dropoff.name, receipt.dropoff.address)}',
+      if (receipt.dropoff.address.isNotEmpty) 'To: ${_describe(receipt.dropoff.name, receipt.dropoff.address)}',
       if (receipt.distanceLabel case final distance?) 'Distance: $distance',
       if (receipt.durationLabel case final duration?) 'Time: $duration',
       '',
