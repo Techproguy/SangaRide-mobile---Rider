@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/controller/rider/pricing_notice_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
@@ -11,6 +12,7 @@ import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
 import 'package:sanga_ride/view/ride/assist_copy.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
+import 'package:sanga_ride/view/ride/widgets/pricing_notice_banner.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_not_serviceable.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -28,12 +30,14 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
   static const String _familyHintSeenKey = 'assist_family_hint_seen';
 
   final _ride = Get.find<RideRequestController>();
+  final _notices = Get.find<PricingNoticeController>();
   bool? _showsFamilyHint;
 
   @override
   void initState() {
     super.initState();
     unawaited(_ride.loadOptions().then((_) => _ride.loadOptionFares()));
+    unawaited(_notices.load(at: _ride.pickup?.coordinates));
   }
 
   @override
@@ -81,6 +85,8 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
     return Column(
       spacing: SangaSpacing.md,
       children: [
+        for (final notice in _notices.visible)
+          PricingNoticeBanner(notice: notice, onDismiss: () => _notices.dismiss(notice.id)),
         if (_showsFamilyHint ??= _shouldHintFamily())
           const SangaNotice(message: AssistCopy.familyHint, tone: SangaTone.neutral, icon: Icons.info_outline_rounded),
         if (hasTooSmall)

@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:sanga_ride/controller/rider/pricing_notice_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
@@ -138,6 +139,7 @@ class RiderHomeController extends GetxController {
       if (position == null) return result.status;
       final place = await _places.placeAt(position);
       _currentPlace.value = place;
+      unawaited(Get.find<PricingNoticeController>().load(at: position));
       unawaited(_checkCity(place));
       unawaited(_loadWeather(place));
       return result.status;

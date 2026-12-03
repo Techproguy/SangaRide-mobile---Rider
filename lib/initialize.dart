@@ -11,6 +11,7 @@ import 'package:sanga_ride/controller/rider/airport_controller.dart';
 import 'package:sanga_ride/controller/rider/delivery/send_delivery_controller.dart';
 import 'package:sanga_ride/controller/rider/flight_tracking_controller.dart';
 import 'package:sanga_ride/controller/rider/groups/group_bindings.dart';
+import 'package:sanga_ride/controller/rider/pricing_notice_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_history_controller.dart';
@@ -93,6 +94,7 @@ Future<void> initializeSanga() async {
   Get.lazyPut(() => RiderSignUpController(), fenix: true);
   Get.lazyPut(() => RideRequestController(), fenix: true);
   Get.lazyPut(() => RideMatchController(), fenix: true);
+  Get.lazyPut(() => PricingNoticeController(), fenix: true);
   Get.lazyPut(() => RideForController(), fenix: true);
   Get.lazyPut(() => ScheduledRidesController(), fenix: true);
   Get.lazyPut(() => SavedPlacesController(), fenix: true);

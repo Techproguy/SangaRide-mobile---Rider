@@ -29,6 +29,8 @@ class AppEndpoints {
   static String recentPlaceOf(String id) => fillPath(recentPlace, {'id': id});
 
   static const String rideOptions = '/ride-classes';
+  static const String publicRideClasses = '/public/ride-classes';
+  static const String pricingNotices = '/public/pricing/notices';
   static const String rideEstimate = '/rides/estimate';
 
   static const String rideRequests = '/rides';
