@@ -8,12 +8,15 @@ import 'package:sanga_ride/core/router/history_routes.dart';
 import 'package:sanga_ride/model/history/history_action.dart';
 import 'package:sanga_ride/model/history/history_detail.dart';
 import 'package:sanga_ride/model/history/history_item.dart';
+import 'package:sanga_ride/model/history/lost_item.dart';
+import 'package:sanga_ride/view/history/lost_item_copy.dart';
 import 'package:sanga_ride/view/history/widgets/history_cancellation_card.dart';
 import 'package:sanga_ride/view/history/widgets/history_delivery_cards.dart';
 import 'package:sanga_ride/view/history/widgets/history_payment_cards.dart';
 import 'package:sanga_ride/view/history/widgets/history_rating_card.dart';
 import 'package:sanga_ride/view/history/widgets/history_rebook.dart';
 import 'package:sanga_ride/view/history/widgets/history_trip_card.dart';
+import 'package:sanga_ride/view/history/widgets/lost_item_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show RefreshMoments;
@@ -117,6 +120,13 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
             ],
           ),
         if (detail.ratedStars case final stars?) HistoryRatingCard(stars: stars),
+        if (LostItemRules.isEligible(detail, DateTime.now()))
+          SangaSafetyChannelRow(
+            icon: Icons.work_outline_rounded,
+            title: LostItemCopy.rowTitle,
+            subtitle: LostItemCopy.rowSubtitle,
+            onTap: () => showLostItemSheet(context, rideId: detail.id),
+          ),
         if (actions.isNotEmpty)
           SangaSafetyChannelRow(
             icon: Icons.more_horiz_rounded,

@@ -16,6 +16,7 @@ abstract final class IdempotencyIntent {
   static const String ignoreOffer = 'ignore-offer';
   static const String inviteAccept = 'invite-accept';
   static const String inviteDecline = 'invite-decline';
+  static const String lostItem = 'lost-item';
   static const String memberRemove = 'member-remove';
   static const String memberUpdate = 'member-update';
   static const String notificationsReadAll = 'notifications-read-all';

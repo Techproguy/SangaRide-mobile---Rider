@@ -5,8 +5,11 @@ abstract final class HistoryEndpoints {
   static const String rideById = '/rides/:id';
   static const String blockedDrivers = '/rides/blocked-drivers';
   static const String blockedDriver = '/rides/blocked-drivers/:driverId';
+  static const String lostItem = '/rides/:id/lost-item';
 
   static String rideOf(String id) => fillPath(rideById, {'id': id});
+
+  static String lostItemOf(String id) => fillPath(lostItem, {'id': id});
 
   static String blockedDriverOf(String driverId) => fillPath(blockedDriver, {'driverId': driverId});
 }
