@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/ride_history_controller.dart';
+import 'package:sanga_ride/controller/rider/trip/trip_tip_controller.dart';
+import 'package:sanga_ride/core/router/history_routes.dart';
+import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
 import 'package:sanga_ride/core/services/receipt_share.dart';
 import 'package:sanga_ride/model/history/history_action.dart';
 import 'package:sanga_ride/model/history/history_detail.dart';
@@ -19,18 +24,24 @@ class HistoryActionsScreen extends StatefulWidget {
 
 class _HistoryActionsScreenState extends State<HistoryActionsScreen> {
   final _history = Get.find<RideHistoryController>();
+  final _tips = Get.find<TripTipController>();
   bool _isSharing = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _history.openDetail(widget.id));
+    unawaited(_tips.loadConfig());
   }
 
   Future<void> _run(HistoryAction action, HistoryDetail detail) async {
     switch (action) {
       case HistoryAction.shareReceipt:
         await _share(detail);
+      case HistoryAction.addTip:
+        await context.push(TripWrapUpRoutes.tipOf(detail.id));
+      case HistoryAction.reviewFare:
+        await context.push(HistoryRoutes.fareReviewOf(detail.id));
       case HistoryAction.blockDriver:
         await _block(detail);
       case HistoryAction.unblockDriver:
@@ -115,7 +126,7 @@ class _HistoryActionsScreenState extends State<HistoryActionsScreen> {
   }
 
   Widget _actions(BuildContext context, HistoryDetail detail, HistoryDriverAction? driverAction) {
-    final actions = HistoryAction.availableFor(detail);
+    final actions = HistoryAction.availableFor(detail, tips: _tips.config);
     if (actions.isEmpty) {
       return SangaEmptyMessage(
         icon: Icons.check_circle_outline_rounded,
@@ -131,7 +142,12 @@ class _HistoryActionsScreenState extends State<HistoryActionsScreen> {
         for (final action in actions)
           HistoryActionRow(
             action: action,
-            isBusy: action == HistoryAction.shareReceipt ? _isSharing : driverAction != null,
+            subtitle: action.subtitleFor(detail),
+            isBusy: switch (action) {
+              HistoryAction.shareReceipt => _isSharing,
+              HistoryAction.addTip || HistoryAction.reviewFare => false,
+              _ => driverAction != null,
+            },
             onTap: () => _run(action, detail),
           ),
       ],

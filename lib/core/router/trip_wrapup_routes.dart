@@ -3,6 +3,7 @@ import 'package:sanga_ride/view/trip/wrapup/card_details_screen.dart';
 import 'package:sanga_ride/view/trip/wrapup/pay_screen.dart';
 import 'package:sanga_ride/view/trip/wrapup/rate_screen.dart';
 import 'package:sanga_ride/view/trip/wrapup/receipt_screen.dart';
+import 'package:sanga_ride/view/trip/wrapup/tip_screen.dart';
 import 'package:sanga_ride/view/trip/wrapup/trip_completed_screen.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
@@ -12,6 +13,7 @@ abstract final class TripWrapUpRoutes {
   static const String complete = '/trip/:id/complete';
   static const String receipt = '/trip/:id/receipt';
   static const String rate = '/trip/:id/rate';
+  static const String tip = '/trip/:id/tip';
 
   static String payOf(String id) => fillPath(pay, {'id': id});
 
@@ -22,6 +24,8 @@ abstract final class TripWrapUpRoutes {
   static String receiptOf(String id) => fillPath(receipt, {'id': id});
 
   static String rateOf(String id) => fillPath(rate, {'id': id});
+
+  static String tipOf(String id) => fillPath(tip, {'id': id});
 
   static final List<RouteBase> all = [
     GoRoute(
@@ -43,6 +47,10 @@ abstract final class TripWrapUpRoutes {
     GoRoute(
       path: rate,
       builder: (context, state) => RateScreen(tripId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: tip,
+      builder: (context, state) => TipScreen(tripId: state.pathParameters['id']!),
     ),
   ];
 }

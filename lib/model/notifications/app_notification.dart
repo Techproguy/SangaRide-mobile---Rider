@@ -7,6 +7,7 @@ enum NotificationRoute {
   supportTicket('support_ticket'),
   verification('verification'),
   groupApprovals('group_approvals'),
+  fareReview('fare_review'),
   none('none');
 
   const NotificationRoute(this.code);
@@ -48,11 +49,15 @@ class NotificationAction {
       NotificationAction(route: NotificationRoute.fromCode(reader?.strOrNull('route')), id: reader?.strOrNull('id'));
 
   static const String _noDriverFoundType = 'ride.no_driver_found';
+  static const String _fareReviewFamily = 'fare_review';
 
   factory NotificationAction.fromData(NotificationKind kind, JsonReader? data, {String? type}) {
     final rideId = data?.strOrNull('rideId') ?? data?.strOrNull('deliveryId');
     if (rideId != null && type == _noDriverFoundType) {
       return NotificationAction(route: NotificationRoute.scheduledRide, id: rideId);
+    }
+    if (rideId != null && type?.split('.').first == _fareReviewFamily) {
+      return NotificationAction(route: NotificationRoute.fareReview, id: rideId);
     }
     if (rideId != null) return NotificationAction(route: NotificationRoute.trip, id: rideId);
     final ticketId = data?.strOrNull('ticketId');

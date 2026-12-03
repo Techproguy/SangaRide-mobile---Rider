@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/core/format/money_json.dart';
+import 'package:sanga_ride/model/history/fare_review.dart';
 import 'package:sanga_ride/model/history/history_item.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
@@ -11,6 +12,7 @@ import 'package:sanga_ride/model/ride/ride_request.dart';
 import 'package:sanga_ride/model/trip/trip.dart';
 import 'package:sanga_ride/model/trip/wrapup/payment.dart';
 import 'package:sanga_ride/model/trip/wrapup/receipt.dart';
+import 'package:sanga_ride/model/trip/wrapup/tip.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 enum HistoryEventType {
@@ -173,6 +175,8 @@ class HistoryDetail {
     this.returnFee,
     this.booking = const RideBooking(),
     this.vat,
+    this.canReviewFare = false,
+    this.fareReview,
   });
 
   factory HistoryDetail.fromRide(
@@ -230,6 +234,10 @@ class HistoryDetail {
       returnFee: trip.returnFee,
       booking: trip.booking,
       vat: ReceiptVat.tryFrom(receiptReader),
+      canReviewFare: reader.boolOr('canReviewFare', receiptReader?.boolOr('canReviewFare', false) ?? false),
+      fareReview: FareReviewSummary.tryFrom(
+        reader.objectOrNull('fareReview') ?? receiptReader?.objectOrNull('fareReview'),
+      ),
     );
   }
 
@@ -271,6 +279,12 @@ class HistoryDetail {
   final Money? returnFee;
   final RideBooking booking;
   final ReceiptVat? vat;
+  final bool canReviewFare;
+  final FareReviewSummary? fareReview;
+
+  bool get hasTip => lines.any((line) => line.key == 'TIP');
+
+  bool canAddTip(TipConfig? tips) => isCompleted && !hasTip && tips != null && tips.isWithinWindow(occurredAt);
 
   bool get isCompleted => status == HistoryStatus.completed;
 
@@ -315,6 +329,8 @@ class HistoryDetail {
     returnFee: returnFee,
     booking: booking,
     vat: vat,
+    canReviewFare: canReviewFare,
+    fareReview: fareReview,
   );
 }
 

@@ -16,6 +16,7 @@ abstract final class NotificationRouting {
       NotificationRoute.trip when id != null => id == activeTripId ? TripRoutes.tripOf(id) : HistoryRoutes.detailOf(id),
       NotificationRoute.scheduledRide when id != null => BookingRoutes.scheduledRideOf(id),
       NotificationRoute.supportTicket when id != null => SupportRoutes.ticketOf(id),
+      NotificationRoute.fareReview when id != null => HistoryRoutes.fareReviewOf(id),
       NotificationRoute.wallet => WalletRoutes.wallet,
       NotificationRoute.verification => VerificationRoutes.centre,
       NotificationRoute.groupApprovals when id != null => GroupRoutes.approvalsOf(id),

@@ -47,6 +47,8 @@ abstract final class IdempotencyIntent {
   static const String tripPayCancel = 'trip-pay-cancel';
   static const String tripRating = 'trip-rating';
   static const String tripShare = 'trip-share';
+  static const String tripTip = 'trip-tip';
+  static const String fareReview = 'fare-review';
   static const String unblockDriver = 'unblock-driver';
   static const String kycSession = 'kyc-session';
   static const String verificationSubmit = 'verification-submit';

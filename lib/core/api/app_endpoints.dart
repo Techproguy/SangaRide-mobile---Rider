@@ -115,6 +115,8 @@ class AppEndpoints {
   static const String tripShare = '$_tripWrapUp/share';
   static const String receiptShare = '$_tripWrapUp/receipt/share';
   static const String receiptPdf = '$_tripWrapUp/receipt/pdf';
+  static const String tipConfig = '/config/tips';
+  static const String rideTip = '$_tripWrapUp/tip';
 
   static String tripPaymentOf(String id) => fillPath(tripPayment, {'id': id});
 
@@ -129,4 +131,6 @@ class AppEndpoints {
   static String receiptShareOf(String id) => fillPath(receiptShare, {'id': id});
 
   static String receiptPdfOf(String id) => fillPath(receiptPdf, {'id': id});
+
+  static String rideTipOf(String id) => fillPath(rideTip, {'id': id});
 }

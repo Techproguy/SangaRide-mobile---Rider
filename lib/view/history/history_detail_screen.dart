@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/ride_history_controller.dart';
+import 'package:sanga_ride/controller/rider/trip/trip_tip_controller.dart';
 import 'package:sanga_ride/core/router/history_routes.dart';
 import 'package:sanga_ride/model/history/history_action.dart';
 import 'package:sanga_ride/model/history/history_detail.dart';
@@ -31,6 +32,7 @@ class HistoryDetailScreen extends StatefulWidget {
 
 class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
   final _history = Get.find<RideHistoryController>();
+  final _tips = Get.find<TripTipController>();
   StreamSubscription<void>? _resumeSubscription;
 
   @override
@@ -38,6 +40,7 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
     super.initState();
     _resumeSubscription = RefreshMoments.stream.listen((_) => unawaited(_history.refreshDetail()));
     WidgetsBinding.instance.addPostFrameCallback((_) => _history.openDetail(widget.id));
+    unawaited(_tips.loadConfig());
   }
 
   @override
@@ -56,7 +59,9 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
   Widget build(BuildContext context) {
     return Obx(() {
       final state = _history.detailStateFor(widget.id);
-      final title = state is HistoryDetailLoaded && widget.kind != HistoryKind.unknown ? state.detail.title : _pendingTitle;
+      final title = state is HistoryDetailLoaded && widget.kind != HistoryKind.unknown
+          ? state.detail.title
+          : _pendingTitle;
       return WalletPage(
         title: title,
         body: SangaRefreshList.children(
@@ -95,7 +100,7 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
     final vehicle = detail.vehicle;
     final cancellation = detail.cancellation;
     final delivery = detail.delivery;
-    final actions = HistoryAction.availableFor(detail);
+    final actions = HistoryAction.availableFor(detail, tips: _tips.config);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SangaSpacing.md,

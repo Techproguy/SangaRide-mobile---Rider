@@ -3,12 +3,13 @@ import 'package:sanga_ride/model/history/history_action.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class HistoryActionRow extends StatelessWidget {
-  const HistoryActionRow({super.key, required this.action, required this.onTap, this.isBusy = false});
+  const HistoryActionRow({super.key, required this.action, required this.onTap, this.subtitle, this.isBusy = false});
 
   static const double _chip = 34;
 
   final HistoryAction action;
   final VoidCallback? onTap;
+  final String? subtitle;
   final bool isBusy;
 
   @override
@@ -48,7 +49,7 @@ class HistoryActionRow extends StatelessWidget {
                     spacing: SangaSpacing.xxs,
                     children: [
                       Text(action.label, style: SangaTextStyles.cardTitleStrong),
-                      Text(action.subtitle, style: SangaTextStyles.cardSubtitle),
+                      Text(subtitle ?? action.subtitle, style: SangaTextStyles.cardSubtitle),
                     ],
                   ),
                 ),

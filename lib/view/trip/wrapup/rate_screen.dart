@@ -5,7 +5,9 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_rating_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_receipt_controller.dart';
+import 'package:sanga_ride/controller/rider/trip/trip_tip_controller.dart';
 import 'package:sanga_ride/core/router/routes.dart';
+import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
 import 'package:sanga_ride/model/trip/wrapup/wrapup.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/rating_comment_field.dart';
@@ -27,6 +29,7 @@ class RateScreen extends StatefulWidget {
 class _RateScreenState extends State<RateScreen> {
   final _receipt = Get.find<TripReceiptController>();
   final _rating = Get.find<TripRatingController>();
+  final _tips = Get.find<TripTipController>();
   final _comment = TextEditingController();
   var _isRated = false;
 
@@ -35,6 +38,7 @@ class _RateScreenState extends State<RateScreen> {
     super.initState();
     _rating.open(widget.tripId);
     unawaited(_receipt.open(widget.tripId));
+    unawaited(_tips.loadConfig());
   }
 
   @override
@@ -51,7 +55,11 @@ class _RateScreenState extends State<RateScreen> {
     if (!isDone || !mounted) return;
     _isRated = true;
     SangaToast.show('Thanks for rating ${driver.firstName}', tone: SangaToastTone.success);
-    _home();
+    if (_tips.canOffer(_receipt.receipt)) {
+      context.go(TripWrapUpRoutes.tipOf(widget.tripId));
+    } else {
+      _home();
+    }
   }
 
   @override
