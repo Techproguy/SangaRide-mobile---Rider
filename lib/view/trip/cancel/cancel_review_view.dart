@@ -34,6 +34,27 @@ class CancelReviewView extends StatelessWidget {
 
   String get _cancelLabel => review.hasFee ? copy.titleWithFee(review.fee.format()) : copy.title;
 
+  Widget _feeNotice() {
+    final until = review.freeUntil;
+    if (review.isFree && until != null) {
+      return SangaCountdown.server(
+        endsAt: until,
+        builder: (context, remaining) => SangaNotice(
+          message: remaining == Duration.zero ? CancelCopy.freeWindowEnded : CancelCopy.freeFor(remaining),
+          tone: remaining == Duration.zero ? SangaTone.warning : SangaTone.success,
+          icon: Icons.timer_outlined,
+        ),
+      );
+    }
+    if (review.isFree) {
+      return const SangaNotice(message: CancelCopy.freeToCancel, tone: SangaTone.success);
+    }
+    if (review.hasFee && review.message == null) {
+      return SangaNotice(message: CancelCopy.feeGoesToDriver(review.fee.format()), tone: SangaTone.warning);
+    }
+    return const SizedBox.shrink();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SangaPageLayout(
@@ -85,6 +106,7 @@ class CancelReviewView extends StatelessWidget {
               ),
             if (reason.isSafety)
               const SangaNotice(message: CancelCopy.getHelpFirst, tone: SangaTone.neutral, icon: Icons.shield_outlined),
+            _feeNotice(),
             if (review.hasFee && review.message != null) SangaNotice(message: review.message!),
             if (review.hasFee && review.leavesBalanceOwed)
               SangaNotice(message: CancelCopy.owedNotice(review.owed!.format()), tone: SangaTone.warning),

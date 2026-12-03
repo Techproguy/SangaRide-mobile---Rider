@@ -51,22 +51,27 @@ class CancellationReview {
     this.payer = FeePayer.unknown,
     this.message,
     this.owed,
+    this.isFree = false,
+    this.freeUntil,
   });
 
   factory CancellationReview.fromJson(Map<String, dynamic> json) {
     final reader = JsonReader.of(json);
-    final fee = JsonReader.of(reader.raw['fee']);
+    final feeObject = reader.objectOrNull('fee');
+    final feeAmount = feeObject == null ? reader.money('fee') : feeObject.money('amount');
     final refund = reader.objectOrNull('refund');
     final paymentMethod = PaymentMethod.tryFromCode(JsonReader.of(reader.raw['paymentMethod']).strOrNull('type'));
     return CancellationReview(
-      fee: fee.money('amount'),
+      fee: feeAmount,
+      isFree: reader.boolOr('free', !feeAmount.isPositive),
+      freeUntil: reader.timeOrNull('freeUntil')?.toLocal(),
       refund: refund != null && refund.boolOr('applicable', false)
           ? CancellationRefund(amount: refund.money('amount'), method: paymentMethod)
           : null,
       paymentMethod: paymentMethod,
       payer: FeePayer.fromJson(reader.raw),
-      message: fee.strOrNull('notice'),
-      owed: reader.moneyOrNull('outstandingBalance') ?? fee.moneyOrNull('outstandingBalance'),
+      message: feeObject?.strOrNull('notice'),
+      owed: reader.moneyOrNull('outstandingBalance') ?? feeObject?.moneyOrNull('outstandingBalance'),
     );
   }
 
@@ -76,8 +81,10 @@ class CancellationReview {
   final FeePayer payer;
   final String? message;
   final Money? owed;
+  final bool isFree;
+  final DateTime? freeUntil;
 
-  bool get hasFee => fee.isPositive;
+  bool get hasFee => !isFree && fee.isPositive;
 
   bool get leavesBalanceOwed => owed?.isPositive ?? false;
 }

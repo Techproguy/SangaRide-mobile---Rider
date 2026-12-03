@@ -19,11 +19,20 @@ class CancelCopy {
   static const String refund = 'Refund';
   static const String reason = 'Reason';
   static const String notApplicable = 'Nothing to refund';
+  static const String freeToCancel = 'Free to cancel';
+  static const String freeWindowEnded = 'The free window just ended. The fee may change.';
   static const String cannotUndo = 'You can’t undo this.';
   static const String gotIt = 'Got it';
 
   static String feeChanged(String before, String after) =>
       'The fee changed from $before to $after. Take a look before you cancel.';
+
+  static String freeFor(Duration remaining) {
+    final seconds = remaining.inSeconds % Duration.secondsPerMinute;
+    return 'Free for another ${remaining.inMinutes}:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  static String feeGoesToDriver(String fee) => 'Cancelling now costs $fee. This goes to your driver for their time.';
 
   static String owedNotice(String amount) =>
       'Your wallet is short, so you’ll owe $amount. Your next top up pays it off first.';
