@@ -1,6 +1,19 @@
+import 'package:flutter/material.dart' show IconData, Icons;
 import 'package:sanga_ride/model/delivery/delivery_catalog.dart';
 import 'package:sanga_ride/model/ride/ride_for.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
+
+enum DeliveryVehicle {
+  car('car', 'Car', 'Fits every package size', Icons.directions_car_outlined),
+  bike('bike', 'Bike', 'For small packages', Icons.two_wheeler_rounded);
+
+  const DeliveryVehicle(this.code, this.label, this.hint, this.icon);
+
+  final String code;
+  final String label;
+  final String hint;
+  final IconData icon;
+}
 
 class BookingRecipient {
   const BookingRecipient({required this.name, required this.phone, this.email, this.gender});
@@ -48,6 +61,8 @@ class DeliveryBooking {
     required this.fare,
     required this.item,
     required this.recipient,
+    this.vehicle = DeliveryVehicle.car,
+    this.addOnIds = const {},
   });
 
   final String quoteId;
@@ -56,8 +71,12 @@ class DeliveryBooking {
   final Money fare;
   final BookingItem item;
   final BookingRecipient recipient;
+  final DeliveryVehicle vehicle;
+  final Set<String> addOnIds;
 
   Map<String, dynamic> toPackageJson() => {
+    'vehicle': vehicle.code,
+    if (addOnIds.isNotEmpty) 'addOns': addOnIds.toList(),
     'type': item.packageTypeId,
     'itemName': item.name,
     'description': item.description,
@@ -92,6 +111,8 @@ class DeliveryDraft {
     this.declaredValue,
     this.tierId,
     this.recipient,
+    this.vehicle = DeliveryVehicle.car,
+    this.addOnIds = const {},
   });
 
   final String? kindId;
@@ -102,6 +123,8 @@ class DeliveryDraft {
   final Money? declaredValue;
   final String? tierId;
   final BookingRecipient? recipient;
+  final DeliveryVehicle vehicle;
+  final Set<String> addOnIds;
 
   DeliveryDraft copyWith({
     String? kindId,
@@ -112,6 +135,8 @@ class DeliveryDraft {
     Money? Function()? declaredValue,
     String? tierId,
     BookingRecipient? recipient,
+    DeliveryVehicle? vehicle,
+    Set<String>? addOnIds,
   }) => DeliveryDraft(
     kindId: kindId ?? this.kindId,
     name: name ?? this.name,
@@ -121,6 +146,8 @@ class DeliveryDraft {
     declaredValue: declaredValue == null ? this.declaredValue : declaredValue(),
     tierId: tierId ?? this.tierId,
     recipient: recipient ?? this.recipient,
+    vehicle: vehicle ?? this.vehicle,
+    addOnIds: addOnIds ?? this.addOnIds,
   );
 
   bool isItemComplete(DeliveryCatalog catalog) {

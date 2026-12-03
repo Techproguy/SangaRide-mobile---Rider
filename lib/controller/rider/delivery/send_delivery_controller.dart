@@ -60,6 +60,12 @@ class SendDeliveryController extends GetxController {
 
   bool get isHighValue => catalog?.isHighValue(draft.declaredValue) ?? false;
 
+  bool get canUseBike => catalog != null && draft.effectiveSizeId(catalog!) == DeliveryRules.bikeSizeId;
+
+  DeliveryVehicle get vehicle => canUseBike ? draft.vehicle : DeliveryVehicle.car;
+
+  bool get fragileCareOn => draft.addOnIds.contains(DeliveryRules.fragileCareId);
+
   bool get isPhotoRequired => !isDocuments;
 
   bool get canLeavePhotoStep => !photo.isBusy && (photo is PhotoUploaded || !isPhotoRequired);
@@ -201,6 +207,21 @@ class SendDeliveryController extends GetxController {
     _persist();
   }
 
+  void selectVehicle(DeliveryVehicle value) {
+    if (value == vehicle || (value == DeliveryVehicle.bike && !canUseBike)) return;
+    _draft.value = draft.copyWith(vehicle: value);
+  }
+
+  void setFragileCare(bool isOn) {
+    final next = {...draft.addOnIds};
+    if (isOn) {
+      next.add(DeliveryRules.fragileCareId);
+    } else {
+      next.remove(DeliveryRules.fragileCareId);
+    }
+    _draft.value = draft.copyWith(addOnIds: next);
+  }
+
   void selectTier(String id) {
     if (quote?.tierOf(id) == null) return;
     _draft.value = draft.copyWith(tierId: id);
@@ -290,6 +311,7 @@ class SendDeliveryController extends GetxController {
     final epoch = _quoteEpoch.next();
     _quoteSignature = signature;
     _quote.value = const QuoteLoading();
+    _lastQuoteError = null;
     try {
       final results = (await Future.wait([for (final tier in catalog.tiers) _estimateTier(catalog, tier)])).nonNulls;
       if (!_quoteEpoch.isCurrent(epoch)) return;
@@ -301,8 +323,17 @@ class SendDeliveryController extends GetxController {
       _quote.value = QuoteReady(quote, signature: signature);
     } catch (e) {
       log('quote failed: $e');
-      if (_quoteEpoch.isCurrent(epoch)) _quote.value = QuoteFailed(DeliveryFailure.of(e));
+      if (!_quoteEpoch.isCurrent(epoch)) return;
+      final failure = DeliveryFailure.of(e);
+      if (failure.isBikeRefusal && e is ApiException) return _fallBackToCar(failure, e);
+      _quote.value = QuoteFailed(failure);
     }
+  }
+
+  Future<void> _fallBackToCar(DeliveryFailure failure, ApiException error) async {
+    _draft.value = draft.copyWith(vehicle: DeliveryVehicle.car);
+    SangaToast.show(error.message.isEmpty ? failure.message : error.message, tone: SangaToastTone.info);
+    await ensureQuote(force: true);
   }
 
   Object? _lastQuoteError;
@@ -366,6 +397,8 @@ class SendDeliveryController extends GetxController {
           declaredValue: draft.declaredValue,
         ),
         recipient: recipient,
+        vehicle: vehicle,
+        addOnIds: draft.addOnIds,
       ),
     );
     return SubmitCheck.ready;
@@ -386,6 +419,8 @@ class SendDeliveryController extends GetxController {
     final places = [_ride.pickup, ..._ride.stops, _ride.dropoff];
     return [
       draft.kindId,
+      vehicle.code,
+      draft.addOnIds.join(','),
       draft.effectiveSizeId(catalog),
       draft.effectivePackageTypeId(catalog),
       draft.declaredValue?.minor,
@@ -399,5 +434,7 @@ class SendDeliveryController extends GetxController {
     if (_ride.stops.isNotEmpty) 'stops': [for (final stop in _ride.stops) stop.toLocationJson()],
     'tier': tierId,
     'packageSize': draft.effectiveSizeId(catalog),
+    'vehicle': vehicle.code,
+    if (draft.addOnIds.isNotEmpty) 'addOns': draft.addOnIds.toList(),
   };
 }

@@ -11,11 +11,16 @@ abstract final class DeliveryRules {
   static const int itemNameMaxLength = 60;
   static const int descriptionMaxLength = 200;
   static const int recipientNameMaxLength = 60;
+  // TODO(board #385): drop the small-only bike rule and the fragile care id when GET /deliveries/config returns vehicles[].{sizes} and addOns[].id
+  static const String bikeSizeId = 'small';
+  static const String fragileCareId = 'fragileCare';
 }
 
 String deliveryEtaLabel(List<int> minutes) {
   if (minutes.isEmpty) return '';
-  if (minutes.length == 1 || minutes.first == minutes.last) return SangaPlural.count(minutes.first, 'min', plural: 'mins');
+  if (minutes.length == 1 || minutes.first == minutes.last) {
+    return SangaPlural.count(minutes.first, 'min', plural: 'mins');
+  }
   return '${minutes.first} to ${minutes.last} mins';
 }
 
@@ -92,6 +97,23 @@ class DeliveryTierInfo {
   final Money? basePrice;
 }
 
+class DeliveryAddOn {
+  const DeliveryAddOn({required this.id, required this.label, this.price});
+
+  static DeliveryAddOn? tryFromReader(JsonReader reader) {
+    final id = reader.strOrNull('id') ?? reader.strOrNull('code');
+    final label = reader.strOrNull('label');
+    if (id == null || label == null) return null;
+    return DeliveryAddOn(id: id, label: label, price: reader.moneyOrNull('price') ?? reader.moneyOrNull('amount'));
+  }
+
+  final String id;
+  final String label;
+  final Money? price;
+
+  String get title => price == null ? label : '$label +${price!.format()}';
+}
+
 class DeliveryCatalog {
   const DeliveryCatalog({
     required this.kinds,
@@ -101,6 +123,7 @@ class DeliveryCatalog {
     required this.highValueThreshold,
     required this.highValueMessage,
     required this.prohibitedNotice,
+    this.addOns = const [],
   });
 
   factory DeliveryCatalog.fromJson(Map<String, dynamic> json) {
@@ -117,6 +140,7 @@ class DeliveryCatalog {
       highValueThreshold: _requiredMoney(reader, 'highValueThreshold'),
       highValueMessage: reader.strOrNull('highValueMessage'),
       prohibitedNotice: reader.strOrNull('prohibitedNotice') ?? reader.str('prohibitedNote'),
+      addOns: [for (final item in reader.listOf('addOns', (item) => item)) ?DeliveryAddOn.tryFromReader(item)],
     );
   }
 
@@ -131,6 +155,9 @@ class DeliveryCatalog {
   final Money highValueThreshold;
   final String? highValueMessage;
   final String prohibitedNotice;
+  final List<DeliveryAddOn> addOns;
+
+  DeliveryAddOn? get fragileCare => addOns.where((addOn) => addOn.id == DeliveryRules.fragileCareId).firstOrNull;
 
   DeliveryKindOption? kindOf(String? id) => kinds.where((kind) => kind.id == id).firstOrNull;
 

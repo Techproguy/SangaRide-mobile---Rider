@@ -31,6 +31,48 @@ class _DeliveryTierScreenState extends State<DeliveryTierScreen> {
     await _delivery.ensureQuote(force: force);
   }
 
+  Future<void> _requote(VoidCallback change) async {
+    change();
+    await _delivery.ensureQuote();
+  }
+
+  Widget _vehicles() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: SangaSpacing.sm,
+      children: [
+        const SangaSectionHeader('Bike or car'),
+        for (final vehicle in DeliveryVehicle.values)
+          SangaOptionCard(
+            leading: SangaIconBadge(child: Icon(vehicle.icon)),
+            title: vehicle.label,
+            subtitle: vehicle.hint,
+            isSelected: _delivery.vehicle == vehicle,
+            onTap: () => _requote(() => _delivery.selectVehicle(vehicle)),
+          ),
+      ],
+    );
+  }
+
+  Widget _fragileCare(DeliveryCatalog catalog) {
+    // TODO(board #385): drop the built-in fragile care label when GET /deliveries/config sends addOns[]
+    final title = catalog.fragileCare?.title ?? 'Fragile care';
+    return SangaListGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: SangaSpacing.md),
+          child: SangaToggleRow(
+            leading: const SangaIconBadge(child: Icon(Icons.shield_outlined)),
+            title: title,
+            subtitle: 'Extra care for delicate items',
+            value: _delivery.fragileCareOn,
+            onChanged: (value) => _requote(() => _delivery.setFragileCare(value)),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SangaPageLayout(
@@ -71,6 +113,7 @@ class _DeliveryTierScreenState extends State<DeliveryTierScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SangaSpacing.md,
       children: [
+        if (_delivery.canUseBike) _vehicles(),
         if (recommended != null)
           SangaNotice(
             tone: SangaTone.neutral,
@@ -90,6 +133,7 @@ class _DeliveryTierScreenState extends State<DeliveryTierScreen> {
               onTap: () => _delivery.selectTier(tier.id),
               accent: deliveryTierAccent(tier.id),
             ),
+        _fragileCare(catalog),
       ],
     );
   }

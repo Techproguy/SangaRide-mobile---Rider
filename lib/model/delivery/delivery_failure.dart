@@ -44,6 +44,12 @@ enum DeliveryFailure {
     'That phone number looks off',
     'Check the recipient’s number so your driver can reach them.',
   ),
+  bikeSmallOnly(ServerCode.bikeSmallOnly, 'Bikes carry small packages only', 'We switched you back to a car.'),
+  bikeNotAllowedHere(
+    ServerCode.bikeNotAllowedHere,
+    'Bikes can’t go there',
+    'Bikes aren’t allowed in that area. We switched you back to a car.',
+  ),
   connection('connection', SangaCommonCopy.unreachableTitle, SangaCommonCopy.connectionAnotherGo),
   unknown('unknown', SangaCommonCopy.somethingWentWrong, 'Give it another go in a moment.');
 
@@ -63,6 +69,8 @@ enum DeliveryFailure {
     invalidRecipientPhone => 'Fix number',
     _ => 'Okay',
   };
+
+  bool get isBikeRefusal => this == bikeSmallOnly || this == bikeNotAllowedHere;
 
   String messageWith(Map<String, dynamic> data) {
     final reason = reasonOf(data);

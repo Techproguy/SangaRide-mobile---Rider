@@ -1,5 +1,6 @@
 import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride/model/delivery/delivery_failure.dart';
+import 'package:sanga_ride/model/ride/pricing_card.dart';
 import 'package:sanga_ride/model/trip/server_time.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -12,6 +13,8 @@ class QuoteTier {
     required this.isRecommended,
     this.quoteId,
     this.expiresAt,
+    this.lines = const [],
+    this.returnFee,
   });
 
   factory QuoteTier.fromJson(Map<String, dynamic> json) {
@@ -44,6 +47,11 @@ class QuoteTier {
       etaMinutes: etaMin == null ? fallbackEta : [etaMin, ?etaMax],
       isRecommended: false,
       expiresAt: expiresAt == null ? null : deviceDeadlineOf(expiresAt),
+      lines: [
+        for (final line in quote.listOf('lines', (item) => item))
+          ?PricingLine.tryFromJson(line, currency: quote.strOrNull('currency') ?? reader.strOrNull('currency')),
+      ],
+      returnFee: quote.moneyOrNull('returnFee') ?? reader.moneyOrNull('returnFee'),
     );
   }
 
@@ -69,6 +77,8 @@ class QuoteTier {
   final List<int> etaMinutes;
   final bool isRecommended;
   final DateTime? expiresAt;
+  final List<PricingLine> lines;
+  final Money? returnFee;
 }
 
 class DeliveryQuote {

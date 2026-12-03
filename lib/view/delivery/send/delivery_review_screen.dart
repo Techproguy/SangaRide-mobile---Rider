@@ -128,7 +128,10 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
             onPressed: _delivery.isReadyToSubmit && !_match.isLive ? _submit : null,
           ),
           children: [
-            Column(spacing: SangaSpacing.md, children: [_routeCard(), _tierCard(), _packageCard(), _recipientCard()]),
+            Column(
+              spacing: SangaSpacing.md,
+              children: [_routeCard(), _tierCard(), ..._priceDetails(), _packageCard(), _recipientCard()],
+            ),
           ],
         ),
       ),
@@ -183,6 +186,27 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
         ],
       ),
     );
+  }
+
+  List<Widget> _priceDetails() {
+    final tier = _delivery.selectedTier;
+    if (tier == null || _delivery.quoteState is! QuoteReady) return const [];
+    final returnFee = tier.returnFee;
+    return [
+      if (tier.lines.isNotEmpty)
+        SangaFareBreakdown(
+          title: 'Price breakdown',
+          lines: [for (final line in tier.lines) SangaFareLine(line.label, line.signedAmount)],
+          totalLabel: 'TOTAL',
+          total: tier.fare.format(),
+        ),
+      if (returnFee != null)
+        SangaNotice(
+          tone: SangaTone.neutral,
+          icon: Icons.assignment_return_outlined,
+          message: 'If it can’t be delivered, bringing it back costs ${returnFee.format()}.',
+        ),
+    ];
   }
 
   Widget _packageCard() {

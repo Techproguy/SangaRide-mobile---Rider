@@ -118,12 +118,7 @@ enum DeliveryPackageType {
 }
 
 abstract final class DeliveryTier {
-  static const Map<String, String> _labels = {
-    'standard': 'Standard',
-    'express': 'Express',
-    'priority': 'Priority',
-    'premium_care': 'Premium Care',
-  };
+  static const Map<String, String> _labels = {'standard': 'Standard', 'economy': 'Economy', 'express': 'Express'};
 
   static String labelOf(String code) {
     final known = _labels[code];
