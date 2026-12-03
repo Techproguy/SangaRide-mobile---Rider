@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/trip/cancel_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 import 'package:sanga_ride/core/router/routes.dart';
+import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/trip/cancel/cancel_reasons_view.dart';
 import 'package:sanga_ride/view/trip/cancel/cancel_review_view.dart';
@@ -76,7 +77,10 @@ class _CancelScreenState extends State<CancelScreen> {
 
   Future<void> _showDone(CancelOutcome outcome) async {
     await showCancelledSheet(context, outcome, _copy);
-    if (mounted) context.go(SangaRoutes.home);
+    if (!mounted) return;
+    final router = GoRouter.of(context);
+    router.go(SangaRoutes.home);
+    if (outcome.feeCharged.isPositive) unawaited(router.push(TripWrapUpRoutes.receiptOf(outcome.tripId)));
   }
 
   Future<void> _confirmCancel() async {
