@@ -8,6 +8,7 @@ import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
+import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/core/extensions/lat_lng.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
@@ -36,12 +37,10 @@ final class TripCallPlaced extends TripCallOutcome {
 final class TripCallUnavailable extends TripCallOutcome {
   const TripCallUnavailable({this.reason});
 
-  static const String code = 'calls_unavailable';
-
   final String? reason;
 
   static TripCallUnavailable? tryFrom(Object error) {
-    if (error is! ApiException || !error.hasCode(code)) return null;
+    if (error is! ApiException || !error.hasCode(ServerCode.callsUnavailable)) return null;
     final errors = error.data['errors'];
     final first = errors is List && errors.isNotEmpty && errors.first is Map ? errors.first as Map : const {};
     final reason = error.data['reason'] ?? first['reason'];
