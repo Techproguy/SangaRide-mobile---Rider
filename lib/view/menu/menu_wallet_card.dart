@@ -30,39 +30,58 @@ class _MenuWalletCardState extends State<MenuWalletCard> {
       button: true,
       label: 'Wallet',
       excludeSemantics: true,
-      child: Material(
-        color: SangaColors.primary,
-        borderRadius: SangaRadii.field,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: widget.onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(SangaSpacing.md),
-            child: Row(
-              spacing: SangaSpacing.md,
-              children: [
-                const Icon(Icons.account_balance_wallet_outlined, size: 24, color: SangaColors.onPrimary),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: SangaSpacing.xxs,
-                    children: [
-                      Text('Wallet', style: SangaTextStyles.cardSubtitle.copyWith(color: SangaColors.onPrimaryMuted)),
-                      Obx(() {
-                        final balance = _wallet.balance;
-                        return Text(
-                          balance == null ? 'Open your wallet' : WalletFormat.money(balance),
-                          style: SangaTextStyles.title.copyWith(color: SangaColors.onPrimary),
-                        );
-                      }),
-                    ],
-                  ),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(borderRadius: SangaRadii.card, boxShadow: SangaShadows.primaryButton),
+        child: Material(
+          borderRadius: SangaRadii.card,
+          clipBehavior: Clip.antiAlias,
+          child: Ink(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [SangaColors.primary, SangaColors.primaryStrong],
+              ),
+            ),
+            child: InkWell(
+              onTap: widget.onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(SangaSpacing.lg),
+                child: Row(
+                  spacing: SangaSpacing.md,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(color: SangaColors.onPrimaryFaint, shape: BoxShape.circle),
+                      child: const Icon(Icons.account_balance_wallet_outlined, size: 22, color: SangaColors.onPrimary),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: SangaSpacing.xxs,
+                        children: [
+                          Text(
+                            'Wallet',
+                            style: SangaTextStyles.cardSubtitle.copyWith(color: SangaColors.onPrimaryMuted),
+                          ),
+                          Obx(() {
+                            final balance = _wallet.balance;
+                            return Text(
+                              balance == null ? 'Open your wallet' : WalletFormat.money(balance),
+                              style: SangaTextStyles.title.copyWith(color: SangaColors.onPrimary),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                    const RotatedBox(
+                      quarterTurns: 3,
+                      child: SangaIcon(SangaAssets.chevronDown, size: 12, color: SangaColors.onPrimary),
+                    ),
+                  ],
                 ),
-                const RotatedBox(
-                  quarterTurns: 3,
-                  child: SangaIcon(SangaAssets.chevronDown, size: 12, color: SangaColors.onPrimary),
-                ),
-              ],
+              ),
             ),
           ),
         ),

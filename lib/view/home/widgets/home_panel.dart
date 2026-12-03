@@ -22,7 +22,7 @@ class HomePanel extends StatelessWidget {
     this.isLocked = false,
   });
 
-  static const double _tallImageInset = 14;
+  static const double _tallImageInset = 12;
 
   final Place? home;
   final Place? work;
@@ -76,12 +76,7 @@ class HomePanel extends StatelessWidget {
               isSelected: true,
               onTap: onSearch,
             ),
-            HomeService(
-              image: const AssetImage(AppAssets.serviceDelivery),
-              label: 'Delivery',
-              imageInset: _tallImageInset,
-              onTap: onDelivery,
-            ),
+            HomeService(image: const AssetImage(AppAssets.serviceDelivery), label: 'Delivery', onTap: onDelivery),
             HomeService(image: const AssetImage(AppAssets.serviceAirport), label: 'Airport rides', onTap: onAirport),
             HomeService(
               image: const AssetImage(AppAssets.serviceSomeone),

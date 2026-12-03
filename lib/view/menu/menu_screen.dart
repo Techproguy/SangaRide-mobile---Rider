@@ -42,6 +42,7 @@ class MenuScreen extends StatelessWidget {
     final users = Get.find<UserController>();
     return SangaPageLayout(
       title: 'Menu',
+      backgroundColor: SangaColors.canvas,
       children: [
         Obx(() => MenuProfile(user: users.user, onTap: () => context.push(AccountRoutes.profile))),
         const SizedBox(height: SangaSpacing.lg),

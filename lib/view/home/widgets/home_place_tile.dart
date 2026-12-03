@@ -12,9 +12,9 @@ class HomePlaceTile extends StatelessWidget {
   });
 
   static const double height = 88;
-  static const double _iconBox = 32;
+  static const double _iconBox = 38;
   static const double _captionHeight = 15;
-  static const BorderRadius _radius = BorderRadius.all(Radius.circular(7));
+  static const BorderRadius _radius = SangaRadii.field;
 
   final String icon;
   final double iconSize;
@@ -25,10 +25,7 @@ class HomePlaceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        borderRadius: _radius,
-        boxShadow: [BoxShadow(color: SangaColors.cardShadow, blurRadius: 15, offset: Offset(0, 3))],
-      ),
+      decoration: const BoxDecoration(borderRadius: _radius, boxShadow: SangaShadows.soft),
       child: Material(
         color: SangaColors.surface,
         shape: const RoundedRectangleBorder(
@@ -45,14 +42,20 @@ class HomePlaceTile extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SizedBox.square(
-                    dimension: _iconBox,
-                    child: Center(child: SangaIcon(icon, size: iconSize)),
+                  Container(
+                    width: _iconBox,
+                    height: _iconBox,
+                    decoration: const BoxDecoration(color: SangaColors.primaryWashSolid, shape: BoxShape.circle),
+                    child: Center(child: SangaIcon(icon, size: iconSize * 0.72)),
                   ),
-                  const SizedBox(height: SangaSpacing.xxs),
+                  const SizedBox(height: SangaSpacing.xs),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(label, maxLines: 1, style: SangaTextStyles.tileLabel),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: SangaTextStyles.tileLabel.copyWith(fontWeight: FontWeight.w600),
+                    ),
                   ),
                   SizedBox(
                     height: _captionHeight,
