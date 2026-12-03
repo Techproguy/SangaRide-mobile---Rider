@@ -8,9 +8,11 @@ import 'package:sanga_ride/view/safety/widgets/dial_number.dart';
 import 'package:sanga_ride/view/support/support_copy.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
-/// Opens the support chat queue unless the last support contact says chat is off.
 Future<void> openSupportChat(BuildContext context, {String? ticketId, String? tripId}) async {
-  final contact = switch (Get.find<SupportHelpController>().home) {
+  final help = Get.find<SupportHelpController>();
+  if (help.home is! SupportHomeLoaded) await help.loadHome();
+  if (!context.mounted) return;
+  final contact = switch (help.home) {
     SupportHomeLoaded(:final home) => home.contact,
     _ => null,
   };
