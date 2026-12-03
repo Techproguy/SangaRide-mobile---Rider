@@ -73,9 +73,12 @@ class _HomeServiceTile extends StatelessWidget {
                 duration: SangaMotion.quick,
                 padding: EdgeInsets.all(service.imageInset),
                 decoration: BoxDecoration(
-                  color: isSelected ? SangaColors.primaryTint : SangaColors.tileFill,
-                  borderRadius: SangaRadii.digit,
-                  border: Border.all(color: isSelected ? SangaColors.primary : SangaColors.textMid, width: 0.5),
+                  color: isSelected ? SangaColors.primaryWashSolid : SangaColors.tileFill,
+                  borderRadius: SangaRadii.field,
+                  border: Border.all(
+                    color: isSelected ? SangaColors.primary : SangaColors.tileBorder,
+                    width: isSelected ? 1.5 : 1,
+                  ),
                 ),
                 child: Image(image: service.image, fit: BoxFit.contain),
               ),
@@ -85,7 +88,10 @@ class _HomeServiceTile extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: SangaTextStyles.tileCaption.copyWith(color: isSelected ? SangaColors.primaryStrong : null),
+              style: SangaTextStyles.tileCaption.copyWith(
+                fontWeight: FontWeight.w600,
+                color: isSelected ? SangaColors.primaryStrong : null,
+              ),
             ),
           ],
         ),
