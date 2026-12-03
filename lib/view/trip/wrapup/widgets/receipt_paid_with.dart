@@ -24,7 +24,7 @@ class ReceiptPaidWith extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: SangaSpacing.xxs,
               children: [
-                const Text('Paid with', style: SangaTextStyles.cardSubtitle),
+                Text(paidWith.isOwed ? 'Owed with' : 'Paid with', style: SangaTextStyles.cardSubtitle),
                 Text(paidWith.label, style: SangaTextStyles.cardTitle),
                 Text(formatRideSchedule(context, paidAt), style: SangaTextStyles.cardSubtitle),
               ],

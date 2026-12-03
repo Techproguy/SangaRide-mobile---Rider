@@ -22,7 +22,7 @@ class HistoryPaymentCards extends StatelessWidget {
         if (detail.lines.isNotEmpty)
           SangaFareBreakdown(
             title: 'Fare breakdown',
-            lines: [for (final line in detail.lines) SangaFareLine(line.label, line.amount.format())],
+            lines: [for (final line in detail.lines) SangaFareLine(line.label, line.signedAmount)],
             totalLabel: 'TOTAL PAID',
             total: detail.fare.format(),
           ),

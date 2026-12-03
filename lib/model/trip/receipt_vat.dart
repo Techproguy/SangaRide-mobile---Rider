@@ -23,7 +23,7 @@ class ReceiptVat {
   // TODO(board #289): confirm the vat and business field names when the receipt VAT shape ships
   static ReceiptVat? tryFrom(JsonReader? receipt) {
     final vat = receipt?.objectOrNull('vat');
-    if (receipt == null || vat == null) return null;
+    if (receipt == null || vat == null || !vat.boolOr('enabled', true)) return null;
     final money = JsonReader({...vat.raw, 'currency': vat.raw['currency'] ?? receipt.raw['currency']});
     final net = money.moneyOrNull('net');
     final tax = money.moneyOrNull('vat') ?? money.moneyOrNull('amount');

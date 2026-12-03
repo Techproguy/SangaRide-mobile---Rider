@@ -30,6 +30,8 @@ class ReceiptDeliveryCard extends StatelessWidget {
               ),
               SangaDetailRow(icon: Icons.event_rounded, label: 'Date', value: ClockFormats.weekdayDate(deliveredAt)),
             ],
+            if (delivery.packageSize != null)
+              SangaDetailRow(icon: Icons.straighten_rounded, label: 'Package size', value: delivery.packageSizeLabel),
             SangaDetailRow(icon: Icons.bolt_rounded, label: 'Delivery tier', value: delivery.tierLabel),
           ],
         ),

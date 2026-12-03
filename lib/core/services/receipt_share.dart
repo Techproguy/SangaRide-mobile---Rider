@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:sanga_ride/core/api/api.dart';
@@ -19,6 +21,19 @@ abstract final class ReceiptShare {
     final link = await _linkFor(rideId);
     await SharePlus.instance.share(
       ShareParams(text: _withLink(textOfTrip(receipt), link), subject: 'My Sanga receipt'),
+    );
+  }
+
+  static Future<void> sharePdf(String rideId, {String? fileName}) async {
+    final bytes = await Get.find<ApiService>().client.download(AppEndpoints.receiptPdfOf(rideId));
+    final directory = await Directory.systemTemp.createTemp('sanga_receipt_');
+    final file = File('${directory.path}/${fileName ?? 'Sanga-receipt'}.pdf');
+    await file.writeAsBytes(bytes);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/pdf')],
+        subject: 'My Sanga receipt',
+      ),
     );
   }
 

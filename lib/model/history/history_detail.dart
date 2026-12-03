@@ -202,12 +202,7 @@ class HistoryDetail {
       fare: trip.fare.total,
       distanceKm: reader.doubleOrNull('distanceKm'),
       durationMinutes: reader.intOrNull('durationMin'),
-      lines: [
-        if (receiptReader != null) ...[
-          ...receiptReader.listOf('lines', (line) => ReceiptLine.fromJson(line.raw)),
-          ...receiptReader.listOf('adjustments', (line) => ReceiptLine.fromJson(line.raw)),
-        ],
-      ],
+      lines: [...?receiptReader?.listOf('lines', (line) => ReceiptLine.fromJson(line.raw))],
       paidWith: paidWith,
       driver: hasDriver
           ? HistoryDriver(profile: trip.driver, isBlocked: blockedDriverIds.contains(trip.driver.id))

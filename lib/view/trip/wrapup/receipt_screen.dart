@@ -8,7 +8,10 @@ import 'package:sanga_ride/model/trip/wrapup/wrapup.dart';
 import 'package:sanga_ride/view/trip/widgets/booking_line.dart';
 import 'package:sanga_ride/view/trip/widgets/receipt_vat_card.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_delivery_card.dart';
+import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_header_card.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_paid_with.dart';
+import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_refunds_card.dart';
+import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_route_map.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/receipt_route_card.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/wrapup_async_body.dart';
 import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
@@ -41,18 +44,38 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     }
   }
 
+  Future<void> _downloadPdf(TripReceipt receipt) async {
+    try {
+      await ReceiptShare.sharePdf(widget.tripId, fileName: receipt.receiptNumber);
+    } catch (_) {
+      SangaToast.show('We couldn’t download your receipt. Give it another go.', tone: SangaToastTone.error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       final state = _receipt.state;
       return WalletPage(
         title: state is ReceiptLoaded && state.receipt.isDelivery ? 'Delivery receipt' : 'Trip receipt',
-        trailing: IconButton(
-          tooltip: 'Share receipt',
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints.tightFor(width: 41, height: 41),
-          icon: const Icon(Icons.file_download_outlined, color: SangaColors.textPrimary),
-          onPressed: state is ReceiptLoaded ? () => unawaited(_share(state.receipt)) : null,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'Download PDF',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 41, height: 41),
+              icon: const Icon(Icons.picture_as_pdf_outlined, color: SangaColors.textPrimary),
+              onPressed: state is ReceiptLoaded ? () => unawaited(_downloadPdf(state.receipt)) : null,
+            ),
+            IconButton(
+              tooltip: 'Share receipt',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 41, height: 41),
+              icon: const Icon(Icons.file_download_outlined, color: SangaColors.textPrimary),
+              onPressed: state is ReceiptLoaded ? () => unawaited(_share(state.receipt)) : null,
+            ),
+          ],
         ),
         body: SangaRefreshList.children(
           onRefresh: () => refreshWithFeedback(_receipt.refreshContent),
@@ -90,14 +113,17 @@ class _ReceiptBody extends StatelessWidget {
       children: [
         if (BookingLine.of(receipt.booking) case final lines when lines.isNotEmpty)
           Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: SangaSpacing.sm, children: lines),
+        ReceiptHeaderCard(receipt: receipt),
+        if (receipt.routeMapUrl case final url?) ReceiptRouteMap(url: url),
         ReceiptRouteCard(receipt: receipt),
         if (receipt.delivery case final ReceiptDelivery delivery) ReceiptDeliveryCard(delivery: delivery),
         SangaFareBreakdown(
           title: 'Fare breakdown',
-          lines: [for (final line in receipt.lines) SangaFareLine(line.label, line.amount.format())],
-          totalLabel: 'TOTAL PAID',
+          lines: [for (final line in receipt.lines) SangaFareLine(line.label, line.signedAmount)],
+          totalLabel: receipt.paidWith.isOwed ? 'TOTAL OWED' : 'TOTAL PAID',
           total: receipt.total.format(),
         ),
+        if (receipt.creditNotes.isNotEmpty) ReceiptRefundsCard(notes: receipt.creditNotes),
         if (receipt.vat case final vat?) ReceiptVatCard(vat: vat),
         ReceiptPaidWith(paidWith: receipt.paidWith, paidAt: receipt.paidAt),
       ],

@@ -5,6 +5,7 @@ import 'package:sanga_ride/model/trip/receipt_vat.dart';
 import 'package:sanga_ride/model/trip/ride_booking.dart';
 import 'package:sanga_ride/model/trip/trip_delivery.dart';
 import 'package:sanga_ride/model/trip/wrapup/payment.dart';
+import 'package:sanga_ride/model/trip/wrapup/receipt_documents.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -36,10 +37,12 @@ class ReceiptLine {
   final String key;
   final String label;
   final Money amount;
+
+  String get signedAmount => amount.isNegative ? '-${amount.abs().format()}' : amount.format();
 }
 
 class ReceiptPayment {
-  const ReceiptPayment({required this.method, this.last4, this.group, this.display});
+  const ReceiptPayment({required this.method, this.last4, this.brand, this.group, this.display, this.isOwed = false});
 
   factory ReceiptPayment.fromJson(Map<String, dynamic> json) {
     final reader = JsonReader.of(json);
@@ -47,8 +50,10 @@ class ReceiptPayment {
     return ReceiptPayment(
       method: PaymentMethod.tryFromCode(reader.strOrNull('method')),
       last4: reader.strOrNull('last4'),
+      brand: reader.strOrNull('brand'),
       group: group == null ? null : _groupOf(group),
       display: reader.strOrNull('display'),
+      isOwed: reader.strOrNull('status') == 'owed',
     );
   }
 
@@ -62,14 +67,21 @@ class ReceiptPayment {
 
   final PaymentMethod? method;
   final String? last4;
+  final String? brand;
   final PaymentGroup? group;
   final String? display;
+  final bool isOwed;
 
   String get label => switch ((method, group)) {
-    (PaymentMethod.card, _) when last4 != null => '•••• $last4',
+    (PaymentMethod.card, _) when last4 != null => [?_brandLabel, '•••• $last4'].join(' '),
     (PaymentMethod.wallet, final group?) => '${group.name} wallet',
     (final PaymentMethod method?, _) => method.label,
     _ => display ?? 'Paid',
+  };
+
+  String? get _brandLabel => switch (brand) {
+    final value? when value.isNotEmpty => '${value[0].toUpperCase()}${value.substring(1)}',
+    _ => null,
   };
 }
 
@@ -80,6 +92,7 @@ class ReceiptDelivery {
     required this.recipientName,
     required this.deliveredAt,
     required this.proofPhotoUrl,
+    this.packageSize,
   });
 
   factory ReceiptDelivery.fromJson(Map<String, dynamic> json) {
@@ -90,6 +103,7 @@ class ReceiptDelivery {
       recipientName: reader.objectOrNull('recipient')?.strOr('name', '') ?? '',
       deliveredAt: reader.timeOrNull('deliveredAt')?.toLocal(),
       proofPhotoUrl: reader.strOrNull('proofOfDeliveryUrl'),
+      packageSize: reader.strOrNull('packageSize'),
     );
   }
 
@@ -98,6 +112,12 @@ class ReceiptDelivery {
   final String recipientName;
   final DateTime? deliveredAt;
   final String? proofPhotoUrl;
+  final String? packageSize;
+
+  String get packageSizeLabel => switch (packageSize) {
+    final size? when size.isNotEmpty => '${size[0].toUpperCase()}${size.substring(1)}',
+    _ => '',
+  };
 
   String get tierLabel => DeliveryTier.labelOf(tier);
 }
@@ -123,6 +143,15 @@ class TripReceipt {
     this.knowsCategory = false,
     this.booking = const RideBooking(),
     this.vat,
+    this.receiptNumber,
+    this.revision = 1,
+    this.issuer,
+    this.issuedAt,
+    this.timeZone,
+    this.routeMapUrl,
+    this.driverFirstName,
+    this.driverPlate,
+    this.creditNotes = const [],
   });
 
   factory TripReceipt.fromJson(Map<String, dynamic> json) {
@@ -140,11 +169,9 @@ class TripReceipt {
       stops: reader.listOf('stops', (stop) => ReceiptPlace.fromJson(stop.raw)),
       distanceKm: reader.doubleOrNull('distanceKm'),
       durationMinutes: reader.intOrNull('durationMin'),
-      lines: [
-        ...reader.listOf('lines', (line) => ReceiptLine.fromJson(line.raw)),
-        ...reader.listOf('adjustments', (line) => ReceiptLine.fromJson(line.raw)),
-      ],
-      total: reader.money('totalPaid'),
+      lines: reader.listOf('lines', (line) => ReceiptLine.fromJson(line.raw)),
+      // TODO(board #385): drop the totalPaid fallback when receipts v2 send total on every receipt
+      total: reader.moneyOrNull('total') ?? reader.money('totalPaid'),
       paidWith: ReceiptPayment.fromJson(payment?.raw ?? const {}),
       paidAt: (payment?.timeOrNull('paidAt') ?? reader.timeOrNull('completedAt'))?.toLocal() ?? DateTime.now(),
       driver: OfferDriver.fromJson(reader.raw['driver']),
@@ -156,6 +183,15 @@ class TripReceipt {
       delivery: delivery == null || delivery.raw.isEmpty ? null : ReceiptDelivery.fromJson(delivery.raw),
       booking: RideBooking.fromJson(reader),
       vat: ReceiptVat.tryFrom(reader),
+      receiptNumber: reader.strOrNull('receiptNumber'),
+      revision: reader.intOr('revision', 1),
+      issuer: ReceiptIssuer.tryFrom(reader.objectOrNull('issuer')),
+      issuedAt: reader.timeOrNull('issuedAt')?.toLocal(),
+      timeZone: reader.strOrNull('timeZone'),
+      routeMapUrl: reader.strOrNull('routeMapUrl'),
+      driverFirstName: reader.objectOrNull('driver')?.strOrNull('firstName'),
+      driverPlate: reader.objectOrNull('driver')?.strOrNull('plateNumber'),
+      creditNotes: [for (final note in reader.listOf('creditNotes', (item) => item)) ?ReceiptCreditNote.tryFrom(note)],
     );
   }
 
@@ -178,6 +214,19 @@ class TripReceipt {
   final bool knowsCategory;
   final RideBooking booking;
   final ReceiptVat? vat;
+  final String? receiptNumber;
+  final int revision;
+  final ReceiptIssuer? issuer;
+  final DateTime? issuedAt;
+  final String? timeZone;
+  final String? routeMapUrl;
+  final String? driverFirstName;
+  final String? driverPlate;
+  final List<ReceiptCreditNote> creditNotes;
+
+  bool get isRevised => revision > 1;
+
+  String? get plateNumber => driverPlate ?? (vehicle.plate.isEmpty ? null : vehicle.plateLabel);
 
   bool get isDelivery => delivery != null;
 
@@ -201,6 +250,15 @@ class TripReceipt {
     knowsCategory: true,
     booking: booking,
     vat: vat,
+    receiptNumber: receiptNumber,
+    revision: revision,
+    issuer: issuer,
+    issuedAt: issuedAt,
+    timeZone: timeZone,
+    routeMapUrl: routeMapUrl,
+    driverFirstName: driverFirstName,
+    driverPlate: driverPlate,
+    creditNotes: creditNotes,
   );
 
   bool get isRated => ratedStars != null;
