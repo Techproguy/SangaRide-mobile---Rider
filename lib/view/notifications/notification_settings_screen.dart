@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/account/notification_preferences_controller.dart';
+import 'package:sanga_ride/controller/rider/account/receipt_email_controller.dart';
+import 'package:sanga_ride/controller/shared/user_controller.dart';
+import 'package:sanga_ride/core/router/account_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/notifications/notification_copy.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -14,12 +18,15 @@ class NotificationSettingsScreen extends StatefulWidget {
 
 class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> {
   final _controller = Get.find<NotificationPreferencesController>();
+  final _receipts = Get.find<ReceiptEmailController>();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _controller.reload();
+      if (!mounted) return;
+      _controller.reload();
+      _receipts.load();
     });
   }
 
@@ -29,6 +36,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       onRefresh: _controller.reload,
       children: [
         if (state.isStale) SangaStaleNotice(onRetry: _controller.reload),
+        _receiptEmails(),
+        const SizedBox(height: SangaSpacing.md),
         if (categories.isEmpty)
           const SangaEmptyMessage(
             isPageBody: true,
@@ -56,6 +65,38 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         ],
       ],
     );
+  }
+
+  Widget _receiptEmails() {
+    return Obx(() {
+      final email = Get.find<UserController>().user?.email;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: SangaSpacing.sm,
+        children: [
+          const SangaSectionHeader(NotificationCopy.receiptsHeader),
+          SangaListGroup(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: SangaSpacing.md),
+                child: SangaToggleRow(
+                  leading: const SangaIconBadge(child: Icon(Icons.receipt_long_outlined)),
+                  title: NotificationCopy.emailReceipts,
+                  subtitle: email,
+                  value: _receipts.isOn ?? false,
+                  onChanged: _receipts.isOn == null || _receipts.isSaving ? null : _receipts.set,
+                ),
+              ),
+            ],
+          ),
+          if (email == null)
+            SangaTextAction(
+              label: NotificationCopy.addEmailForReceipts,
+              onPressed: () => context.push(AccountRoutes.profile),
+            ),
+        ],
+      );
+    });
   }
 
   @override

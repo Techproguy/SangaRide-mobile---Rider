@@ -23,6 +23,9 @@ abstract final class NotificationCopy {
   static const String loadFailed = 'We couldn’t load your notifications';
 
   static const String settingsTitle = 'Notification settings';
+  static const String receiptsHeader = 'Receipts';
+  static const String emailReceipts = 'Email me receipts';
+  static const String addEmailForReceipts = 'Add an email to get receipts';
   static const String settingsIntro = 'Choose which updates reach you as push notifications.';
   static const String settingsLoadFailed = 'We couldn’t load your notification settings';
   static const String settingsEmpty = 'Nothing to set yet';
