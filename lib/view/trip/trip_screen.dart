@@ -249,7 +249,7 @@ class _TripScreenState extends State<TripScreen> {
 
   void _openProof() => unawaited(context.push(DeliveryLiveRoutes.proofOf(widget.tripId)));
 
-  void _call(Trip trip) => unawaited(callDriver(context, firstName: trip.driver.firstName));
+  void _call(Trip trip) => unawaited(callDriver(context, firstName: trip.driver.firstName, onMessage: _openChat));
 
   @override
   Widget build(BuildContext context) {

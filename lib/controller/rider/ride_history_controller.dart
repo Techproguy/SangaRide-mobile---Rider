@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:sanga_ride/model/account/load_problem.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
+import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/group_endpoints.dart';
@@ -9,6 +10,7 @@ import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/model/history/history_detail.dart';
 import 'package:sanga_ride/model/history/history_item.dart';
 import 'package:sanga_ride/model/history/history_scope.dart';
+import 'package:sanga_ride/model/history/lost_item.dart';
 
 class RideHistoryController extends GetxController {
   RideHistoryController([this.scope = const HistoryScope.personal()]);
@@ -24,6 +26,8 @@ class RideHistoryController extends GetxController {
   final Rx<HistoryDetailState> _detail = Rx<HistoryDetailState>(const HistoryDetailLoading());
   final RxnString _detailId = RxnString();
   final _detailEpoch = Epoch();
+  String? _lostItemSignature;
+  IdempotencyKey? _lostItemKey;
 
   String? get memberId => _memberId.value;
 
@@ -209,6 +213,36 @@ class RideHistoryController extends GetxController {
     } on Object catch (error) {
       if (_detailEpoch.isCurrent(epoch)) _detail.value = HistoryDetailLoaded(current.detail);
       return HistoryProblem.of(error);
+    }
+  }
+
+  Future<LostItemOutcome> reportLostItem(String rideId, LostItemDraft draft) async {
+    if (ConnectionMonitor.current?.isOnline == false) return const LostItemOffline();
+    final body = draft.toBody();
+    final signature = '$rideId|$body';
+    if (_lostItemSignature != signature) {
+      _lostItemSignature = signature;
+      _lostItemKey = IdempotencyKey.newFor(IdempotencyIntent.lostItem);
+    }
+    try {
+      final response = await _api.post(
+        HistoryEndpoints.lostItemOf(rideId),
+        data: body,
+        key: _lostItemKey,
+        suppressErrorToast: true,
+      );
+      _lostItemSignature = null;
+      return LostItemReported(LostItemReport.fromJson(response.dataMapOrEmpty));
+    } on ApiException catch (error) {
+      if (error.isConnectivity) return const LostItemOffline();
+      final rejection = LostItemErrors.rejectionOf(error);
+      if (rejection != null) {
+        _lostItemSignature = null;
+        return rejection;
+      }
+      return LostItemFailed(LiveProblem.messageOf(error));
+    } on Object catch (error) {
+      return LostItemFailed(LiveProblem.messageOf(error));
     }
   }
 }

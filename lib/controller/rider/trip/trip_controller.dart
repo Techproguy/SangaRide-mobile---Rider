@@ -8,6 +8,7 @@ import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
+import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/core/extensions/lat_lng.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
@@ -21,6 +22,35 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 part 'trip_chat.dart';
 
 enum TripChatStatus { loading, ready, failed }
+
+sealed class TripCallOutcome {
+  const TripCallOutcome();
+}
+
+final class TripCallPlaced extends TripCallOutcome {
+  const TripCallPlaced({required this.maskedNumber, required this.isServerInitiated});
+
+  final String? maskedNumber;
+  final bool isServerInitiated;
+}
+
+final class TripCallUnavailable extends TripCallOutcome {
+  const TripCallUnavailable({this.reason});
+
+  final String? reason;
+
+  static TripCallUnavailable? tryFrom(Object error) {
+    if (error is! ApiException || !error.hasCode(ServerCode.callsUnavailable)) return null;
+    final errors = error.data['errors'];
+    final first = errors is List && errors.isNotEmpty && errors.first is Map ? errors.first as Map : const {};
+    final reason = error.data['reason'] ?? first['reason'];
+    return TripCallUnavailable(reason: reason is String && reason.trim().isNotEmpty ? reason.trim() : null);
+  }
+}
+
+final class TripCallFailed extends TripCallOutcome {
+  const TripCallFailed();
+}
 
 class TripController extends GetxController {
   static const Duration pollInterval = Duration(seconds: 3);
@@ -548,21 +578,21 @@ class TripController extends GetxController {
     }
   }
 
-  Future<({String? maskedNumber, bool isServerInitiated})?> startCall() async {
+  Future<TripCallOutcome> startCall() async {
     final id = _tripId;
-    if (id == null || isCalling.value) return null;
-    if (LiveProblem.isOffline) return null;
+    if (id == null || isCalling.value) return const TripCallFailed();
+    if (LiveProblem.isOffline) return const TripCallFailed();
     isCalling.value = true;
     try {
       final response = await _api.post(AppEndpoints.liveTripCallOf(id), suppressErrorToast: true);
       final data = JsonReader.of(response.dataMapOrEmpty);
-      return (
+      return TripCallPlaced(
         maskedNumber: data.strOrNull('maskedNumber'),
         isServerInitiated: data.strOrNull('callMode') == 'server_initiated',
       );
     } catch (error) {
       log('startCall failed: $error', name: 'TripController');
-      return null;
+      return TripCallUnavailable.tryFrom(error) ?? const TripCallFailed();
     } finally {
       isCalling.value = false;
     }

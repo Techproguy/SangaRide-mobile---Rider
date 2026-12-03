@@ -102,7 +102,6 @@ abstract final class SupportCopy {
   static const String chatWithTeam = 'Chat with our team';
   static const String liveChat = 'Live chat';
   static const String sendDetailedReport = 'Send us a detailed report';
-  static const String chatResting = 'Live chat is resting right now. You can still call us or send a report.';
   static const String hereToHelp = 'We’re here to help';
   static const String tripYouCameFrom = 'The trip you came from';
   static const String notAboutTrip = 'Not about a trip';
@@ -135,8 +134,30 @@ abstract final class SupportCopy {
 
   static String waitLine(SupportChat chat, SupportContact? contact) {
     final position = chat.queuePosition;
-    final minutes = contact?.chatWaitMinutes ?? 0;
+    final minutes = contact?.waitMinutesToShow;
     final place = position <= 1 ? 'You’re next in line' : 'You’re number $position in line';
-    return minutes > 0 ? '$place. About $minutes min wait.' : '$place.';
+    return minutes != null ? '$place. About $minutes min wait.' : '$place.';
+  }
+
+  static String chatSubtitle(SupportContact contact) {
+    final minutes = contact.waitMinutesToShow;
+    return minutes != null ? chatWithTeamWait(minutes) : chatWithTeam;
+  }
+
+  static const String liveChatNotAvailable = 'Live chat isn’t available right now';
+  static const String close = 'Close';
+
+  static String phoneMissing(SupportContact? contact) =>
+      contact == null || contact.chatAvailable ? phoneLineNotOpen : 'Our phone line isn’t open just yet.';
+
+  static String reachUsInstead(SupportContact contact) {
+    final phone = contact.phone;
+    final email = contact.email;
+    return switch ((phone, email)) {
+      (final String phone, final String email) => 'You can call us on $phone or email $email.',
+      (final String phone, null) => 'You can call us on $phone.',
+      (null, final String email) => 'You can email us at $email.',
+      (null, null) => 'You can still send us a report.',
+    };
   }
 }

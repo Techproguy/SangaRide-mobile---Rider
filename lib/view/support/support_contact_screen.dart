@@ -37,15 +37,10 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
     }
     final phone = contact.phone;
     if (phone == null) {
-      SangaToast.show(SupportCopy.phoneLineNotOpen, tone: SangaToastTone.info);
+      SangaToast.show(SupportCopy.phoneMissing(contact), tone: SangaToastTone.info);
       return;
     }
     await dialNumber(phone, failureMessage: SupportCopy.callFailed(phone));
-  }
-
-  String _chatSubtitle(SupportContact contact) {
-    final minutes = contact.chatWaitMinutes;
-    return minutes > 0 ? SupportCopy.chatWithTeamWait(minutes) : SupportCopy.chatWithTeam;
   }
 
   Widget _options(SupportContact? contact) {
@@ -59,7 +54,7 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
               SangaListRow(
                 leading: const SangaIconBadge(size: 36, child: Icon(Icons.chat_bubble_outline_rounded)),
                 title: SupportCopy.liveChat,
-                subtitle: _chatSubtitle(contact),
+                subtitle: SupportCopy.chatSubtitle(contact),
                 onTap: () => context.push(SupportRoutes.chatOf()),
               ),
             SangaListRow(
@@ -82,7 +77,15 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
             ),
           ],
         ),
-        if (contact != null && !contact.chatAvailable) Text(SupportCopy.chatResting, style: SangaTextStyles.caption),
+        if (contact != null && !contact.chatAvailable)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: SangaSpacing.xs,
+            children: [
+              Text(SupportCopy.liveChatNotAvailable, style: SangaTextStyles.label),
+              Text(SupportCopy.reachUsInstead(contact), style: SangaTextStyles.caption),
+            ],
+          ),
       ],
     );
   }

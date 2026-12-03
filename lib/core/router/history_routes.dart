@@ -5,6 +5,7 @@ import 'package:sanga_ride/view/history/fare_review_screen.dart';
 import 'package:sanga_ride/view/history/history_actions_screen.dart';
 import 'package:sanga_ride/view/history/history_detail_screen.dart';
 import 'package:sanga_ride/view/history/history_screen.dart';
+import 'package:sanga_ride/view/history/lost_item_screen.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
 abstract final class HistoryRoutes {
@@ -12,6 +13,7 @@ abstract final class HistoryRoutes {
   static const String detail = '/rides/history/:id';
   static const String actions = '/rides/history/:id/actions';
   static const String fareReview = '/rides/history/:id/fare-review';
+  static const String lostItem = '/rides/history/:id/lost-item';
 
   static const String _tabKey = 'tab';
   static const String _kindKey = 'kind';
@@ -24,6 +26,8 @@ abstract final class HistoryRoutes {
   static String actionsOf(String id) => fillPath(actions, {'id': id});
 
   static String fareReviewOf(String id) => fillPath(fareReview, {'id': id});
+
+  static String lostItemOf(String id) => fillPath(lostItem, {'id': id});
 
   static final List<RouteBase> all = [
     GoRoute(
@@ -46,6 +50,10 @@ abstract final class HistoryRoutes {
     GoRoute(
       path: fareReview,
       builder: (context, state) => FareReviewScreen(id: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: lostItem,
+      builder: (context, state) => LostItemScreen(rideId: state.pathParameters['id']!),
     ),
   ];
 }

@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/support/support_tickets_controller.dart';
-import 'package:sanga_ride/core/router/support_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/support/support_copy.dart';
 import 'package:sanga_ride/view/support/widgets/issue_timeline.dart';
 import 'package:sanga_ride/view/support/widgets/resolution_options.dart';
+import 'package:sanga_ride/view/support/widgets/support_chat_gate.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class SupportTicketScreen extends StatefulWidget {
@@ -113,7 +112,7 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
         if (ticket.status.isOpen || needsDecision)
           SangaButton.outline(
             label: SupportCopy.chatWithSupport,
-            onPressed: () => context.push(SupportRoutes.chatOf(ticketId: ticket.id, tripId: ticket.tripId)),
+            onPressed: () => openSupportChat(context, ticketId: ticket.id, tripId: ticket.tripId),
           ),
       ],
     );

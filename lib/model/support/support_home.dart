@@ -52,22 +52,30 @@ class SupportContact {
     required this.hours,
     required this.chatAvailable,
     required this.chatWaitMinutes,
+    this.email,
   });
 
   static SupportContact? tryFromReader(JsonReader? reader) {
     if (reader == null) return null;
     return SupportContact(
       phone: reader.strOrNull('phone'),
+      email: reader.strOrNull('email'),
       hours: reader.strOr('hours', ''),
       chatAvailable: reader.boolOr('chatAvailable', false),
-      chatWaitMinutes: reader.intOr('chatWaitMinutes', 0),
+      chatWaitMinutes: reader.intOrNull('chatWaitMinutes'),
     );
   }
 
   final String? phone;
+  final String? email;
   final String hours;
   final bool chatAvailable;
-  final int chatWaitMinutes;
+  final int? chatWaitMinutes;
+
+  int? get waitMinutesToShow {
+    final minutes = chatWaitMinutes;
+    return minutes != null && minutes > 0 ? minutes : null;
+  }
 }
 
 class SupportHome {
