@@ -94,7 +94,11 @@ class _Details extends StatelessWidget {
           child: Center(
             child: TripActionTiles(
               unreadCount: unreadCount,
-              onCall: () => callDriver(context, firstName: trip.driver.firstName),
+              onCall: () => callDriver(
+                context,
+                firstName: trip.driver.firstName,
+                onMessage: () => context.push(TripRoutes.chatOf(trip.id)),
+              ),
               onMessage: () => context.push(TripRoutes.chatOf(trip.id)),
               onShare: () => shareTrip(trip.id, isDelivery: trip.isDelivery),
               onSafety: trip.isDelivery ? () => context.push(SafetyRoutes.centreOf(tripId: trip.id)) : null,
