@@ -137,7 +137,7 @@ class RideMatchController extends GetxController {
     _state.value = const MatchStarting();
     final payload = await _trip.lockedRequestPayload();
     if (payload == null) {
-      _state.value = const MatchFailed(MatchFailure.tripLost);
+      _state.value = MatchFailed(_trip.priceLockFailed ? MatchFailure.priceNotLocked : MatchFailure.tripLost);
       return;
     }
     await _send(payload);

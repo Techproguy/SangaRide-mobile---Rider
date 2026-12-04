@@ -81,7 +81,9 @@ extension RideRequestPayload on RideRequestController {
     };
   }
 
+  // Never books without a server quote: when the price can't be locked this returns null and sets priceLockFailed.
   Future<Map<String, dynamic>?> lockedRequestPayload() async {
+    _priceLockFailed = false;
     if (tripType == TripType.delivery && options.isEmpty) await loadOptions();
     final payload = requestPayload();
     if (payload == null) return null;
@@ -92,7 +94,10 @@ extension RideRequestPayload on RideRequestController {
     final signature = jsonEncode(terms);
     if (_lockedTerms != signature) {
       final quoteId = await _quoteFor(terms);
-      if (quoteId == null) return {...payload, 'paymentMethod': await _paymentMethodFor(price)};
+      if (quoteId == null) {
+        _priceLockFailed = true;
+        return null;
+      }
       _lockedTerms = signature;
       _lockedQuoteId = quoteId;
       _lockedPaymentMethod = await _paymentMethodFor(price);
@@ -138,7 +143,9 @@ extension RideRequestPayload on RideRequestController {
     _isScheduling.value = true;
     try {
       final payload = await lockedRequestPayload();
-      if (payload == null) return const ScheduleRejected(BookingProblem.unknown);
+      if (payload == null) {
+        return ScheduleRejected(priceLockFailed ? BookingProblem.priceNotLocked : BookingProblem.unknown);
+      }
       final mutation = _scheduleMutationFor(payload);
       final result = await mutation.start();
       return switch (result) {

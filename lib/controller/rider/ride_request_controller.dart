@@ -35,6 +35,10 @@ class RideRequestController extends GetxController {
   String? _scheduleSignature;
   String? _lockedTerms;
   String? _lockedQuoteId;
+  bool _priceLockFailed = false;
+
+  // True when the last booking attempt stopped because the estimate gave no quoteId (board #392 item 4).
+  bool get priceLockFailed => _priceLockFailed;
   String? _lockedPaymentMethod;
 
   final Rxn<Place> _pickup = Rxn<Place>();

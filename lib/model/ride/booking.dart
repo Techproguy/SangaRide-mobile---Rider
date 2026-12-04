@@ -322,6 +322,7 @@ enum BookingProblem {
   notFound(ServerCode.notFound, 'We can’t find that ride. It may already be gone.'),
   connection('connection', SangaCommonCopy.offlineAnotherGo),
   rejected('rejected', 'We couldn’t book that. Check your trip details and try again.'),
+  priceNotLocked('price_not_locked', 'Couldn’t lock your price. Try again.'),
   unknown('unknown', SangaCommonCopy.serverTrouble);
 
   const BookingProblem(this.code, this.message);
