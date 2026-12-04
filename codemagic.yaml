@@ -52,7 +52,7 @@ definitions:
 
 
         def version_key(text):
-            match = re.search(r"\((\d+(?:\.\d+)*)\)", text or "") or re.search(r"(\d+(?:\.\d+)+)", text or "")
+            match = re.search(r"\((\d+(?:\.\d+)+)\)", text or "") or re.search(r"(\d+(?:\.\d+)+)", text or "")
             if not match:
                 return ()
             parts = [int(part) for part in match.group(1).split(".")]
