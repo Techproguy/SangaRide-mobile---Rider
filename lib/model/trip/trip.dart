@@ -92,9 +92,8 @@ enum TripCancelReason {
   ),
   driverCancelled('driver_cancelled', 'Your driver cancelled', 'Sorry about that. We won’t charge you.'),
   riderCancelled('rider_cancelled', 'Ride cancelled', 'You cancelled this ride.'),
-  // TODO(board #391): match rider_no_show in any case so a charged no show never reads as free when the owner brings it back
   riderNoShow(
-    'RIDER_NO_SHOW',
+    'rider_no_show',
     'You missed your ride',
     'Your driver waited at the pickup but couldn’t find you, so the trip ended. A no show fee applies.',
   ),
@@ -117,11 +116,12 @@ enum TripCancelReason {
 
   bool get didNotHappen => this == driverCancelled || this == packageRefused || this == deliveryCancelled;
 
-  static TripCancelReason fromCode(String? code) => codedEnum(values, (reason) => reason.code, code, orElse: other);
+  static TripCancelReason fromCode(String? code) => tryFromCode(code) ?? other;
 
   static TripCancelReason? tryFromCode(String? code) {
+    final wireCode = code?.toLowerCase();
     for (final reason in values) {
-      if (reason.code == code) return reason;
+      if (reason.code == wireCode) return reason;
     }
     return null;
   }

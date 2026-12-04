@@ -23,7 +23,7 @@ Paths are under `lib/` unless they say otherwise. Checked against code and read-
 | #388 | Stops still use `POST /stops`; no destination change | `controller/rider/trip/add_stop_controller.dart` | Owner brings it back |
 | #389 | Cancel on a repeat ride deletes the whole series and sends no reason | `controller/rider/scheduled_rides_controller.dart` | Owner brings it back |
 | #390 | Round trip still sends a return time, not waiting minutes | `controller/rider/ride_request_payload.dart` | Owner brings it back |
-| #391 | `rider_no_show` is matched in one case only, so a charged no show could read as free (not seen live) | `model/trip/trip.dart` | Owner brings it back |
+| #391 | No "driver asked me to pay outside the app" cancel reason. Rating rules are under #392 | `model/trip/trip_cancellation.dart` | Server reason list, owner brings it back |
 | #392 | Without a quote id the ride is booked unlocked. No rematch, waiting countdown, hourly panel, low rating reasons or confirmed scheduled states. Branch `fix/board-392` is not merged | `controller/rider/ride_request_payload.dart`, `view/trip/trip_sheets.dart`, `view/trip/trip_wait_copy.dart`, `model/trip/trip_extension.dart`, `model/trip/wrapup/rating.dart`, `model/ride/scheduled_ride.dart` | Owner brings it back (replan says keep: review and merge) |
 | #412 | Call is not hidden on `canCall`; staging answered 503 while saying `canCall` true | `controller/rider/trip/trip_controller.dart` | Truthful server flag, owner brings it back |
 | #414 | No nearby cars, no per-type notification routing, no new message banner | `view/home/rider_home_screen.dart`, `model/notifications/app_notification.dart` | Owner brings it back |
