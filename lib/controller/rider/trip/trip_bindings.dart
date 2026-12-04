@@ -8,7 +8,7 @@ import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 
 void registerTripControllers() {
   Get.lazyPut(() => TripController(), fenix: true);
-  Get.lazyPut(() => AddStopController(), fenix: true);
+  Get.lazyPut(() => RouteChangeController(), fenix: true);
   Get.lazyPut(() => ExtendTripController(), fenix: true);
   Get.lazyPut(() => CancelController(), fenix: true);
   Get.lazyPut(() => DeliveryIssueController(), fenix: true);

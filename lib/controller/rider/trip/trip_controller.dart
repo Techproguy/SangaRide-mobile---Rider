@@ -15,6 +15,7 @@ import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride/core/storage/draft_keys.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/trip/server_time.dart';
+import 'package:sanga_ride/model/trip/trip_event_notice.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_maps/sanga_ride_maps.dart' show RouteGeometry;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -76,6 +77,16 @@ class TripController extends GetxController {
   final RxBool isCalling = false.obs;
 
   final Rxn<TripNotice> _notice = Rxn<TripNotice>();
+
+  final RxnString _eventMessage = RxnString();
+
+  static const Duration eventMessageDuration = Duration(seconds: 6);
+
+  Timer? _eventMessageTimer;
+
+  StreamSubscription<RideEvent>? _eventSubscription;
+
+  final Set<String> _seenEvents = {};
 
   final RxList<TripMessage> messages = <TripMessage>[].obs;
 
@@ -153,6 +164,8 @@ class TripController extends GetxController {
 
   TripNotice? get notice => _notice.value;
 
+  String? get eventMessage => _eventMessage.value;
+
   Trip? get trip => switch (state) {
     TripLoaded(:final trip) => trip,
     _ => null,
@@ -198,6 +211,12 @@ class TripController extends GetxController {
     _chatPoller = null;
     _positionSubscription?.cancel();
     _positionSubscription = null;
+    _eventSubscription?.cancel();
+    _eventSubscription = null;
+    _eventMessageTimer?.cancel();
+    _eventMessageTimer = null;
+    _eventMessage.value = null;
+    _seenEvents.clear();
     _livePosition = null;
     _noticeTimer?.cancel();
     _noticeTimer = null;
@@ -257,6 +276,11 @@ class TripController extends GetxController {
     _livePosition = null;
     _positionSubscription?.cancel();
     _positionSubscription = SessionHub.instance.listen(RideEvents.instance.driverLocationsOf(id), _onDriverLocation);
+    _eventSubscription?.cancel();
+    _eventSubscription = SessionHub.instance.listen(
+      RideEvents.instance.stream.where((event) => event.rideId == id && event.name != RideEvents.driverLocation),
+      (event) => unawaited(_onRideEvent(id, event)),
+    );
     void mirror() => _link.value = poller.link.value;
     poller.link.addListener(mirror);
     _detachTripLink = () => poller.link.removeListener(mirror);
@@ -279,6 +303,45 @@ class TripController extends GetxController {
     final current = trip;
     if (current == null || current.status.isTerminal) return;
     _state.value = TripState.of(current.withLocal(livePosition: _livePosition));
+  }
+
+  void markEventSeen(String? eventId) {
+    if (eventId != null) _seenEvents.add(eventId);
+  }
+
+  Future<void> _onRideEvent(String id, RideEvent event) async {
+    final envelope = RideEventEnvelope.of(event.name, event.data);
+    final eventId = envelope.eventId;
+    if (eventId != null && !_seenEvents.add(eventId)) return;
+    final epoch = _epoch.current;
+    final latest = await pollNow();
+    if (!_epoch.isCurrent(epoch)) return;
+    final message = envelope.message(
+      hourlyEndsAt: latest?.hourly?.endsAt,
+      destinationName: latest?.roundTrip?.destinationName,
+    );
+    if (message != null) showEventMessage(message);
+    if (envelope.needsAck) unawaited(_ack(id, eventId!));
+  }
+
+  void showEventMessage(String message) {
+    _eventMessage.value = message;
+    _eventMessageTimer?.cancel();
+    _eventMessageTimer = Timer(eventMessageDuration, () => _eventMessage.value = null);
+  }
+
+  Future<void> _ack(String id, String eventId) async {
+    try {
+      await _api.post(
+        AppEndpoints.liveTripAcksOf(id),
+        data: {'eventId': eventId},
+        key: IdempotencyKey.newFor(IdempotencyIntent.tripAction('ack')),
+        suppressErrorToast: true,
+        profile: RequestProfile.background,
+      );
+    } catch (error) {
+      log('ride event ack failed: $error', name: 'TripController');
+    }
   }
 
   void _onParseError(Object error, StackTrace stack) {
@@ -353,6 +416,7 @@ class TripController extends GetxController {
     final current = trip;
     final incoming = _withLocalFacts(raw);
     final isReturnLeg = incoming.delivery?.stage.isReturn ?? false;
+    if (current != null && !incoming.isNewerThan(current)) return;
     if (current != null && !isReturnLeg && TripStatus.advance(current.status, incoming.status) != incoming.status) {
       return;
     }

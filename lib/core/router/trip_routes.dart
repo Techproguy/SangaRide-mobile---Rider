@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/trip/cancel/cancel_screen.dart';
 import 'package:sanga_ride/view/trip/extend/extend_trip_screen.dart';
 import 'package:sanga_ride/view/trip/stops/add_stop_screen.dart';
@@ -14,6 +15,7 @@ abstract final class TripRoutes {
   static const String timeline = '/trip/:id/timeline';
   static const String chat = '/trip/:id/chat';
   static const String stops = '/trip/:id/stops';
+  static const String destination = '/trip/:id/destination';
   static const String extend = '/trip/:id/extend';
   static const String cancel = '/trip/:id/cancel';
 
@@ -26,6 +28,8 @@ abstract final class TripRoutes {
   static String chatOf(String id) => fillPath(chat, {'id': id});
 
   static String stopsOf(String id) => fillPath(stops, {'id': id});
+
+  static String destinationOf(String id) => fillPath(destination, {'id': id});
 
   static String extendOf(String id) => fillPath(extend, {'id': id});
 
@@ -51,6 +55,11 @@ abstract final class TripRoutes {
     GoRoute(
       path: stops,
       builder: (context, state) => AddStopScreen(tripId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: destination,
+      builder: (context, state) =>
+          AddStopScreen(tripId: state.pathParameters['id']!, mode: RouteChangeMode.destination),
     ),
     GoRoute(
       path: extend,

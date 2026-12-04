@@ -5,6 +5,7 @@ import 'package:sanga_ride/view/trip/trip_wait_copy.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_action_tiles.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_booking_lines.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_driver_header.dart';
+import 'package:sanga_ride/view/trip/widgets/route_change_unseen_line.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_panel_body.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -17,6 +18,7 @@ class ArrivedPanel extends StatelessWidget {
     required this.onMessage,
     required this.onSafety,
     required this.onAddStops,
+    this.onChangeDestination,
     required this.onCancel,
     required this.onConfirmDetails,
   });
@@ -27,6 +29,7 @@ class ArrivedPanel extends StatelessWidget {
   final VoidCallback onMessage;
   final VoidCallback onSafety;
   final VoidCallback onAddStops;
+  final VoidCallback? onChangeDestination;
   final VoidCallback? onCancel;
   final VoidCallback onConfirmDetails;
 
@@ -38,13 +41,15 @@ class ArrivedPanel extends StatelessWidget {
         TripDriverHeader(driver: trip.driver),
         const TripPanelDivider(),
         if (trip.booking.hasLines) TripBookingLines(booking: trip.booking),
+        RouteChangeUnseenLine(trip: trip, onCall: onCall),
         Text('Your driver is at the pickup', style: SangaTextStyles.cardTitle.copyWith(color: SangaColors.success)),
         TripActionTiles(
           unreadCount: unreadCount,
           onCall: onCall,
           onMessage: onMessage,
           onSafety: onSafety,
-          onAddStops: trip.canAddStops ? onAddStops : null,
+          onAddStops: trip.canEditStops ? onAddStops : null,
+          onChangeDestination: trip.canChangeDestination ? onChangeDestination : null,
           onCancel: onCancel,
         ),
         if (waitNotice != null) SangaNotice(message: waitNotice, tone: SangaTone.neutral, icon: Icons.schedule_rounded),

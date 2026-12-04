@@ -104,7 +104,11 @@ class TripEndedPanel extends StatelessWidget {
           ),
         ),
         Text(reason.title, textAlign: TextAlign.center, style: SangaTextStyles.statusTitle),
-        Text(message ?? reason.message, textAlign: TextAlign.center, style: SangaTextStyles.statusMessage),
+        Text(
+          message ?? reason.messageFor(cancelFee),
+          textAlign: TextAlign.center,
+          style: SangaTextStyles.statusMessage,
+        ),
         if (fee != null && fee.isPositive)
           SangaDetailList(
             title: 'Return fee',

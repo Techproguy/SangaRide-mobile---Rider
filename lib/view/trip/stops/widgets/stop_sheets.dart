@@ -11,19 +11,21 @@ Future<void> showStopUpdatingSheet(BuildContext context) {
       canPop: false,
       child: SangaStatusContent(
         status: SangaStatus.pending,
-        title: 'Updating your trip',
-        message: 'We’re working out your new route and fare',
+        title: 'Getting your new price',
+        message: 'We’re working out your new route and price',
       ),
     ),
   );
 }
 
-Future<bool> showStopFailureSheet(BuildContext context, AddStopFailure failure, {String? message}) {
+Future<bool> showRouteChangeFailureSheet(BuildContext context, RouteChangeFailure failure, {required String message}) {
   return showSangaStatusSheet(
     context: context,
-    status: failure.isRuleBlock ? SangaStatus.caution : SangaStatus.failure,
+    status: failure.resolution == RouteChangeResolution.edit || failure == RouteChangeFailure.quoteExpired
+        ? SangaStatus.caution
+        : SangaStatus.failure,
     title: failure.title,
-    message: message ?? failure.message,
+    message: message,
     actionLabel: failure.primaryLabel,
     secondaryLabel: failure.secondaryLabel,
   );

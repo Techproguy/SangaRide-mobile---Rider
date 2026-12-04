@@ -4,9 +4,11 @@ import 'package:sanga_ride/core/extensions/lat_lng.dart';
 import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride/model/location/place.dart';
 import 'package:sanga_ride/model/ride/airport.dart';
+import 'package:sanga_ride/model/ride/ride_enums.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
 import 'package:sanga_ride/model/ride/ride_request.dart';
 import 'package:sanga_ride/model/trip/fee_payer.dart';
+import 'package:sanga_ride/model/trip/ride_snapshot.dart';
 import 'package:sanga_ride/model/trip/ride_booking.dart';
 import 'package:sanga_ride/model/trip/scheduled_wait.dart';
 import 'package:sanga_ride/model/trip/server_time.dart';
@@ -93,7 +95,7 @@ enum TripCancelReason {
   driverCancelled('driver_cancelled', 'Your driver cancelled', 'Sorry about that. We won’t charge you.'),
   riderCancelled('rider_cancelled', 'Ride cancelled', 'You cancelled this ride.'),
   riderNoShow(
-    'RIDER_NO_SHOW',
+    'rider_no_show',
     'You missed your ride',
     'Your driver waited at the pickup but couldn’t find you, so the trip ended. A no show fee applies.',
   ),
@@ -104,7 +106,7 @@ enum TripCancelReason {
     'Package returned',
     'Your driver couldn’t hand the package over, so they brought it back to the pickup.',
   ),
-  other('other', 'Trip cancelled', 'This trip was cancelled. You won’t be charged.');
+  other('other', 'Trip cancelled', 'This trip was cancelled.');
 
   const TripCancelReason(this.code, this.title, this.message);
 
@@ -112,18 +114,21 @@ enum TripCancelReason {
   final String title;
   final String message;
 
+  static const String _freePromise = 'won’t';
+
+  String messageFor(Money? fee) {
+    if (fee == null || !fee.isPositive || !message.contains(_freePromise)) return message;
+    return message.split(RegExp(r'(?<=\.)\s+')).where((sentence) => !sentence.contains(_freePromise)).join(' ');
+  }
+
   bool get offersRematch => this == driverCancelled;
 
   bool get didNotHappen => this == driverCancelled || this == packageRefused || this == deliveryCancelled;
 
-  static TripCancelReason fromCode(String? code) => codedEnum(values, (reason) => reason.code, code, orElse: other);
+  static TripCancelReason fromCode(String? code) => tryFromCode(code) ?? other;
 
-  static TripCancelReason? tryFromCode(String? code) {
-    for (final reason in values) {
-      if (reason.code == code) return reason;
-    }
-    return null;
-  }
+  static TripCancelReason? tryFromCode(String? code) =>
+      tryEnumByCodeIgnoringCase(values, code, (reason) => reason.code);
 
   static TripCancelReason? ofCancelledBy(String? who) => switch (who) {
     null => null,
@@ -153,18 +158,6 @@ enum TripLoadFailure {
   }
 }
 
-enum StopStatus {
-  reached('reached'),
-  pending('pending'),
-  unknown('unknown');
-
-  const StopStatus(this.code);
-
-  final String code;
-
-  static StopStatus fromCode(String? code) => codedEnum(values, (status) => status.code, code, orElse: unknown);
-}
-
 LatLng _positionOf(JsonReader json) {
   final coordinates = json.objectOrNull('coordinates') ?? json;
   final latitude = coordinates.numOrNull('latitude') ?? coordinates.number('lat');
@@ -175,26 +168,37 @@ LatLng _positionOf(JsonReader json) {
 DateTime? _localTime(JsonReader json, String key) => json.timeOrNull(key)?.toLocal();
 
 class TripPlace {
-  const TripPlace({required this.name, required this.address, required this.position, this.isReached = false});
+  const TripPlace({
+    required this.name,
+    required this.address,
+    required this.position,
+    this.isReached = false,
+    this.id,
+    this.freeWaitEndsAt,
+  });
 
   factory TripPlace.fromJson(Map<String, dynamic> json) {
     final reader = JsonReader.of(json);
     final address = reader.strOr('address', '');
     return TripPlace(
+      id: reader.strOrNull('id'),
       name: reader.strOr('name', address),
       address: address,
       position: _positionOf(reader),
       isReached:
-          StopStatus.fromCode(reader.strOrNull('status')) == StopStatus.reached ||
+          StopStatus.fromCode(reader.strOrNull('status')).isVisited ||
           reader.has('reachedAt') ||
           reader.has('arrivedAt'),
+      freeWaitEndsAt: reader.timeOrNull('freeWaitEndsAt')?.toUtc(),
     );
   }
 
+  final String? id;
   final String name;
   final String address;
   final LatLng position;
   final bool isReached;
+  final DateTime? freeWaitEndsAt;
 
   Place toPlace() => Place(placeId: '', name: name, address: address, coordinates: position);
 
@@ -253,6 +257,13 @@ class Trip {
     this.payment,
     this.cancellationFee,
     this.feePayer = FeePayer.unknown,
+    this.tripType = TripType.oneWay,
+    this.version,
+    this.allowedActions,
+    this.timers = const [],
+    this.routeChange,
+    this.roundTrip,
+    this.hourly,
   });
 
   factory Trip.fromJson(Map<String, dynamic> json) {
@@ -262,6 +273,7 @@ class Trip {
     final status = TripStatus.ofRide(reader.strOrNull('status'), isPinVerified: isPinVerified);
     final driver = JsonReader.of(reader.raw['driver']);
     final waiting = reader.objectOrNull('waiting');
+    final currency = reader.strOrNull('currency');
     return Trip(
       id: reader.str('id'),
       status: status,
@@ -301,8 +313,15 @@ class Trip {
       scheduledWait: ScheduledWait.maybeFrom(waiting ?? reader, pickupAt: _localTime(reader, 'scheduledFor')),
       hourlyMinutes: reader.intOrNull('hourlyDurationMin') ?? reader.objectOrNull('hourly')?.intOrNull('durationMin'),
       payment: TripPaymentSummary.tryFrom(reader.objectOrNull('payment')),
-      cancellationFee: reader.moneyOrNull('cancellationFee') ?? reader.moneyOrNull('noShowFee'),
+      cancellationFee: _cancellationFeeOf(reader),
       feePayer: FeePayer.fromJson(json),
+      tripType: TripType.fromCode(reader.strOrNull('tripType')),
+      version: reader.intOrNull('version'),
+      allowedActions: allowedActionsOf(reader),
+      timers: RideTimer.listOf(reader),
+      routeChange: RouteChangeStatus.tryFrom(reader.objectOrNull('routeChange')),
+      roundTrip: TripRoundTrip.tryFrom(reader.objectOrNull('roundTrip'), currency: currency),
+      hourly: TripHourly.tryFrom(reader.objectOrNull('hourly'), currency: currency),
     );
   }
 
@@ -311,6 +330,20 @@ class Trip {
     final longitude = location?.doubleOrNull('longitude') ?? location?.doubleOrNull('lng');
     if (latitude == null || longitude == null) return null;
     return DriverPosition(position: LatLng(latitude, longitude), heading: location?.doubleOrNull('heading'));
+  }
+
+  static Money? _cancellationFeeOf(JsonReader json) {
+    final cancellation = json.objectOrNull('cancellation');
+    final fee = cancellation?.objectOrNull('fee');
+    final fromBlock = fee == null
+        ? null
+        : withCurrency(fee, json.strOrNull('currency')).moneyOrNull('amount');
+    if (fromBlock != null) return fromBlock;
+    final cancelFee = json.moneyOrNull('cancellationFee');
+    final noShowFee = json.moneyOrNull('noShowFee');
+    if (cancelFee != null && cancelFee.isPositive) return cancelFee;
+    if (noShowFee != null && noShowFee.isPositive) return noShowFee;
+    return cancelFee ?? noShowFee;
   }
 
   static bool isRideShape(Map<String, dynamic> json) =>
@@ -389,6 +422,13 @@ class Trip {
   final TripPaymentSummary? payment;
   final Money? cancellationFee;
   final FeePayer feePayer;
+  final TripType tripType;
+  final int? version;
+  final Set<RideAction>? allowedActions;
+  final List<RideTimer> timers;
+  final RouteChangeStatus? routeChange;
+  final TripRoundTrip? roundTrip;
+  final TripHourly? hourly;
 
   Trip withLocal({
     String? pin,
@@ -432,6 +472,13 @@ class Trip {
       payment: payment,
       cancellationFee: cancellationFee,
       feePayer: feePayer,
+      tripType: tripType,
+      version: version,
+      allowedActions: allowedActions,
+      timers: timers,
+      routeChange: routeChange,
+      roundTrip: roundTrip,
+      hourly: hourly,
     );
   }
 
@@ -441,7 +488,36 @@ class Trip {
 
   bool get isPaymentSettled => payment?.isSettled ?? false;
 
-  bool get canAddStops => !isDelivery;
+  bool get hasServerActions => allowedActions != null;
+
+  bool allows(RideAction action, {required bool fallback}) => allowedActions?.contains(action) ?? fallback;
+
+  bool get canEditStops =>
+      !isDelivery &&
+      (allowedActions == null ||
+          allowedActions!.contains(RideAction.addStop) ||
+          allowedActions!.contains(RideAction.removeStop));
+
+  bool get canAddStop => allows(RideAction.addStop, fallback: !isDelivery);
+
+  bool get canRemoveStops => allows(RideAction.removeStop, fallback: false);
+
+  bool get canChangeDestination => !isDelivery && allows(RideAction.changeDestination, fallback: false);
+
+  bool get canCancel => allows(RideAction.cancel, fallback: true);
+
+  bool get isRoundTrip => tripType == TripType.roundTrip || roundTrip != null;
+
+  List<TripPlace> get pendingStops => [
+    for (final stop in stops)
+      if (!stop.isReached) stop,
+  ];
+
+  bool isNewerThan(Trip other) {
+    final mine = version;
+    final theirs = other.version;
+    return mine == null || theirs == null || mine >= theirs;
+  }
 
   bool get isAssist => rideType == RideCategory.assist;
 
@@ -453,9 +529,13 @@ class Trip {
     return wait > Duration.zero ? wait : null;
   }
 
-  bool get isHourly => (hourlyMinutes ?? 0) > 0;
+  bool get isHourly => (hourlyMinutes ?? 0) > 0 || tripType == TripType.hourly || hourly != null;
 
-  bool get canExtend => isHourly && !isDelivery;
+  bool get canExtend => isHourly && !isDelivery && allows(RideAction.extend, fallback: true);
+
+  bool get canEndHourly => isHourly && allows(RideAction.endHourly, fallback: false);
+
+  bool get canEndHere => isRoundTrip && allows(RideAction.endHere, fallback: false);
 
   DeliveryPhase? get deliveryPhase {
     final delivery = this.delivery;

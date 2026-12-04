@@ -10,6 +10,7 @@ class TripActionTiles extends StatelessWidget {
     this.onSafety,
     this.onShare,
     this.onAddStops,
+    this.onChangeDestination,
     this.onExtend,
     this.onReportIssue,
     this.onCancel,
@@ -23,6 +24,7 @@ class TripActionTiles extends StatelessWidget {
   final VoidCallback? onSafety;
   final VoidCallback? onShare;
   final VoidCallback? onAddStops;
+  final VoidCallback? onChangeDestination;
   final VoidCallback? onExtend;
   final VoidCallback? onReportIssue;
   final VoidCallback? onCancel;
@@ -35,7 +37,9 @@ class TripActionTiles extends StatelessWidget {
     if (onSafety != null)
       SangaActionTile(icon: Icons.shield_rounded, label: 'Safety', onPressed: onSafety, tone: SangaTone.danger),
     if (onAddStops != null)
-      SangaActionTile(icon: Icons.add_location_alt_rounded, label: 'Add stops', onPressed: onAddStops),
+      SangaActionTile(icon: Icons.add_location_alt_rounded, label: 'Stops', onPressed: onAddStops),
+    if (onChangeDestination != null)
+      SangaActionTile(icon: Icons.edit_location_alt_rounded, label: 'Destination', onPressed: onChangeDestination),
     if (onExtend != null) SangaActionTile(icon: Icons.more_time_rounded, label: 'Extend time', onPressed: onExtend),
     if (onReportIssue != null)
       SangaActionTile(
