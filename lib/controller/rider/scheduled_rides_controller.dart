@@ -74,7 +74,7 @@ class ScheduledRidesController extends GetxController {
     }
   }
 
-  // TODO(board #389): cancel only the chosen ride with a reason instead of deleting the whole series when the owner brings it back
+  // TODO(board #389): offer skipping one date of a repeat series and send a cancel reason when POST /rides/series/{id}/skip is live and the owner brings it back
   Future<BookingProblem?> cancel(String id) => _act(id, ScheduledAction.cancel, () async {
     final key = IdempotencyKey.newFor(IdempotencyIntent.cancelScheduledRide);
     if (_rideOf(id)?.isRepeat ?? false) {
@@ -122,7 +122,8 @@ class ScheduledRidesController extends GetxController {
 
   Future<BookingProblem?> _act(String id, ScheduledAction action, Future<ScheduledRide?> Function() request) async {
     final current = state;
-    if (current is! ScheduledLoaded || current.actionOn(id) != null) return null;
+    if (current is! ScheduledLoaded) return BookingProblem.unknown;
+    if (current.actionOn(id) != null) return null;
     _state.value = current.copyWith(busy: {...current.busy, id: action});
     try {
       final updated = await request();
