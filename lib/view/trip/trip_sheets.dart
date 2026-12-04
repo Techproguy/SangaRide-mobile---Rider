@@ -148,6 +148,7 @@ extension _TripSheets on _TripScreenState {
       title: reason.title,
       message: trip.cancellationMessage ?? reason.message,
       action: SangaButton.primary(
+        // TODO(board #392): call POST /rides/{id}/rematch to keep the locked price when it is live and the owner brings it back
         label: 'Find another driver',
         isLoading: _ride.isRestoring,
         onPressed: () => unawaited(_findAnotherDriver(trip)),

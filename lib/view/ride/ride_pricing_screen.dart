@@ -22,6 +22,7 @@ class _RidePricingScreenState extends State<RidePricingScreen> {
   static const int _skeletonCount = 3;
 
   final _ride = Get.find<RideRequestController>();
+  // TODO(board #385): accept the server fair fare step instead of whole units when the estimate sends one and the owner brings it back
   late final _offer = TextEditingController(text: _ride.fairFareOffer?.wholeMajor.toString() ?? '');
 
   static IconData _iconFor(PricingOption option) => switch (option) {

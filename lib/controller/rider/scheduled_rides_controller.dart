@@ -74,6 +74,7 @@ class ScheduledRidesController extends GetxController {
     }
   }
 
+  // TODO(board #389): cancel only the chosen ride with a reason instead of deleting the whole series when the owner brings it back
   Future<BookingProblem?> cancel(String id) => _act(id, ScheduledAction.cancel, () async {
     final key = IdempotencyKey.newFor(IdempotencyIntent.cancelScheduledRide);
     if (_rideOf(id)?.isRepeat ?? false) {

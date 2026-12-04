@@ -129,4 +129,5 @@ ConnectionMonitor _startRuntime(ApiService api) {
   return monitor;
 }
 
+// TODO(board #324): bind a live card tokenizer or hosted checkout, trip card payment fails without one, when the server serves card payment and the owner brings it back
 CardTokenizer _createCardTokenizer() => UnboundCardTokenizer();

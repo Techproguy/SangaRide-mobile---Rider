@@ -14,6 +14,7 @@ import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
 import 'package:sanga_ride/view/widgets/feedback/refresh_feedback.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
+// TODO(board #345): add Resend code on unverified contacts when the endpoint exists and the owner brings it back
 class EmergencyContactsScreen extends StatefulWidget {
   const EmergencyContactsScreen({super.key});
 

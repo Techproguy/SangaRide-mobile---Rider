@@ -30,6 +30,7 @@ extension RideRequestPayload on RideRequestController {
         'departAt': ?scheduledAt?.toUtc().toIso8601String(),
       },
     },
+    // TODO(board #390): send roundTrip.waitMinutes from a wait picker instead of a return time when the owner brings it back
     if (returnAt case final at? when tripType.needsReturn) ...{
       'returnAt': at.toUtc().toIso8601String(),
       'roundTrip': {
@@ -98,6 +99,7 @@ extension RideRequestPayload on RideRequestController {
     final signature = jsonEncode(terms);
     if (_lockedTerms != signature) {
       final quoteId = await _quoteFor(terms);
+      // TODO(board #392): never book without a locked quoteId, show Could not lock your price instead, when the owner brings it back
       if (quoteId == null) return {...payload, 'paymentMethod': await _paymentMethodFor(price)};
       _lockedTerms = signature;
       _lockedQuoteId = quoteId;

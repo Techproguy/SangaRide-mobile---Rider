@@ -12,6 +12,7 @@ class ReceiptHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final number = receipt.receiptNumber;
     final issuer = receipt.issuer;
+    // TODO(board #385): show times in the ride time zone, not the device time, when receipts send it and the owner brings it back
     final issuedAt = receipt.issuedAt ?? receipt.paidAt;
     return SangaDetailList(
       title: 'Receipt',

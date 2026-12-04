@@ -4,6 +4,7 @@ import 'package:sanga_ride/core/api/verification_endpoints.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
+// TODO(board #349): start the rider check only when /me says identity is required, once it sends that and the owner brings it back
 DiditCheck buildIdentityCheck({required ApiService api, required Future<Verification> Function() read}) => DiditCheck(
   startSession: (purpose) async {
     final response = await api.post(

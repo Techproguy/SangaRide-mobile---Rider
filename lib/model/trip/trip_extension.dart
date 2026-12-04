@@ -23,6 +23,7 @@ class ExtendQuote {
   final String? id;
 }
 
+// TODO(board #392): add the hourly panel and a quoted extension the driver accepts when the owner brings it back
 abstract final class ExtendOptions {
   // TODO(board #270): read the extend options when the trip sends extendOptions{presetMinutes,customMin,customMax,step}
   static const List<int> presetMinutes = [60, 120, 180];

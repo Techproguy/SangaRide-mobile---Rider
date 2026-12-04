@@ -194,6 +194,7 @@ class AddStopController extends GetxController {
     }
   }
 
+  // TODO(board #388): move off POST /stops to route change quote and confirm, with destination change, when the owner brings it back
   Mutation<Trip> _mutationFor(String id, AddStopReviewing reviewing, int stopsBefore) {
     final signature = reviewing.quote.id;
     final existing = _mutation;

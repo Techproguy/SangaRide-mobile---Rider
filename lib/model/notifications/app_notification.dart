@@ -51,6 +51,7 @@ class NotificationAction {
   static const String _noDriverFoundType = 'ride.no_driver_found';
   static const String _fareReviewFamily = 'fare_review';
 
+  // TODO(board #414): route each ride notification by its type, with ride.message opening the chat and a new message banner, when the owner brings it back
   factory NotificationAction.fromData(NotificationKind kind, JsonReader? data, {String? type}) {
     final rideId = data?.strOrNull('rideId') ?? data?.strOrNull('deliveryId');
     if (rideId != null && type == _noDriverFoundType) {

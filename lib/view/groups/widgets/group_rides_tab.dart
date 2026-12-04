@@ -39,6 +39,7 @@ class _GroupRidesTabState extends State<GroupRidesTab> {
       children: [
         _ChipRow(
           children: [
+            // TODO(gaps): add Active rides, Track live and Scheduled when the backend has group endpoints for them
             for (final status in HistoryStatus.tabs)
               SangaChoiceChip(
                 label: status.label,

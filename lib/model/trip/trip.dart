@@ -92,6 +92,7 @@ enum TripCancelReason {
   ),
   driverCancelled('driver_cancelled', 'Your driver cancelled', 'Sorry about that. We won’t charge you.'),
   riderCancelled('rider_cancelled', 'Ride cancelled', 'You cancelled this ride.'),
+  // TODO(board #391): match rider_no_show in any case so a charged no show never reads as free when the owner brings it back
   riderNoShow(
     'RIDER_NO_SHOW',
     'You missed your ride',
@@ -273,6 +274,7 @@ class Trip {
       vehicle: DriverVehicle.fromJson(driver.raw['vehicle']),
       pickup: TripPlace.fromJson(reader.object('pickup').raw),
       stops: reader.listOf('stops', (item) => TripPlace.fromJson(item.raw)),
+      // TODO(board #428): read a ride with no drop-off here (hourly rides) when the backend confirms which rides send dropoff null
       dropoff: TripPlace.fromJson(reader.object('dropoff').raw),
       fare: TripFare.fromJson(reader),
       pin: null,

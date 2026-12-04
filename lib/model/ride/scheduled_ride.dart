@@ -133,6 +133,7 @@ class ScheduledRide {
   // TODO(board #270): drop the 30 minute reminder lead when scheduled rides send reminder.leadMinutes and reminder.available
   static const Duration reminderLead = Duration(minutes: 30);
 
+  // TODO(board #392): show the driver confirmed states, Book now and change time from the server when the owner brings it back
   factory ScheduledRide.fromSeries(JsonReader json) {
     final rule = RepeatRule.fromJson(json.objectOrNull('repeat') ?? json);
     final nextRide = json.timeOrNull('nextRideAt') ?? json.timeOrNull('scheduledFor');

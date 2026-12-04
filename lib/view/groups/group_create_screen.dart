@@ -16,6 +16,7 @@ class GroupCreateScreen extends StatefulWidget {
   State<GroupCreateScreen> createState() => _GroupCreateScreenState();
 }
 
+// TODO(gaps): add group photo upload and business cost centre when the backend accepts them
 class _GroupCreateScreenState extends State<GroupCreateScreen> {
   static const int nameLimit = 40;
   static const int rcLimit = 20;

@@ -215,6 +215,7 @@ class TripAirport {
   final String? pickupInstructions;
   final DateTime? estimatedArrival;
 
+  // TODO(board #327): drop the meetPoint fallback when every ride view sends pickup instructions
   String get pickupPointLabel => pickupInstructions ?? meetPoint;
 }
 

@@ -77,6 +77,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                   if (trip.deliveryPhase case final DeliveryPhase phase) DeliveryLiveStatus(trip: trip, phase: phase),
                   SangaTimeline(entries: DeliveryTimelineEntries.of(delivery)),
                   DeliveryPhotoStrip(delivery: delivery),
+                  // TODO(board #345): add Resend code to recipient and the sender confirm prompt when the endpoints exist and the owner brings it back
                   if (isLive && trip.recipientLink != null)
                     SangaButton.outline(
                       label: 'Share tracking link with ${delivery.recipient.firstName}',

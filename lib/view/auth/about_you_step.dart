@@ -125,6 +125,7 @@ class _AboutYouStepState extends State<AboutYouStep> {
           ),
         ),
         const SizedBox(height: SangaSpacing.xl),
+        // TODO(board #418): add the unticked Send me offers and news line when marketing consent ships and the owner brings it back
         SangaCheckRow(
           isChecked: _hasAgreed,
           onChanged: (value) => setState(() => _hasAgreed = value),

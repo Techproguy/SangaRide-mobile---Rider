@@ -58,6 +58,7 @@ abstract final class RiderConfig {
     _read(GetStorage().read<Object?>(_storageKey));
   }
 
+  // TODO(board #417): block builds below /config app.minimumVersion and send them to app.storeUrls when the owner brings it back
   static void apply(Object? data) {
     PaymentPolicy.apply(data);
     final received = JsonReader.of(data);

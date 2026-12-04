@@ -12,6 +12,7 @@ extension TripWaitCopy on Trip {
     return 'Your driver will be there by $arriveBy. ${_freeWaitSentence(context, wait)}';
   }
 
+  // TODO(board #392): count down waiting.freeUntil and show the waiting fee so far when the owner brings it back
   String? arrivedWaitNotice(BuildContext context) {
     final assistMinutes = ((assistFreeWait?.inSeconds ?? 0) / 60).round();
     if (assistMinutes > 0) return 'Your driver will wait up to ${SangaPlural.count(assistMinutes, 'minute')} for free.';
