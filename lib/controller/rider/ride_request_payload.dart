@@ -99,7 +99,7 @@ extension RideRequestPayload on RideRequestController {
     final signature = jsonEncode(terms);
     if (_lockedTerms != signature) {
       final quoteId = await _quoteFor(terms);
-      // TODO(board #392): never book without a locked quoteId, show Could not lock your price instead, when the owner brings it back
+      // TODO(board #392): show Could not lock your price instead of retrying with the shown quote when the lock call fails, when the owner brings it back
       if (quoteId == null) return {...payload, 'paymentMethod': await _paymentMethodFor(price)};
       _lockedTerms = signature;
       _lockedQuoteId = quoteId;
