@@ -33,7 +33,7 @@ class HourlyDurationOptions extends StatelessWidget {
           SangaOptionCard(
             leading: const SangaIconBadge(child: Icon(Icons.schedule_rounded)),
             title: hoursLabel(preset.hours),
-            subtitle: preset.blurb,
+            subtitle: preset.description,
             value: preset.price.format(),
             isSelected: !isCustom && hours == preset.hours,
             onTap: () => onPreset(preset.hours),

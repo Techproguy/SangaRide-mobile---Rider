@@ -60,7 +60,7 @@ class RideRequestController extends GetxController {
   final RxnString _notServiceableMessage = RxnString();
   final RxBool _isRestoring = false.obs;
   final Rxn<RepeatRule> _repeatRule = Rxn<RepeatRule>();
-  final Rxn<DateTime> _returnAt = Rxn<DateTime>();
+  final RxnInt _waitMinutes = RxnInt();
   final RxnInt _hours = RxnInt();
   final RxBool _staysWithRider = true.obs;
   final RxBool _isScheduling = false.obs;
@@ -121,7 +121,9 @@ class RideRequestController extends GetxController {
 
   RepeatRule? get repeatRule => _repeatRule.value;
 
-  DateTime? get returnAt => _returnAt.value;
+  int? get waitMinutes => _waitMinutes.value;
+
+  RoundTripWaitRule get roundTripWait => rules?.roundTripWait ?? RoundTripWaitRule.standard;
 
   int? get hours => _hours.value ?? hourlyCatalog?.presets.firstOrNull?.hours;
 
@@ -246,35 +248,11 @@ class RideRequestController extends GetxController {
 
   Money? get hourlyRate => hourlyCatalog?.hourlyRate;
 
-  // TODO(board #270): drop the return slack and rounding step when booking rules send returnSlackMinutes and timeStepMinutes
-  static const Duration _returnSlack = Duration(minutes: 5);
-  static const int _returnStepMinutes = 5;
-
   bool get isScheduledBooking => timing.isScheduled || tripType.isAlwaysScheduled;
-
-  DateTime? get departureAt => timing == RideTiming.now ? BookingClock.now() : scheduledAt;
-
-  DateTime? get earliestReturn {
-    final gap = rules?.returnGap;
-    return gap == null ? null : departureAt?.add(gap);
-  }
-
-  DateTime? get earliestPickableReturn {
-    final earliest = earliestReturn?.add(_returnSlack);
-    if (earliest == null) return null;
-    final roundedUp = (earliest.minute / _returnStepMinutes).ceil() * _returnStepMinutes;
-    return DateTime(earliest.year, earliest.month, earliest.day, earliest.hour).add(Duration(minutes: roundedUp));
-  }
-
-  bool get isReturnTooSoon {
-    final at = returnAt;
-    final earliest = earliestReturn;
-    return tripType.needsReturn && at != null && earliest != null && at.isBefore(earliest);
-  }
 
   bool get isReadyToReview => switch (tripType) {
     TripType.oneWay => timing != RideTiming.later || scheduledAt != null,
-    TripType.roundTrip => returnAt != null && (timing != RideTiming.later || scheduledAt != null),
+    TripType.roundTrip => waitMinutes != null && (timing != RideTiming.later || scheduledAt != null),
     TripType.hourly => timing != RideTiming.later || scheduledAt != null,
     TripType.intercity => scheduledAt != null,
     TripType.airport => airportBooking != null,
@@ -311,7 +289,7 @@ class RideRequestController extends GetxController {
     _timing.value = RideTiming.now;
     _scheduledAt.value = null;
     _repeatRule.value = null;
-    _returnAt.value = null;
+    _waitMinutes.value = null;
     _hours.value = null;
     _staysWithRider.value = true;
     _airport.value = null;
@@ -348,7 +326,7 @@ class RideRequestController extends GetxController {
     final wasAlwaysScheduled = tripType.isAlwaysScheduled;
     _tripType.value = type;
     if (wasAlwaysScheduled || (!type.allowsRepeat && timing == RideTiming.repeat)) setTiming(RideTiming.now);
-    if (!type.needsReturn) _returnAt.value = null;
+    if (!type.needsReturn) _waitMinutes.value = null;
     _clearQuote();
     _loadHourlyIfMissing();
   }
@@ -375,7 +353,11 @@ class RideRequestController extends GetxController {
     _clearQuote();
   }
 
-  void setReturnAt(DateTime? value) => _returnAt.value = value;
+  void setWaitMinutes(int value) {
+    if (value == waitMinutes) return;
+    _waitMinutes.value = value;
+    _clearQuote();
+  }
 
   void setRepeatRule(RepeatRule? rule) {
     _repeatRule.value = rule;
@@ -423,8 +405,6 @@ class RideRequestController extends GetxController {
     _timing.value = timing;
     _scheduledAt.value = timing == RideTiming.later ? scheduledAt : null;
     if (timing != RideTiming.repeat) _repeatRule.value = null;
-    final earliest = earliestReturn;
-    if (earliest != null && (returnAt?.isBefore(earliest) ?? false)) _returnAt.value = null;
   }
 
   bool get _hasHourlyCatalog {

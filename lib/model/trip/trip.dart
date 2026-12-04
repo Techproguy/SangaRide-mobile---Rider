@@ -116,7 +116,12 @@ enum TripCancelReason {
 
   static const String _freePromise = 'won’t';
 
+  static const String _noShowFeeApplies = 'A no show fee applies.';
+
   String messageFor(Money? fee) {
+    if (this == riderNoShow && fee != null && fee.isPositive) {
+      return message.replaceFirst(_noShowFeeApplies, 'A no-show fee of ${fee.format()} was charged.');
+    }
     if (fee == null || !fee.isPositive || !message.contains(_freePromise)) return message;
     return message.split(RegExp(r'(?<=\.)\s+')).where((sentence) => !sentence.contains(_freePromise)).join(' ');
   }
@@ -335,9 +340,7 @@ class Trip {
   static Money? _cancellationFeeOf(JsonReader json) {
     final cancellation = json.objectOrNull('cancellation');
     final fee = cancellation?.objectOrNull('fee');
-    final fromBlock = fee == null
-        ? null
-        : withCurrency(fee, json.strOrNull('currency')).moneyOrNull('amount');
+    final fromBlock = fee == null ? null : withCurrency(fee, json.strOrNull('currency')).moneyOrNull('amount');
     if (fromBlock != null) return fromBlock;
     final cancelFee = json.moneyOrNull('cancellationFee');
     final noShowFee = json.moneyOrNull('noShowFee');

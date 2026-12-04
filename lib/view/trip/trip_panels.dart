@@ -175,6 +175,9 @@ extension _TripPanels on _TripScreenState {
         onAddStops: _openAddStops,
         onChangeDestination: _openChangeDestination,
         onExtend: _openExtend,
+        onEndHere: _openEndHere,
+        onEndHourly: _endHourly,
+        isEndingHourly: _products.isEndingHourly.value,
         onCancel: trip.booking.canManage && trip.canCancel ? _openCancel : null,
         action: SangaButton.primary(label: 'See details', onPressed: _openDetails),
       ),
@@ -188,6 +191,9 @@ extension _TripPanels on _TripScreenState {
         onAddStops: _openAddStops,
         onChangeDestination: _openChangeDestination,
         onExtend: _openExtend,
+        onEndHere: _openEndHere,
+        onEndHourly: _endHourly,
+        isEndingHourly: _products.isEndingHourly.value,
         onCancel: trip.booking.canManage && trip.canCancel ? _openCancel : null,
         action: trip.isPaymentSettled
             ? TripPaymentWait(payment: trip.payment!)
@@ -233,7 +239,8 @@ extension _TripPanels on _TripScreenState {
             if (state is TripLoaded && state.trip.deliveryPhase == DeliveryPhase.handedOver)
               const SangaMapToast(message: 'Package handed over to recipient'),
             if (_trip.notice case final notice?) SangaMapToast(message: notice.message),
-            if (_trip.eventMessage case final message?) SangaMapToast(icon: Icons.info_outline_rounded, message: message),
+            if (_trip.eventMessage case final message?)
+              SangaMapToast(icon: Icons.info_outline_rounded, message: message),
             if (_trip.isReconnecting)
               const SangaMapToast(icon: Icons.sync_rounded, message: 'Reconnecting. Showing your last update.'),
           ],

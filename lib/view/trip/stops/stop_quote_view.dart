@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sanga_ride/controller/rider/trip/add_stop_copy.dart';
+import 'package:sanga_ride/core/format/countdown_format.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -22,12 +23,6 @@ class StopQuoteView extends StatelessWidget {
   final VoidCallback onKeep;
   final VoidCallback onBack;
   final VoidCallback onExpired;
-
-  static String _clock(Duration left) {
-    final minutes = left.inMinutes;
-    final seconds = left.inSeconds % Duration.secondsPerMinute;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +49,8 @@ class StopQuoteView extends StatelessWidget {
             Text(quote.headline, textAlign: TextAlign.center, style: SangaTextStyles.tileSubtitleLarge),
             if (destination != null && quote.changeTypes.contains('change_destination'))
               Text('New destination: $destination', textAlign: TextAlign.center, style: SangaTextStyles.cardSubtitle),
-            if (cleared != null) SangaNotice(message: cleared, tone: SangaTone.warning, icon: Icons.warning_amber_rounded),
+            if (cleared != null)
+              SangaNotice(message: cleared, tone: SangaTone.warning, icon: Icons.warning_amber_rounded),
             SangaFareBreakdown(
               title: 'Price',
               lines: [for (final line in quote.lines) SangaFareLine(line.label, line.amount.format())],
@@ -67,7 +63,7 @@ class StopQuoteView extends StatelessWidget {
               endsAt: quote.expiresAt,
               onFinished: onExpired,
               builder: (context, left) => Text(
-                left == Duration.zero ? 'Updating…' : AddStopCopy.priceHeldFor(_clock(left)),
+                left == Duration.zero ? 'Updating…' : AddStopCopy.priceHeldFor(formatCountdown(left)),
                 textAlign: TextAlign.center,
                 style: SangaTextStyles.cardSubtitle,
               ),

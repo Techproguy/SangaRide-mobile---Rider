@@ -57,7 +57,9 @@ class RouteQuote {
           if (note.trim().isNotEmpty) note.trim(),
       ],
       stopsCleared: _clearedNames(reader.raw['stopsCleared']),
-      destinationName: destination == null ? null : _text(destination.strOrNull('name') ?? destination.strOrNull('address')),
+      destinationName: destination == null
+          ? null
+          : _text(destination.strOrNull('name') ?? destination.strOrNull('address')),
     );
   }
 

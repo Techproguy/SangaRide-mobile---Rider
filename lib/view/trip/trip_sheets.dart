@@ -135,7 +135,7 @@ extension _TripSheets on _TripScreenState {
             : SangaStatusContent(
                 status: reason.didNotHappen ? SangaStatus.failure : SangaStatus.caution,
                 title: reason.title,
-                message: trip.cancellationMessage ?? reason.message,
+                message: trip.cancellationMessage ?? reason.messageFor(trip.cancellationFee),
                 action: SangaButton.primary(label: SangaCommonCopy.backToHome, onPressed: _goHome),
               ),
       ),
@@ -146,7 +146,7 @@ extension _TripSheets on _TripScreenState {
     return SangaStatusContent(
       status: SangaStatus.failure,
       title: reason.title,
-      message: trip.cancellationMessage ?? reason.message,
+      message: trip.cancellationMessage ?? reason.messageFor(trip.cancellationFee),
       action: SangaButton.primary(
         label: 'Find another driver',
         isLoading: _ride.isRestoring,

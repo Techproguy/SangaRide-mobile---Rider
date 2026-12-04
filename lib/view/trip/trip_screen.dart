@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
+import 'package:sanga_ride/controller/rider/trip/trip_products_controller.dart';
+import 'package:sanga_ride/model/ride/server_deadline.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
 import 'package:sanga_ride/core/router/delivery_live_routes.dart';
 import 'package:sanga_ride/core/router/routes.dart';
@@ -15,6 +17,8 @@ import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/delivery/live/widgets/delivery_refused_content.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
+import 'package:sanga_ride/view/trip/products/end_here_sheet.dart';
+import 'package:sanga_ride/view/trip/products/hourly_sheets.dart';
 import 'package:sanga_ride/view/trip/trip_booking_copy.dart';
 import 'package:sanga_ride/view/trip/widgets/active_ride_panel.dart';
 import 'package:sanga_ride/view/trip/widgets/arrived_panel.dart';
@@ -52,6 +56,10 @@ class _TripScreenState extends State<TripScreen> {
   final _trip = Get.find<TripController>();
 
   final _ride = Get.find<RideRequestController>();
+
+  final _products = Get.find<TripProductsController>();
+
+  DateTime? _promptedEndRequest;
 
   final _camera = MapCameraDirector(samePlaceMeters: 200);
 
@@ -143,6 +151,29 @@ class _TripScreenState extends State<TripScreen> {
         break;
     }
     if (_phase == DeliveryPhase.payment && previousPhase != DeliveryPhase.payment) unawaited(_showPickedUp());
+    if (next is TripInProgress) _promptEndRequest(next.trip);
+  }
+
+  void _promptEndRequest(Trip trip) {
+    final expiresAt = trip.hourly?.endRequestExpiresAt;
+    if (expiresAt == null || expiresAt == _promptedEndRequest || hasServerPassed(expiresAt)) return;
+    _promptedEndRequest = expiresAt;
+    unawaited(_answerEndRequest(expiresAt));
+  }
+
+  Future<void> _answerEndRequest(DateTime expiresAt) async {
+    final endNow = await showHourlyEndRequestSheet(context, expiresAt);
+    if (endNow && mounted) await _products.endHourly(widget.tripId);
+  }
+
+  Future<void> _openEndHere() async {
+    final ended = await showEndHereSheet(context, widget.tripId);
+    if (ended && mounted) unawaited(_trip.pollNow());
+  }
+
+  Future<void> _endHourly() async {
+    final confirmed = await showEndHourlySheet(context, _trip.trip?.hourly);
+    if (confirmed && mounted) await _products.endHourly(widget.tripId);
   }
 
   void _settleSheetFor(TripState state) {

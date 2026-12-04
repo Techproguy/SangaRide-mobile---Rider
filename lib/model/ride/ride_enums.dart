@@ -61,8 +61,7 @@ enum RoundTripPhase {
 
   final String code;
 
-  static RoundTripPhase fromCode(String? code) =>
-      enumByCodeIgnoringCase(values, code, (phase) => phase.code, unknown);
+  static RoundTripPhase fromCode(String? code) => enumByCodeIgnoringCase(values, code, (phase) => phase.code, unknown);
 }
 
 enum HourlyPhase {

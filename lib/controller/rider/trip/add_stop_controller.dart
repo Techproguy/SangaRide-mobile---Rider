@@ -281,7 +281,9 @@ class RouteChangeController extends GetxController {
         return false;
       case RouteChangeResolution.edit:
         if (!isPrimary && current.reason.secondaryLabel != null) return true;
-        _state.value = RouteDrafting(_mode == RouteChangeMode.destination ? const DestinationEdit(null) : current.draft);
+        _state.value = RouteDrafting(
+          _mode == RouteChangeMode.destination ? const DestinationEdit(null) : current.draft,
+        );
         return false;
       case RouteChangeResolution.retry:
         if (isPrimary) {

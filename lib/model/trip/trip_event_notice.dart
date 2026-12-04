@@ -29,7 +29,12 @@ class RideEventEnvelope {
     return name;
   }
 
-  static const Set<String> mustAck = {'no_driver_found', 'scheduled_driver_released', 'extension_declined', 'cancelled'};
+  static const Set<String> mustAck = {
+    'no_driver_found',
+    'scheduled_driver_released',
+    'extension_declined',
+    'cancelled',
+  };
 
   final String name;
   final String? eventId;
@@ -114,7 +119,9 @@ class RideEventEnvelope {
       case 'route_changed':
         if (sameCode(actor, 'rider')) return null;
         final total = data.moneyOrNull('newTotal');
-        return total == null ? 'Your route was updated.' : 'Your route was updated. Your new price is ${total.format()}.';
+        return total == null
+            ? 'Your route was updated.'
+            : 'Your route was updated. Your new price is ${total.format()}.';
       case 'rematching':
         final total = data.moneyOrNull('total') ?? data.moneyOrNull('amount');
         return total == null
@@ -135,9 +142,7 @@ class RideEventEnvelope {
         return rate == null ? 'Waiting at this stop now costs extra.' : 'Waiting now costs ${rate.format()} a minute.';
       case 'waiting_cap_reached':
         final cap = data.intOrNull('paidMinutesCap');
-        return cap == null
-            ? 'Paid waiting has reached its limit.'
-            : 'Paid waiting has reached the $cap-minute limit.';
+        return cap == null ? 'Paid waiting has reached its limit.' : 'Paid waiting has reached the $cap-minute limit.';
       default:
         return null;
     }
