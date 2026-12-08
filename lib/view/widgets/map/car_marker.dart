@@ -19,15 +19,22 @@ abstract final class CarMarker {
     _icon ??= await _paint();
   }
 
-  static Marker build({required LatLng position, double? heading}) {
+  static Marker build({
+    required LatLng position,
+    double? heading,
+    String id = 'driver',
+    double alpha = 1,
+    int zIndex = 3,
+  }) {
     return Marker(
-      markerId: const MarkerId('driver'),
+      markerId: MarkerId(id),
       position: position,
       icon: _icon ?? BitmapDescriptor.defaultMarker,
       anchor: const Offset(0.5, 0.5),
       flat: true,
       rotation: heading ?? 0,
-      zIndexInt: 3,
+      alpha: alpha,
+      zIndexInt: zIndex,
     );
   }
 

@@ -5,6 +5,7 @@ export 'location/place.dart';
 export 'location/weather.dart';
 
 export 'ride/airport.dart';
+export 'ride/nearby_car.dart';
 export 'ride/pricing_card.dart';
 export 'ride/pricing_option.dart';
 export 'ride/ride_request.dart';

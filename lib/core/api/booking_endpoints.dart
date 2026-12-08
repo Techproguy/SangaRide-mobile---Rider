@@ -8,6 +8,7 @@ abstract final class BookingEndpoints {
   static const String hourlyTiers = '/ride-classes/:code/hourly-tiers';
   static const String cities = '/rides/intercity-cities';
   static const String rules = '/rides/booking-rules';
+  static const String nearbyDrivers = '/drivers/nearby';
 
   static String hourlyTiersOf(String code) => fillPath(hourlyTiers, {'code': code});
 

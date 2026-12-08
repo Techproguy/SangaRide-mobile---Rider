@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:sanga_ride/controller/rider/nearby_cars.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/controller/rider/rider_home_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
@@ -32,6 +33,7 @@ class _RideRouteScreenState extends State<RideRouteScreen> {
   final _home = Get.find<RiderHomeController>();
   final _camera = MapCameraDirector(samePlaceMeters: 200);
   final _routeLines = SangaRouteLines(id: 'route');
+  late final _cars = NearbyCars(pickupAt: () => _ride.pickup?.coordinates ?? _home.currentPlace?.coordinates);
   Set<Marker> _markers = const {};
   Worker? _currentPlaceWorker;
   int _drawRequest = 0;
@@ -44,6 +46,7 @@ class _RideRouteScreenState extends State<RideRouteScreen> {
       if (_ride.pickup == null) _draw();
     });
     _routeLines.addListener(_frameRoadRoute);
+    _cars.start();
     WidgetsBinding.instance.addPostFrameCallback((_) => _draw());
   }
 
@@ -57,6 +60,7 @@ class _RideRouteScreenState extends State<RideRouteScreen> {
   @override
   void dispose() {
     _currentPlaceWorker?.dispose();
+    _cars.dispose();
     _camera.dispose();
     _routeLines
       ..removeListener(_frameRoadRoute)
@@ -178,11 +182,11 @@ class _RideRouteScreenState extends State<RideRouteScreen> {
             children: [
               Positioned.fill(
                 child: ListenableBuilder(
-                  listenable: _routeLines,
+                  listenable: Listenable.merge([_routeLines, _cars]),
                   builder: (context, _) => SangaMap(
                     camera: _camera,
                     followsUser: false,
-                    extraMarkers: _markers,
+                    extraMarkers: {..._markers, ..._cars.markers},
                     extraPolylines: _routeLines.polylines,
                     onCameraMove: (position) => _routeLines.updateZoom(position.zoom),
                   ),

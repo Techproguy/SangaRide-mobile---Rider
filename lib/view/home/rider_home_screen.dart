@@ -7,6 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sanga_ride/controller/rider/account/notifications_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
+import 'package:sanga_ride/controller/rider/nearby_cars.dart';
 import 'package:sanga_ride/controller/rider/rider_home_controller.dart';
 import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
 import 'package:sanga_ride/controller/shared/map_controller.dart';
@@ -48,6 +49,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
   final _notifications = Get.find<NotificationsController>();
   final _restore = Get.find<SessionRestore>();
   final _users = Get.find<UserController>();
+  late final _cars = NearbyCars(pickupAt: () => _isOnTop ? _home.currentPlace?.coordinates : null);
   Set<Marker> _markers = const {};
   Worker? _placeWorker;
 
@@ -56,6 +58,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
     super.initState();
     _placeWorker = ever(_home.currentPlaceObs, (_) => _showCurrentPlace());
     _showCurrentPlace();
+    _cars.start();
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_notifications.reload()));
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_askForLocation()));
   }
@@ -63,6 +66,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
   @override
   void dispose() {
     _placeWorker?.dispose();
+    _cars.dispose();
     SangaRouter.router.routerDelegate.removeListener(_askOnceOnTop);
     super.dispose();
   }
@@ -71,7 +75,6 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
     if (_isOnTop) _map.camera.setInsets(EdgeInsets.only(top: 120, bottom: height));
   }
 
-  // TODO(board #414): show nearby cars from GET /drivers/nearby on the home and booking maps when the owner brings it back
   Future<void> _showCurrentPlace() async {
     final place = _home.currentPlace;
     final position = place?.coordinates;
@@ -194,7 +197,12 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
         body: SizedBox.expand(
           child: Stack(
             children: [
-              Positioned.fill(child: SangaMap(extraMarkers: _markers)),
+              Positioned.fill(
+                child: ListenableBuilder(
+                  listenable: _cars,
+                  builder: (context, _) => SangaMap(extraMarkers: {..._markers, ..._cars.markers}),
+                ),
+              ),
               SafeArea(
                 child: Obx(
                   () => MapTopBar(
