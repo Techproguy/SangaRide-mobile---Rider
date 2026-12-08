@@ -148,6 +148,7 @@ class AuthController extends GetxController {
     _isVerifying.value = true;
     try {
       final response = await _api.post(
+        // TODO(board #343): send app rider on OTP and drop the wrong role block, the backend profiles are live, when the owner brings it back
         AppEndpoints.verifyOtp,
         data: {
           'phone': phone,

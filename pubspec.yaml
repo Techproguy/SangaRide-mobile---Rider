@@ -46,6 +46,9 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  # TODO(board #349): turn Swift Package Manager back on when the DiditSDK/Core pod leaves ios/Podfile
+  config:
+    enable-swift-package-manager: false
   uses-material-design: true
 
   assets:

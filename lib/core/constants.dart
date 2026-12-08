@@ -11,6 +11,7 @@ class SangaConstants {
   static const String userType = 'rider';
   static const String googleServerClientId = '889203916709-9raiunpo9og0deo7p3r18a6ghhm812se.apps.googleusercontent.com';
 
+  // TODO(board #17): move to the production API host when api.sangaride.com is live
   static const String baseUrl = 'https://api-staging.sangaride.com';
 
   static const String googleMapsApiKey = SangaMapsKeys.key;

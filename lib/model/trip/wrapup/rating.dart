@@ -1,6 +1,7 @@
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
+// TODO(board #392): ask why on 3 stars or fewer, add do not match again and rate later when the owner brings it back
 class RatingTag {
   const RatingTag({required this.code, required this.label});
 

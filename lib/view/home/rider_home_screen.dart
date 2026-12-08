@@ -71,6 +71,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
     if (_isOnTop) _map.camera.setInsets(EdgeInsets.only(top: 120, bottom: height));
   }
 
+  // TODO(board #414): show nearby cars from GET /drivers/nearby on the home and booking maps when the owner brings it back
   Future<void> _showCurrentPlace() async {
     final place = _home.currentPlace;
     final position = place?.coordinates;

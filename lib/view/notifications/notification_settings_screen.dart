@@ -67,6 +67,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     );
   }
 
+  // TODO(board #418): add the Offers and news switches per channel when the server sends the marketing category and the owner brings it back
   Widget _receiptEmails() {
     return Obx(() {
       final email = Get.find<UserController>().user?.email;

@@ -129,4 +129,5 @@ ConnectionMonitor _startRuntime(ApiService api) {
   return monitor;
 }
 
+// TODO(board #324): replace the unbound tokenizer, card trip payment fails here, when the server sends a checkout URL or a provider key for POST /rides/{id}/payment
 CardTokenizer _createCardTokenizer() => UnboundCardTokenizer();

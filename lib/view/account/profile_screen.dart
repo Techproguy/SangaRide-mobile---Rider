@@ -160,6 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (problem != null) SangaToast.show(problem.message, tone: SangaToastTone.error);
   }
 
+  // TODO(board #328): add the animal rebook and wait fee waiver terms when the policy text ships and the owner brings it back
   Widget _accessibility(Account account) {
     return SangaListSection(
       title: AccountCopy.accessibilitySection,

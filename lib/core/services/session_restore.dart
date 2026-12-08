@@ -17,6 +17,7 @@ import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride/view/auth/sign_up_steps.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
+// TODO(board #418): ask for new Terms or Privacy acceptance from GET /me/policies here when it is live and the owner brings it back
 class SessionRestore extends GetxService {
   SessionRestore(this._api);
 

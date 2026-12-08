@@ -40,6 +40,7 @@ final class TripCallUnavailable extends TripCallOutcome {
 
   final String? reason;
 
+  // TODO(board #412): hide Call when GET /rides/{id}/contact answers canCall false, once the server sends it truthfully and the owner brings it back
   static TripCallUnavailable? tryFrom(Object error) {
     if (error is! ApiException || !error.hasCode(ServerCode.callsUnavailable)) return null;
     final errors = error.data['errors'];
