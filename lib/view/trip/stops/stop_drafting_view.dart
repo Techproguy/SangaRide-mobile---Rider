@@ -7,32 +7,42 @@ class StopDraftingView extends StatelessWidget {
   const StopDraftingView({
     super.key,
     required this.trip,
-    required this.added,
-    required this.hasRoom,
+    required this.stops,
+    required this.canAdd,
+    required this.canRemove,
+    required this.hasChanges,
+    required this.limitMessage,
     required this.onChoose,
     required this.onRemove,
+    required this.onMoveUp,
     required this.onDone,
   });
 
   final Trip trip;
-  final List<Place> added;
-  final bool hasRoom;
+  final List<EditableStop> stops;
+  final bool canAdd;
+  final bool Function(EditableStop stop) canRemove;
+  final bool hasChanges;
+  final String? limitMessage;
   final VoidCallback onChoose;
   final ValueChanged<int> onRemove;
+  final ValueChanged<int> onMoveUp;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     return SangaPageLayout(
-      title: 'Add stops',
-      footer: added.isEmpty ? null : SangaButton.primary(label: 'Done', onPressed: onDone),
+      title: 'Stops',
+      footer: hasChanges ? SangaButton.primary(label: 'Get new price', onPressed: onDone) : null,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: SangaSpacing.md,
           children: [
-            StopsRouteCard(entries: StopsRouteEntry.of(trip, added, onRemove: onRemove)),
-            if (hasRoom && added.isEmpty)
+            StopsRouteCard(
+              entries: StopsRouteEntry.of(trip, stops, canRemove: canRemove, onRemove: onRemove, onMoveUp: onMoveUp),
+            ),
+            if (canAdd && stops.isEmpty)
               SangaRouteField.display(
                 kind: SangaStopKind.stop,
                 label: 'Search for where you’d like to stop',
@@ -40,14 +50,10 @@ class StopDraftingView extends StatelessWidget {
                 isPlaceholder: true,
                 onTap: onChoose,
               )
-            else if (hasRoom)
+            else if (canAdd)
               SangaButton.outline(label: '+ Add another stop', onPressed: onChoose)
-            else if (added.isEmpty)
-              const SangaNotice(
-                message: 'This trip already has all the stops it can hold.',
-                tone: SangaTone.neutral,
-                icon: Icons.info_outline_rounded,
-              ),
+            else if (limitMessage != null)
+              SangaNotice(message: limitMessage!, tone: SangaTone.neutral, icon: Icons.info_outline_rounded),
           ],
         ),
       ],

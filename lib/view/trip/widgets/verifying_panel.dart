@@ -17,6 +17,7 @@ class VerifyingPanel extends StatelessWidget {
     required this.onMessage,
     required this.onSafety,
     required this.onAddStops,
+    this.onChangeDestination,
     required this.onCancel,
     required this.onShowPin,
     required this.onReport,
@@ -28,6 +29,7 @@ class VerifyingPanel extends StatelessWidget {
   final VoidCallback onMessage;
   final VoidCallback onSafety;
   final VoidCallback onAddStops;
+  final VoidCallback? onChangeDestination;
   final VoidCallback? onCancel;
   final VoidCallback onShowPin;
   final VoidCallback onReport;
@@ -45,7 +47,8 @@ class VerifyingPanel extends StatelessWidget {
           onCall: onCall,
           onMessage: onMessage,
           onSafety: onSafety,
-          onAddStops: trip.canAddStops ? onAddStops : null,
+          onAddStops: trip.canEditStops ? onAddStops : null,
+          onChangeDestination: trip.canChangeDestination ? onChangeDestination : null,
           onCancel: onCancel,
         ),
         SangaButton.primary(label: 'Show trip PIN', onPressed: onShowPin),

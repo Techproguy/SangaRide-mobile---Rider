@@ -1,29 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:sanga_ride/controller/rider/trip/add_stop_copy.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class StopsRouteEntry {
-  const StopsRouteEntry({required this.kind, required this.label, required this.value, this.onRemove});
+  const StopsRouteEntry({
+    required this.kind,
+    required this.label,
+    required this.value,
+    this.onRemove,
+    this.onMoveUp,
+    this.isLocked = false,
+  });
 
   factory StopsRouteEntry.start(Trip trip) => trip.status == TripStatus.inProgress
       ? const StopsRouteEntry(kind: SangaStopKind.pickup, label: 'Current location', value: 'Where your driver is now')
       : StopsRouteEntry(kind: SangaStopKind.pickup, label: 'Pickup location', value: trip.pickup.title);
 
-  static List<StopsRouteEntry> of(Trip trip, List<Place> added, {required ValueChanged<int> onRemove}) {
+  static List<StopsRouteEntry> of(
+    Trip trip,
+    List<EditableStop> pending, {
+    required bool Function(EditableStop stop) canRemove,
+    required ValueChanged<int> onRemove,
+    required ValueChanged<int> onMoveUp,
+  }) {
+    final visited = [
+      for (final stop in trip.stops)
+        if (stop.isReached) stop,
+    ];
     return [
       StopsRouteEntry.start(trip),
-      for (final (index, stop) in trip.stops.indexed)
+      for (final (index, stop) in visited.indexed)
         StopsRouteEntry(
           kind: SangaStopKind.stop,
-          label: stop.isReached ? 'Stop ${index + 1} · Reached' : 'Stop ${index + 1}',
+          label: 'Stop ${index + 1} · ${AddStopCopy.visited}',
           value: stop.title,
+          isLocked: true,
         ),
-      for (final (index, place) in added.indexed)
+      for (final (index, stop) in pending.indexed)
         StopsRouteEntry(
           kind: SangaStopKind.stop,
-          label: 'Stop ${trip.stops.length + index + 1}',
-          value: place.title,
-          onRemove: () => onRemove(index),
+          label: stop.isNew ? 'Stop ${visited.length + index + 1} · New' : 'Stop ${visited.length + index + 1}',
+          value: stop.place.title,
+          onRemove: canRemove(stop) ? () => onRemove(index) : null,
+          onMoveUp: index > 0 ? () => onMoveUp(index) : null,
         ),
       StopsRouteEntry(kind: SangaStopKind.dropoff, label: 'Drop off location', value: trip.dropoff.title),
     ];
@@ -33,6 +53,8 @@ class StopsRouteEntry {
   final String label;
   final String value;
   final VoidCallback? onRemove;
+  final VoidCallback? onMoveUp;
+  final bool isLocked;
 }
 
 class StopsRouteCard extends StatelessWidget {
@@ -62,12 +84,14 @@ class StopsRouteCard extends StatelessWidget {
 class _StopsRouteRow extends StatelessWidget {
   const _StopsRouteRow({required this.entry, required this.isLast});
 
+  static const double _lockedOpacity = 0.5;
+
   final StopsRouteEntry entry;
   final bool isLast;
 
   @override
   Widget build(BuildContext context) {
-    return IntrinsicHeight(
+    final row = IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: SangaSpacing.sm,
@@ -94,6 +118,13 @@ class _StopsRouteRow extends StatelessWidget {
               ),
             ),
           ),
+          if (entry.onMoveUp != null)
+            IconButton(
+              tooltip: 'Move stop up',
+              visualDensity: VisualDensity.compact,
+              onPressed: entry.onMoveUp,
+              icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+            ),
           if (entry.onRemove != null)
             IconButton(
               tooltip: 'Remove stop',
@@ -104,5 +135,6 @@ class _StopsRouteRow extends StatelessWidget {
         ],
       ),
     );
+    return entry.isLocked ? Opacity(opacity: _lockedOpacity, child: row) : row;
   }
 }

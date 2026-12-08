@@ -192,6 +192,8 @@ class FareEstimate {
     this.fairFare,
     this.policy,
     this.otherLines = const [],
+    this.hourlyNotice,
+    this.includedKm,
   });
 
   static const _knownLineCodes = {'base_fare', 'distance', 'discount', 'boost'};
@@ -204,7 +206,11 @@ class FareEstimate {
     final minimumOffer = json.moneyOrNull('minimumOffer');
     final maximumOffer = json.moneyOrNull('maximumOffer');
     final policy = json.objectOrNull('policy');
+    final hourly = json.objectOrNull('hourly');
+    final notice = hourly?.strOrNull('notice')?.trim();
     return FareEstimate(
+      hourlyNotice: notice == null || notice.isEmpty ? null : notice,
+      includedKm: hourly?.numOrNull('includedKm'),
       baseFare: lineAmount('base_fare'),
       distanceKm: json.numOrNull('distanceKm'),
       distanceFare: lineAmount('distance'),
@@ -245,6 +251,8 @@ class FareEstimate {
   final FairFareRange? fairFare;
   final RidePolicy? policy;
   final List<({String label, Money amount})> otherLines;
+  final String? hourlyNotice;
+  final num? includedKm;
 
   static int? _freeWaitMinutes(JsonReader json) {
     final until = json.timeOrNull('freeWaitUntil');

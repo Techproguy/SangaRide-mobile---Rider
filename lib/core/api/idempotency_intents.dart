@@ -41,7 +41,12 @@ abstract final class IdempotencyIntent {
   static const String supportTicket = 'support-ticket';
   static const String ticketResolution = 'ticket-resolution';
   static const String topUpOtp = 'topup-otp';
-  static const String tripAddStops = 'trip-add-stops';
+  static const String routeChange = 'route-change';
+  static const String routeChangeQuote = 'route-change-quote';
+  static const String endHereQuote = 'end-here-quote';
+  static const String endHere = 'end-here';
+  static const String endHourly = 'end-hourly';
+  static const String bookNow = 'book-now';
   static const String tripExtend = 'trip-extend';
   static const String tripCancel = 'trip-cancel';
   static const String tripPay = 'trip-pay';

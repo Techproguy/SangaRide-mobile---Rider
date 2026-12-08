@@ -30,14 +30,7 @@ extension RideRequestPayload on RideRequestController {
         'departAt': ?scheduledAt?.toUtc().toIso8601String(),
       },
     },
-    // TODO(board #390): send roundTrip.waitMinutes from a wait picker instead of a return time when the owner brings it back
-    if (returnAt case final at? when tripType.needsReturn) ...{
-      'returnAt': at.toUtc().toIso8601String(),
-      'roundTrip': {
-        'departAt': (scheduledAt ?? DateTime.now()).toUtc().toIso8601String(),
-        'returnAt': at.toUtc().toIso8601String(),
-      },
-    },
+    if (waitMinutes case final minutes? when tripType.needsReturn) 'roundTrip': {'waitMinutes': minutes},
     if (airportBooking case final booking? when tripType == TripType.airport) 'airport': booking.toJson(),
     if (deliveryBooking case final booking? when tripType == TripType.delivery) 'delivery': booking.toJson(),
   };
@@ -88,7 +81,9 @@ extension RideRequestPayload on RideRequestController {
     };
   }
 
+  // Never books without a server quote: when the price can't be locked this returns null and sets priceLockFailed.
   Future<Map<String, dynamic>?> lockedRequestPayload() async {
+    _priceLockFailed = false;
     if (tripType == TripType.delivery && options.isEmpty) await loadOptions();
     final payload = requestPayload();
     if (payload == null) return null;
@@ -99,8 +94,10 @@ extension RideRequestPayload on RideRequestController {
     final signature = jsonEncode(terms);
     if (_lockedTerms != signature) {
       final quoteId = await _quoteFor(terms);
-      // TODO(board #392): show Could not lock your price instead of retrying with the shown quote when the lock call fails, when the owner brings it back
-      if (quoteId == null) return {...payload, 'paymentMethod': await _paymentMethodFor(price)};
+      if (quoteId == null) {
+        _priceLockFailed = true;
+        return null;
+      }
       _lockedTerms = signature;
       _lockedQuoteId = quoteId;
       _lockedPaymentMethod = await _paymentMethodFor(price);
@@ -146,7 +143,9 @@ extension RideRequestPayload on RideRequestController {
     _isScheduling.value = true;
     try {
       final payload = await lockedRequestPayload();
-      if (payload == null) return const ScheduleRejected(BookingProblem.unknown);
+      if (payload == null) {
+        return ScheduleRejected(priceLockFailed ? BookingProblem.priceNotLocked : BookingProblem.unknown);
+      }
       final mutation = _scheduleMutationFor(payload);
       final result = await mutation.start();
       return switch (result) {

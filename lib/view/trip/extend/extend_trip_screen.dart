@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/trip/extend_trip_controller.dart';
 import 'package:sanga_ride/model/models.dart';
-import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_page_gate.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -17,7 +16,7 @@ class ExtendTripScreen extends StatefulWidget {
 }
 
 class _ExtendTripScreenState extends State<ExtendTripScreen> {
-  static const String _title = 'Extend your trip';
+  static const String _title = 'Extend your booking';
 
   final _extend = Get.find<ExtendTripController>();
 
@@ -41,74 +40,62 @@ class _ExtendTripScreenState extends State<ExtendTripScreen> {
         () => SangaPageLayout(
           title: _title,
           footer: SangaButton.primary(
-            label: 'Confirm extension',
+            label: 'Ask my driver',
             isLoading: _extend.isApplying.value,
             onPressed: _extend.canConfirm ? _confirm : null,
           ),
-          children: [
-            RideOptionAsyncState(
-              isLoading: _extend.quoting.isNotEmpty && _extend.quotes.isEmpty,
-              hasFailed: _extend.hasNoPrices,
-              errorTitle: 'We couldn’t load extension prices',
-              onRetry: _extend.retry,
-              skeletonCount: 4,
-              skeletonHeight: 68,
-              builder: (context) => _options(),
-            ),
-          ],
+          children: [_body()],
         ),
       ),
     );
   }
 
-  Widget _options() {
+  Widget _body() {
+    if (!_extend.canExtendAtAll) {
+      return const SangaNotice(
+        message: 'Your booking is already as long as it can be.',
+        tone: SangaTone.neutral,
+        icon: Icons.info_outline_rounded,
+      );
+    }
+    final minutes = _extend.minutes.value;
+    final quote = _extend.quote.value;
+    final problem = _extend.problem.value;
     return Column(
-      spacing: SangaSpacing.md,
-      children: [for (final minutes in ExtendOptions.presetMinutes) _preset(minutes), _custom()],
-    );
-  }
-
-  String? _priceOf(int minutes) {
-    if (_extend.unavailable.contains(minutes)) return 'Unavailable';
-    return _extend.quotes[minutes]?.added.format();
-  }
-
-  Widget _preset(int minutes) {
-    return SangaOptionCard(
-      leading: const SangaIconBadge(child: Icon(Icons.schedule_rounded)),
-      title: ExtendOptions.presetLabel(minutes),
-      value: _priceOf(minutes),
-      isSelected: !_extend.isCustom.value && _extend.selected.value == minutes,
-      onTap: () => _extend.quotes.containsKey(minutes) ? _extend.selectPreset(minutes) : _extend.retry(),
-    );
-  }
-
-  Widget _custom() {
-    final minutes = _extend.customMinutes.value;
-    final isCustom = _extend.isCustom.value;
-    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SangaSpacing.md,
       children: [
-        SangaOptionCard(
-          leading: const SangaIconBadge(child: Icon(Icons.tune_rounded)),
-          title: 'Custom hours',
-          value: isCustom ? _priceOf(minutes) : null,
-          isSelected: isCustom,
-          onTap: _extend.selectCustom,
+        Row(
+          children: [
+            Expanded(child: Text('+${ExtendOptions.label(minutes)}', style: SangaTextStyles.cardTitle)),
+            SangaCounter(
+              value: minutes ~/ ExtendOptions.stepMinutes,
+              min: 1,
+              max: _extend.maxMinutes.value ~/ ExtendOptions.stepMinutes,
+              showsValue: false,
+              onChanged: (steps) => _extend.setMinutes(steps * ExtendOptions.stepMinutes),
+            ),
+          ],
         ),
-        if (isCustom)
-          Row(
-            children: [
-              Expanded(child: Text(ExtendOptions.label(minutes), style: SangaTextStyles.cardTitle)),
-              SangaCounter(
-                value: minutes ~/ ExtendOptions.customStepMinutes,
-                min: ExtendOptions.customMinMinutes ~/ ExtendOptions.customStepMinutes,
-                max: ExtendOptions.customMaxMinutes ~/ ExtendOptions.customStepMinutes,
-                showsValue: false,
-                onChanged: (steps) => _extend.setCustom(steps * ExtendOptions.customStepMinutes),
-              ),
-            ],
-          ),
+        if (_extend.isQuoting.value)
+          const SangaSkeleton.heights([68])
+        else if (quote != null)
+          SangaOptionCard(
+            leading: const SangaIconBadge(child: Icon(Icons.more_time_rounded)),
+            title: quote.summary,
+            value: quote.added.format(),
+            isSelected: true,
+            onTap: () {},
+          )
+        else if (problem != null)
+          SangaNotice(message: problem, tone: SangaTone.warning, icon: Icons.error_outline_rounded),
+        if (problem != null && !_extend.isQuoting.value)
+          SangaButton.outline(label: 'Try again', onPressed: _extend.retry),
+        const SangaNotice(
+          message: 'Your driver has a minute to accept. You’re only charged if they say yes.',
+          tone: SangaTone.neutral,
+          icon: Icons.info_outline_rounded,
+        ),
       ],
     );
   }

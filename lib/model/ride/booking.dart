@@ -11,25 +11,48 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 class BookingRules {
   const BookingRules({
     required this.scheduleLeadTime,
-    required this.returnGap,
     required this.bookingWindow,
     required this.maxStops,
+    this.roundTripWait = RoundTripWaitRule.standard,
   });
 
   factory BookingRules.fromJson(Object? body) {
     final json = JsonReader.of(body);
     return BookingRules(
       scheduleLeadTime: Duration(minutes: json.integer('scheduleLeadMinutes')),
-      returnGap: Duration(minutes: json.integer('returnGapMinutes')),
       bookingWindow: Duration(days: json.integer('windowDays')),
       maxStops: json.intOrNull('maxStops'),
+      roundTripWait: RoundTripWaitRule.tryFrom(json.objectOrNull('roundTripWait')) ?? RoundTripWaitRule.standard,
     );
   }
 
   final Duration scheduleLeadTime;
-  final Duration returnGap;
   final Duration bookingWindow;
   final int? maxStops;
+  final RoundTripWaitRule roundTripWait;
+}
+
+class RoundTripWaitRule {
+  const RoundTripWaitRule({required this.minMinutes, required this.maxMinutes, required this.stepMinutes});
+
+  // TODO(board #390): drop the built-in 15 to 120 by 15 wait range when booking-rules sends roundTripWait; the
+  // estimate's round_trip_wait_invalid error carries the same values today
+  static const RoundTripWaitRule standard = RoundTripWaitRule(minMinutes: 15, maxMinutes: 120, stepMinutes: 15);
+
+  static RoundTripWaitRule? tryFrom(JsonReader? json) {
+    if (json == null) return null;
+    final min = json.intOrNull('minMinutes') ?? json.intOrNull('min');
+    final max = json.intOrNull('maxMinutes') ?? json.intOrNull('max');
+    final step = json.intOrNull('stepMinutes') ?? json.intOrNull('step');
+    if (min == null || max == null || step == null || step <= 0 || min <= 0 || max < min) return null;
+    return RoundTripWaitRule(minMinutes: min, maxMinutes: max, stepMinutes: step);
+  }
+
+  final int minMinutes;
+  final int maxMinutes;
+  final int stepMinutes;
+
+  List<int> get options => [for (var minutes = minMinutes; minutes <= maxMinutes; minutes += stepMinutes) minutes];
 }
 
 abstract final class BookingClock {
@@ -175,7 +198,7 @@ class City {
 }
 
 class HourlyPreset {
-  const HourlyPreset({required this.hours, required this.blurb, required this.price});
+  const HourlyPreset({required this.hours, required this.blurb, required this.price, this.includedKm});
 
   factory HourlyPreset.fromJson(JsonReader json) {
     final minutes = json.integer('durationMin');
@@ -186,12 +209,21 @@ class HourlyPreset {
       hours: minutes ~/ Duration.minutesPerHour,
       blurb: json.strOr('sublabel', ''),
       price: json.money('price'),
+      includedKm: json.numOrNull('includedKm'),
     );
   }
 
   final int hours;
   final String blurb;
   final Money price;
+  final num? includedKm;
+
+  String get description {
+    final km = includedKm;
+    if (km == null) return blurb;
+    final included = '${km == km.roundToDouble() ? km.round() : km} km included';
+    return blurb.isEmpty ? included : '$blurb · $included';
+  }
 }
 
 class HourlyCatalog {
@@ -290,6 +322,7 @@ enum BookingProblem {
   notFound(ServerCode.notFound, 'We can’t find that ride. It may already be gone.'),
   connection('connection', SangaCommonCopy.offlineAnotherGo),
   rejected('rejected', 'We couldn’t book that. Check your trip details and try again.'),
+  priceNotLocked('price_not_locked', 'Couldn’t lock your price. Try again.'),
   unknown('unknown', SangaCommonCopy.serverTrouble);
 
   const BookingProblem(this.code, this.message);

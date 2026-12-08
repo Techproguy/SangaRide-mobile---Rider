@@ -72,8 +72,12 @@ class AppEndpoints {
   static const String liveTripComplete = '$_liveTrip/complete';
   static const String liveTripCall = '$_liveTrip/contact/call';
   static const String liveTripMessages = '$_liveTrip/messages';
-  static const String liveTripStopsQuote = '$_liveTrip/stops/quote';
-  static const String liveTripStops = '$_liveTrip/stops/confirm';
+  static const String liveTripRouteChangeQuote = '$_liveTrip/route-change/quote';
+  static const String liveTripRouteChange = '$_liveTrip/route-change';
+  static const String liveTripAcks = '$_liveTrip/acks';
+  static const String liveTripEndHereQuote = '$_liveTrip/round-trip/end-here/quote';
+  static const String liveTripEndHereConfirm = '$_liveTrip/round-trip/end-here/confirm';
+  static const String liveTripHourlyEnd = '$_liveTrip/hourly/end';
   static const String liveTripExtendQuote = '$_liveTrip/extend/quote';
   static const String liveTripExtend = '$_liveTrip/extend';
   static const String liveTripCancellation = '$_liveTrip/cancellation-preview';
@@ -93,9 +97,17 @@ class AppEndpoints {
 
   static String liveTripMessagesOf(String id) => fillPath(liveTripMessages, {'id': id});
 
-  static String liveTripStopsQuoteOf(String id) => fillPath(liveTripStopsQuote, {'id': id});
+  static String liveTripRouteChangeQuoteOf(String id) => fillPath(liveTripRouteChangeQuote, {'id': id});
 
-  static String liveTripStopsOf(String id) => fillPath(liveTripStops, {'id': id});
+  static String liveTripRouteChangeOf(String id) => fillPath(liveTripRouteChange, {'id': id});
+
+  static String liveTripAcksOf(String id) => fillPath(liveTripAcks, {'id': id});
+
+  static String liveTripEndHereQuoteOf(String id) => fillPath(liveTripEndHereQuote, {'id': id});
+
+  static String liveTripEndHereConfirmOf(String id) => fillPath(liveTripEndHereConfirm, {'id': id});
+
+  static String liveTripHourlyEndOf(String id) => fillPath(liveTripHourlyEnd, {'id': id});
 
   static String liveTripExtendQuoteOf(String id) => fillPath(liveTripExtendQuote, {'id': id});
 

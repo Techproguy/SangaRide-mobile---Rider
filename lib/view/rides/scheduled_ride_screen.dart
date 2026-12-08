@@ -127,7 +127,9 @@ class _ScheduledRideScreenState extends State<ScheduledRideScreen> {
             title: ScheduledCopy.noDriverTitle,
             message: ScheduledCopy.noDriverMessage,
             tone: SangaTone.warning,
-          ),
+          )
+        else if (ScheduledCopy.stateLine(ride) case final line?)
+          SangaNotice(message: line, tone: SangaTone.neutral, icon: Icons.event_available_rounded),
         RideOptionRouteCard(
           pickup: Place(placeId: '', name: ride.pickup.name, address: ride.pickup.address),
           stops: const [],

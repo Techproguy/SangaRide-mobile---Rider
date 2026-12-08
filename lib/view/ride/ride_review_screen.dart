@@ -53,12 +53,6 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
   }
 
   Future<void> _submit(RideRequestController ride) async {
-    if (ride.isReturnTooSoon) {
-      SangaToast.show(BookingProblem.scheduleTooSoon.message, tone: SangaToastTone.error);
-      ride.setReturnAt(null);
-      context.pop();
-      return;
-    }
     if (ride.isScheduledBooking) return _schedule(ride);
     await startMatching(context);
   }
@@ -119,8 +113,10 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
           return Column(
             spacing: SangaSpacing.md,
             children: [
-              if (ride.airportBooking case AirportBooking(:final flight?, :final airport)
-                  when ride.tripType == TripType.airport)
+              if (ride.airportBooking case AirportBooking(
+                :final flight?,
+                :final airport,
+              ) when ride.tripType == TripType.airport)
                 FlightSummaryCard(flight: flight, airportName: airport.name),
               RideOptionRouteCard(
                 pickup: ride.pickup,
@@ -163,6 +159,12 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
                     (false, _) => 'TOTAL ESTIMATE',
                   },
                   total: price.format(),
+                ),
+              if (ride.tripType == TripType.hourly && ride.estimate?.hourlyNotice != null)
+                SangaNotice(
+                  message: ride.estimate!.hourlyNotice!,
+                  tone: SangaTone.neutral,
+                  icon: Icons.info_outline_rounded,
                 ),
             ],
           );
@@ -239,7 +241,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
   }
 
   List<SangaFareLine> _tripLines(BuildContext context, RideRequestController ride) {
-    final returnAt = ride.returnAt;
+    final waitMinutes = ride.waitMinutes;
     final rule = ride.repeatRule;
     final scheduledAt = ride.scheduledAt;
     final airport = ride.airportBooking;
@@ -248,6 +250,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
       SangaFareLine('Trip', ride.tripType.label),
       if (ride.tripType == TripType.hourly) ...[
         if (ride.hours case final hours?) SangaFareLine('Duration', _hoursLabel(hours)),
+        if (ride.estimate?.includedKm case final km?) SangaFareLine('Distance included', '${_km(km)} km'),
         SangaFareLine('Stay with me', ride.staysWithRider ? 'Yes' : 'No'),
       ],
       if (ride.tripType == TripType.intercity && ride.fromCity != null && ride.toCity != null)
@@ -263,12 +266,14 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
       },
       if (rule?.firstRideAfter(BookingClock.now()) case final first?)
         SangaFareLine('First ride', formatRideSchedule(context, first)),
-      if (returnAt != null && ride.tripType == TripType.roundTrip)
-        SangaFareLine('Return', formatRideSchedule(context, returnAt)),
+      if (waitMinutes != null && ride.tripType == TripType.roundTrip)
+        SangaFareLine('Wait at destination', formatRideDuration(Duration(minutes: waitMinutes))),
     ];
   }
 
   String _hoursLabel(int hours) => SangaPlural.count(hours, 'hour');
+
+  String _km(num km) => km == km.roundToDouble() ? '${km.round()}' : km.toStringAsFixed(1);
 
   String _preferencesLabel(RidePreferences preferences) {
     final labels = preferences.activeLabels;

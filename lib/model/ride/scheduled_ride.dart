@@ -2,6 +2,7 @@ import 'package:sanga_ride/core/format/money_json.dart';
 import 'package:sanga_ride/model/history/history_item.dart';
 import 'package:sanga_ride/model/ride/airport.dart';
 import 'package:sanga_ride/model/ride/booking.dart';
+import 'package:sanga_ride/model/ride/ride_enums.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
 import 'package:sanga_ride/model/ride/ride_request.dart';
 import 'package:sanga_ride/model/trip/scheduled_wait.dart';
@@ -64,6 +65,8 @@ class ScheduledRide {
     this.wait,
     this.hasNoDriver = false,
     this.route,
+    this.scheduleState,
+    this.driverName,
   });
 
   factory ScheduledRide.fromJson(JsonReader json) {
@@ -96,6 +99,8 @@ class ScheduledRide {
     final airport = json.objectOrNull('airport');
     final scheduledAt = json.time('scheduledFor').toLocal();
     final hourlyMinutes = json.intOrNull('hourlyDurationMin');
+    final scheduleState = ScheduleState.tryFromCode(json.strOrNull('scheduleState'));
+    final driverName = json.objectOrNull('driver')?.strOrNull('firstName')?.trim();
     return ScheduledRide(
       id: json.str('id'),
       kind: ScheduledRideKind.oneTime,
@@ -115,8 +120,13 @@ class ScheduledRide {
       hours: hourlyMinutes == null ? null : hourlyMinutes ~/ Duration.minutesPerHour,
       airport: airport?.timeOrNull('estimatedArrival') == null ? null : ScheduledAirport.fromJson(airport!.raw),
       wait: ScheduledWait.maybeFrom(json.objectOrNull('waiting') ?? json, pickupAt: scheduledAt),
-      hasNoDriver: json.strOrNull('status') == _noDriverStatus || json.boolOr('scheduledDispatchFailed', false),
+      hasNoDriver:
+          json.strOrNull('status') == _noDriverStatus ||
+          json.boolOr('scheduledDispatchFailed', false) ||
+          scheduleState == ScheduleState.noDriverFound,
       route: _routeOf(json),
+      scheduleState: scheduleState,
+      driverName: driverName == null || driverName.isEmpty ? null : driverName,
     );
   }
 
@@ -133,7 +143,7 @@ class ScheduledRide {
   // TODO(board #270): drop the 30 minute reminder lead when scheduled rides send reminder.leadMinutes and reminder.available
   static const Duration reminderLead = Duration(minutes: 30);
 
-  // TODO(board #392): show the driver confirmed states, Book now and change time from the server when the owner brings it back
+  // TODO(board #389): add Book now and change time when POST /rides/{id}/book-now and /reschedule/quote are live (both 404 on staging)
   factory ScheduledRide.fromSeries(JsonReader json) {
     final rule = RepeatRule.fromJson(json.objectOrNull('repeat') ?? json);
     final nextRide = json.timeOrNull('nextRideAt') ?? json.timeOrNull('scheduledFor');
@@ -179,6 +189,9 @@ class ScheduledRide {
   final ScheduledWait? wait;
   final bool hasNoDriver;
   final HistoryRoute? route;
+  // TODO(board #389): scheduleState values are not in config/ride-enums yet; staging only sends booked today
+  final ScheduleState? scheduleState;
+  final String? driverName;
 
   bool get isRepeat => kind == ScheduledRideKind.repeat;
 
@@ -204,6 +217,8 @@ class ScheduledRide {
     wait: wait,
     hasNoDriver: hasNoDriver,
     route: route,
+    scheduleState: scheduleState,
+    driverName: driverName,
   );
 }
 

@@ -64,7 +64,7 @@ class _Details extends StatelessWidget {
       spacing: SangaSpacing.md,
       children: [
         _group(context, fare),
-        if (trip.booking.canManage)
+        if (trip.booking.canManage && trip.canCancel)
           SangaButton.danger(
             label: trip.isDelivery ? 'Cancel delivery' : 'Cancel ride',
             onPressed: () => context.push(TripRoutes.cancelOf(trip.id)),
@@ -110,7 +110,10 @@ class _Details extends StatelessWidget {
               onMessage: () => context.push(TripRoutes.chatOf(trip.id)),
               onShare: () => shareTrip(trip.id, isDelivery: trip.isDelivery),
               onSafety: trip.isDelivery ? () => context.push(SafetyRoutes.centreOf(tripId: trip.id)) : null,
-              onAddStops: trip.canAddStops ? () => context.push(TripRoutes.stopsOf(trip.id)) : null,
+              onAddStops: trip.canEditStops ? () => context.push(TripRoutes.stopsOf(trip.id)) : null,
+              onChangeDestination: trip.canChangeDestination
+                  ? () => context.push(TripRoutes.destinationOf(trip.id))
+                  : null,
               onExtend: trip.canExtend ? () => context.push(TripRoutes.extendOf(trip.id)) : null,
               onReportIssue: trip.isDelivery ? () => context.push(DeliveryLiveRoutes.issueOf(trip.id)) : null,
             ),

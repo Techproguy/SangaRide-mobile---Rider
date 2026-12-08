@@ -11,7 +11,7 @@ import 'package:sanga_ride/view/ride/assist_help_screen.dart';
 import 'package:sanga_ride/view/ride/hourly_hours_screen.dart';
 import 'package:sanga_ride/view/ride/intercity_screen.dart';
 import 'package:sanga_ride/view/ride/repeat_setup_screen.dart';
-import 'package:sanga_ride/view/ride/round_trip_return_screen.dart';
+import 'package:sanga_ride/view/ride/round_trip_wait_screen.dart';
 import 'package:sanga_ride/view/rides/manage_repeat_screen.dart';
 import 'package:sanga_ride/view/rides/scheduled_ride_screen.dart';
 import 'package:sanga_ride/view/rides/scheduled_rides_screen.dart';
@@ -22,7 +22,7 @@ abstract final class BookingRoutes {
   static const String hourlyHours = '/ride/hours';
   static const String assistHelp = '/ride/assist-help';
   static const String repeatSetup = '/ride/repeat';
-  static const String roundTripReturn = '/ride/return';
+  static const String roundTripWait = '/ride/wait';
   static const String scheduledRides = '/rides/scheduled';
   static const String scheduledRide = '/rides/scheduled/:id';
   static const String manageRepeat = '/rides/scheduled/:id/manage';
@@ -85,7 +85,7 @@ abstract final class BookingRoutes {
   };
 
   static String afterTiming(TripType type) => switch (type) {
-    TripType.roundTrip => roundTripReturn,
+    TripType.roundTrip => roundTripWait,
     TripType.delivery => DeliveryRoutes.review,
     TripType.oneWay || TripType.hourly || TripType.intercity || TripType.airport => SangaRoutes.rideReview,
   };
@@ -95,7 +95,7 @@ abstract final class BookingRoutes {
     GoRoute(path: hourlyHours, builder: (context, state) => const HourlyHoursScreen()),
     GoRoute(path: assistHelp, builder: (context, state) => const AssistHelpScreen()),
     GoRoute(path: repeatSetup, builder: (context, state) => const RepeatSetupScreen()),
-    GoRoute(path: roundTripReturn, builder: (context, state) => const RoundTripReturnScreen()),
+    GoRoute(path: roundTripWait, builder: (context, state) => const RoundTripWaitScreen()),
     GoRoute(path: scheduledRides, builder: (context, state) => const ScheduledRidesScreen()),
     GoRoute(
       path: scheduledRide,
