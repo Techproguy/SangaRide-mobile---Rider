@@ -39,7 +39,6 @@ final class EndHereProblem extends EndHereOutcome {
   final bool isFinal;
 }
 
-// Round trip "End here" and hourly "End trip now" (board #392 items 7 and 8).
 class TripProductsController extends GetxController {
   final _api = Get.find<ApiService>();
   final _trip = Get.find<TripController>();

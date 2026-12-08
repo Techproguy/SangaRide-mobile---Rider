@@ -7,7 +7,6 @@ abstract final class ScheduledCopy {
   static const String noDriverMessage = 'No driver was free around pickup time. Book it again and we’ll look once more.';
   static const String bookAgain = 'Book again';
 
-  // Board #389 schedule states. Null keeps today's screen unchanged.
   static String? stateLine(ScheduledRide ride) => switch (ride.scheduleState) {
     ScheduleState.booked => 'Booked. We’ll line up your driver before pickup.',
     ScheduleState.driverConfirmed || ScheduleState.confirmed || ScheduleState.checkedIn =>

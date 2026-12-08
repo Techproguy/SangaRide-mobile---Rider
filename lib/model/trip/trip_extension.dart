@@ -40,7 +40,7 @@ class ExtendQuote {
 }
 
 abstract final class ExtendOptions {
-  // Extensions come in 30-minute blocks (owner decision, 4 Dec); the server refuses anything else.
+  // TODO(board #390): drop the 30-minute step and 240 fallback when booking-rules sends hourly extension rules
   static const int stepMinutes = 30;
   // TODO(board #390): read the booking maximum when booking-rules sends hourly.maxMinutes; hourly-tiers says 720 today
   static const int maxBookingMinutes = 720;
@@ -62,7 +62,6 @@ abstract final class ExtendOptions {
   }
 }
 
-// POST /rides/{id}/round-trip/end-here/quote (board #390 §4.5).
 class EndHereQuote {
   const EndHereQuote({
     required this.id,

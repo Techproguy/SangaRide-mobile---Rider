@@ -1,5 +1,3 @@
-// Ride enum values from GET /config/ride-enums (board #388 §2.1). The server sends lowercase snake_case and, for one
-// release, may still send the old uppercase forms, so every code here is matched without regard to case.
 
 bool sameCode(String? a, String? b) => a != null && b != null && a.trim().toLowerCase() == b.trim().toLowerCase();
 

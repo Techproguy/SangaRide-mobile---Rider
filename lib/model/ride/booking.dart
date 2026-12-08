@@ -35,8 +35,7 @@ class BookingRules {
 class RoundTripWaitRule {
   const RoundTripWaitRule({required this.minMinutes, required this.maxMinutes, required this.stepMinutes});
 
-  // TODO(board #390): drop the built-in 15 to 120 by 15 wait range when booking-rules sends roundTripWait; the
-  // estimate's round_trip_wait_invalid error carries the same values today
+  // TODO(board #390): drop the built-in 15 to 120 by 15 wait range when booking-rules sends roundTripWait
   static const RoundTripWaitRule standard = RoundTripWaitRule(minMinutes: 15, maxMinutes: 120, stepMinutes: 15);
 
   static RoundTripWaitRule? tryFrom(JsonReader? json) {

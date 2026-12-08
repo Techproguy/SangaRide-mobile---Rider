@@ -12,7 +12,6 @@ import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
-// Stops and destination changes: one quote for the whole edit, then the rider confirms it (board #392 item 1).
 class RouteChangeController extends GetxController {
   final _api = Get.find<ApiService>();
   final _trip = Get.find<TripController>();
@@ -267,7 +266,6 @@ class RouteChangeController extends GetxController {
     );
   }
 
-  // Returns true when the screen should close.
   bool resolveFailure({required bool isPrimary}) {
     final current = state;
     if (current is! RouteFailed) return false;

@@ -23,7 +23,6 @@ class QuoteLine {
   final Money amount;
 }
 
-// One quote for the whole route edit, from POST /rides/{id}/route-change/quote (board #388 §8).
 class RouteQuote {
   const RouteQuote({
     required this.id,
@@ -244,7 +243,6 @@ enum RouteChangeFailure {
     'validation_failed',
   };
 
-  // Codes the controller answers by asking for a fresh quote instead of showing a failure.
   static const Set<String> requoteCodes = {'quote_stale', 'quote_invalid'};
 
   static RouteChangeFailure ofCode(String? code) {
@@ -264,7 +262,6 @@ enum RouteChangeFailure {
     };
   }
 
-  // The server's message is shown as-is, except for bare validation errors that would mean nothing to a rider.
   static String? serverMessageOf(Object error) {
     if (error is! ApiException || error.kind != ApiFailureKind.rejected) return null;
     if (error.code?.toLowerCase() == 'validation_failed') return null;

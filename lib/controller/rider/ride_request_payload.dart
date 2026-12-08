@@ -81,7 +81,6 @@ extension RideRequestPayload on RideRequestController {
     };
   }
 
-  // Never books without a server quote: when the price can't be locked this returns null and sets priceLockFailed.
   Future<Map<String, dynamic>?> lockedRequestPayload() async {
     _priceLockFailed = false;
     if (tripType == TripType.delivery && options.isEmpty) await loadOptions();

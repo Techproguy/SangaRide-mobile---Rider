@@ -10,7 +10,6 @@ import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
-// Hourly extensions in 30-minute blocks: quote, rider confirms, then the driver accepts within 60 s (board #392 item 8).
 class ExtendTripController extends GetxController {
   final _api = Get.find<ApiService>();
   final _trip = Get.find<TripController>();

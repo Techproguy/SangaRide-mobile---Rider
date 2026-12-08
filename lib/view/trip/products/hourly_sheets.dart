@@ -23,8 +23,6 @@ Future<bool> showEndHourlySheet(BuildContext context, TripHourly? hourly) async 
   return confirmed ?? false;
 }
 
-// The driver asked to end the booking (hourly_end_requested). The prompt closes by itself when the server's request
-// runs out; nothing changes unless the rider taps End now.
 Future<bool> showHourlyEndRequestSheet(BuildContext context, DateTime expiresAt) async {
   final confirmed = await showSangaSheet<bool>(
     context: context,

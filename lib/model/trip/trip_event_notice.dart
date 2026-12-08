@@ -4,8 +4,6 @@ import 'package:sanga_ride/model/ride/ride_enums.dart';
 import 'package:sanga_ride/model/trip/ride_snapshot.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
-// Ride events from #388 §10, #389 §11 and #390 §8. The envelope is {eventId, type, rideId, rideVersion, actor, ride, data};
-// the socket name is ride:<name> and the push type is ride.<name>.
 class RideEventEnvelope {
   const RideEventEnvelope({required this.name, required this.data, this.eventId, this.actor, this.currency});
 
