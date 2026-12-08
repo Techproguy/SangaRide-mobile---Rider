@@ -14,6 +14,7 @@ abstract final class NotificationRouting {
     final id = notification.action.id;
     return switch (notification.action.route) {
       NotificationRoute.trip when id != null => id == activeTripId ? TripRoutes.tripOf(id) : HistoryRoutes.detailOf(id),
+      NotificationRoute.tripChat when id != null => id == activeTripId ? TripRoutes.chatOf(id) : HistoryRoutes.detailOf(id),
       NotificationRoute.scheduledRide when id != null => BookingRoutes.scheduledRideOf(id),
       NotificationRoute.supportTicket when id != null => SupportRoutes.ticketOf(id),
       NotificationRoute.fareReview when id != null => HistoryRoutes.fareReviewOf(id),

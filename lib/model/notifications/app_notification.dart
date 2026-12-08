@@ -2,6 +2,7 @@ import 'package:sanga_ride_core/sanga_ride_core.dart';
 
 enum NotificationRoute {
   trip('trip'),
+  tripChat('trip_chat'),
   scheduledRide('scheduled_ride'),
   wallet('wallet'),
   supportTicket('support_ticket'),
@@ -49,13 +50,17 @@ class NotificationAction {
       NotificationAction(route: NotificationRoute.fromCode(reader?.strOrNull('route')), id: reader?.strOrNull('id'));
 
   static const String _noDriverFoundType = 'ride.no_driver_found';
+  static const String _messageType = 'ride.message';
   static const String _fareReviewFamily = 'fare_review';
 
-  // TODO(board #414): route each ride notification by its type, with ride.message opening the chat and a new message banner, when the owner brings it back
+  // TODO(board #414): add the in-app new message banner when the rider app has a trip socket to deliver ride:message
   factory NotificationAction.fromData(NotificationKind kind, JsonReader? data, {String? type}) {
     final rideId = data?.strOrNull('rideId') ?? data?.strOrNull('deliveryId');
     if (rideId != null && type == _noDriverFoundType) {
       return NotificationAction(route: NotificationRoute.scheduledRide, id: rideId);
+    }
+    if (rideId != null && type == _messageType) {
+      return NotificationAction(route: NotificationRoute.tripChat, id: rideId);
     }
     if (rideId != null && type?.split('.').first == _fareReviewFamily) {
       return NotificationAction(route: NotificationRoute.fareReview, id: rideId);
