@@ -34,6 +34,19 @@ class _AboutYouStepState extends State<AboutYouStep> {
   String? _birthdayError;
   var _hasAgreed = false;
 
+  late final bool _isEmailProvided = _signUp.prefill?.email != null;
+
+  var _isEmailRevealed = false;
+
+  bool get _showEmail {
+    final hasProblem =
+        _emailError != null ||
+        _signUp.emailError != null ||
+        _signUp.fieldError(RiderSignUpController.emailField) != null;
+    if (hasProblem) _isEmailRevealed = true;
+    return !_isEmailProvided || _isEmailRevealed;
+  }
+
   bool get _canContinue => _email.text.trim().isNotEmpty && _hasAgreed;
 
   @override
@@ -80,28 +93,38 @@ class _AboutYouStepState extends State<AboutYouStep> {
       subtitle: SignUpCopy.aboutYouSubtitle,
       children: [
         Obx(
-          () => SangaTextField(
-            label: SangaAuthCopy.emailAddress,
-            isRequired: true,
-            hintText: SignUpCopy.emailHint,
-            controller: _email,
-            errorText: _emailError ?? _signUp.emailError ?? _signUp.fieldError(RiderSignUpController.emailField),
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            onChanged: (_) {
-              _signUp.clearEmailError();
-              _signUp.clearFieldError(RiderSignUpController.emailField);
-              setState(() => _emailError = null);
-            },
-          ),
+          () => _showEmail
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Obx(
+                      () => SangaTextField(
+                        label: SangaAuthCopy.emailAddress,
+                        isRequired: true,
+                        hintText: SignUpCopy.emailHint,
+                        controller: _email,
+                        errorText:
+                            _emailError ?? _signUp.emailError ?? _signUp.fieldError(RiderSignUpController.emailField),
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
+                        onChanged: (_) {
+                          _signUp.clearEmailError();
+                          _signUp.clearFieldError(RiderSignUpController.emailField);
+                          setState(() => _emailError = null);
+                        },
+                      ),
+                    ),
+                    Obx(
+                      () => SangaReveal(
+                        isVisible: _signUp.emailError != null,
+                        child: SangaTextLink(label: SangaAuthCopy.signInInstead, onPressed: _signInInstead),
+                      ),
+                    ),
+                    const SizedBox(height: SangaSpacing.xl),
+                  ],
+                )
+              : const SizedBox.shrink(),
         ),
-        Obx(
-          () => SangaReveal(
-            isVisible: _signUp.emailError != null,
-            child: SangaTextLink(label: SangaAuthCopy.signInInstead, onPressed: _signInInstead),
-          ),
-        ),
-        const SizedBox(height: SangaSpacing.xl),
         Obx(
           () => SangaBirthdayField(
             minimumAge: ServerConfig.current.minimumRiderAge,

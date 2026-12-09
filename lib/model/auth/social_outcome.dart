@@ -4,9 +4,9 @@ class SocialPrefill {
   const SocialPrefill({this.firstName, this.lastName, this.email, this.signupToken});
 
   factory SocialPrefill.of(SocialCredential credential, SocialSignupRequired reply) => SocialPrefill(
-    firstName: reply.firstName ?? credential.firstName,
-    lastName: reply.lastName ?? credential.lastName,
-    email: reply.email ?? credential.email,
+    firstName: _clean(reply.firstName ?? credential.firstName),
+    lastName: _clean(reply.lastName ?? credential.lastName),
+    email: _clean(reply.email ?? credential.email),
     signupToken: reply.signupToken,
   );
 
@@ -14,6 +14,11 @@ class SocialPrefill {
   final String? lastName;
   final String? email;
   final String? signupToken;
+
+  static String? _clean(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
 }
 
 sealed class SocialOutcome {

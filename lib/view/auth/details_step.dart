@@ -26,6 +26,13 @@ class _SignUpDetailsStepState extends State<SignUpDetailsStep> {
   final _phone = SangaPhoneController();
   var _errors = <_Field, String>{};
 
+  bool _isProvided(String? value, _Field field) =>
+      _signUp.draft == null && value != null && !_errors.containsKey(field);
+
+  bool get _showFirstName => !_isProvided(_signUp.prefill?.firstName, _Field.firstName);
+
+  bool get _showLastName => !_isProvided(_signUp.prefill?.lastName, _Field.lastName);
+
   @override
   void initState() {
     super.initState();
@@ -82,35 +89,39 @@ class _SignUpDetailsStepState extends State<SignUpDetailsStep> {
     return SangaStepPage(
       title: SangaAuthCopy.letsGetStarted,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: SangaSpacing.md,
-          children: [
-            Expanded(
-              child: SangaTextField(
-                label: SangaAuthCopy.firstName,
-                isRequired: true,
-                controller: _firstName,
-                errorText: _errors[_Field.firstName],
-                textCapitalization: TextCapitalization.words,
-                autofillHints: const [AutofillHints.givenName],
-                onChanged: (_) => _clearError(_Field.firstName),
-              ),
-            ),
-            Expanded(
-              child: SangaTextField(
-                label: SangaAuthCopy.lastName,
-                isRequired: true,
-                controller: _lastName,
-                errorText: _errors[_Field.lastName],
-                textCapitalization: TextCapitalization.words,
-                autofillHints: const [AutofillHints.familyName],
-                onChanged: (_) => _clearError(_Field.lastName),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: SangaSpacing.xl),
+        if (_showFirstName || _showLastName) ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: SangaSpacing.md,
+            children: [
+              if (_showFirstName)
+                Expanded(
+                  child: SangaTextField(
+                    label: SangaAuthCopy.firstName,
+                    isRequired: true,
+                    controller: _firstName,
+                    errorText: _errors[_Field.firstName],
+                    textCapitalization: TextCapitalization.words,
+                    autofillHints: const [AutofillHints.givenName],
+                    onChanged: (_) => _clearError(_Field.firstName),
+                  ),
+                ),
+              if (_showLastName)
+                Expanded(
+                  child: SangaTextField(
+                    label: SangaAuthCopy.lastName,
+                    isRequired: true,
+                    controller: _lastName,
+                    errorText: _errors[_Field.lastName],
+                    textCapitalization: TextCapitalization.words,
+                    autofillHints: const [AutofillHints.familyName],
+                    onChanged: (_) => _clearError(_Field.lastName),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: SangaSpacing.xl),
+        ],
         Obx(
           () => SangaPhoneField(
             onRegionChanged: RegionMemory.apply,
