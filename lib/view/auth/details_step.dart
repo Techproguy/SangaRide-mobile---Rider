@@ -26,8 +26,12 @@ class _SignUpDetailsStepState extends State<SignUpDetailsStep> {
   final _phone = SangaPhoneController();
   var _errors = <_Field, String>{};
 
-  bool _isProvided(String? value, _Field field) =>
-      _signUp.draft == null && value != null && !_errors.containsKey(field);
+  final _revealed = <_Field>{};
+
+  bool _isProvided(String? value, _Field field) {
+    if (_errors.containsKey(field)) _revealed.add(field);
+    return _signUp.draft == null && value != null && !_revealed.contains(field);
+  }
 
   bool get _showFirstName => !_isProvided(_signUp.prefill?.firstName, _Field.firstName);
 

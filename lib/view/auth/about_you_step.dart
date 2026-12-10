@@ -52,7 +52,8 @@ class _AboutYouStepState extends State<AboutYouStep> {
   @override
   void initState() {
     super.initState();
-    _email.text = Get.find<UserController>().user?.email ?? _signUp.prefill?.email ?? '';
+    final accountEmail = Get.find<UserController>().user?.email?.trim() ?? '';
+    _email.text = accountEmail.isNotEmpty ? accountEmail : _signUp.prefill?.email ?? '';
     _email.addListener(() => setState(() {}));
   }
 
