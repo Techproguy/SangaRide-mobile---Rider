@@ -8,7 +8,7 @@ The shared packages live in [sanga-ride-building-blocks](https://github.com/Tech
 
 ## Configuration
 
-There is one configuration: the live server (`https://api-staging.sangaride.com`). The host, Maps key and Google client ids are plain constants in the app, so no flags, flavors or config files are needed.
+There is one configuration: the live server (`https://api.sangaride.com`). The host, Maps key and Google client ids are plain constants in the app, so no flags, flavors or config files are needed.
 
 ## Run and build
 
