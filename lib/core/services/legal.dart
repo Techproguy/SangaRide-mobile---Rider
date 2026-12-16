@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/constants.dart';
 import 'package:sanga_ride/core/services/auth_config.dart';
+import 'package:sanga_ride/view/auth/sign_up_copy.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show LegalLinks;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 enum SangaLegal {
   terms,
@@ -18,6 +18,11 @@ enum SangaLegal {
     SangaLegal.guidelines => LegalLinks.current.communityGuidelines,
   };
 
+  String get title => switch (this) {
+    SangaLegal.terms => SignUpCopy.termsOfService.localized,
+    SangaLegal.privacy => SignUpCopy.privacyPolicy.localized,
+    SangaLegal.guidelines => 'Community guidelines'.localized,
+  };
 }
 
 Future<void> openSangaLegal(BuildContext context, SangaLegal document) async {
@@ -27,7 +32,7 @@ Future<void> openSangaLegal(BuildContext context, SangaLegal document) async {
     SangaToast.show(SangaCommonCopy.unreachableTryAgain, tone: SangaToastTone.error);
     return;
   }
-  await launchUrl(Uri.parse(url), mode: LaunchMode.inAppBrowserView);
+  if (context.mounted) await showSangaWebPage(context, title: document.title, url: url);
 }
 
 Widget buildSangaLegalSection(BuildContext context) => SangaLegalSection(
