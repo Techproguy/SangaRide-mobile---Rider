@@ -71,7 +71,7 @@ abstract final class ApiFailureCopy {
   static String _byStatus(ApiException error) => switch (error.statusCode) {
     429 => _rateLimitMessage(error),
     410 => SangaCommonCopy.expiredStartOver,
-    400 || 422 => SangaCommonCopy.detailsDontLookRight,
+    400 || 422 => _firstFieldMessage(error) ?? SangaCommonCopy.detailsDontLookRight,
     _ => SangaCommonCopy.rejectedTryAgain,
   };
 
@@ -82,7 +82,17 @@ abstract final class ApiFailureCopy {
       'email' => AccountProblem.invalidEmail.message,
       'phone' => AccountProblem.invalidPhone.message,
       'firstName' || 'lastName' => AccountProblem.nameRequired.message,
-      _ => SangaCommonCopy.detailsDontLookRight,
+      _ => _firstFieldMessage(error) ?? SangaCommonCopy.detailsDontLookRight,
     };
+  }
+
+  static String? _firstFieldMessage(ApiException error) {
+    final errors = error.data['errors'];
+    if (errors is! List) return null;
+    for (final entry in errors) {
+      final message = entry is Map ? entry['message'] : null;
+      if (message is String && message.isNotEmpty) return message;
+    }
+    return null;
   }
 }
