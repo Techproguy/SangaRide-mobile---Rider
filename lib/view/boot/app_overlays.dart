@@ -54,7 +54,6 @@ class _AppOverlaysState extends State<AppOverlays> {
   Widget build(BuildContext context) {
     return SangaTopOverlayHost(
       content: widget.child,
-      floating: const SizedBox.shrink(),
       reserved: Material(
         type: MaterialType.transparency,
         child: ValueListenableBuilder<String>(
