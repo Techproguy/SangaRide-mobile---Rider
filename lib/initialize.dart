@@ -34,7 +34,6 @@ import 'package:sanga_ride/core/constants.dart';
 import 'package:sanga_ride/core/services/auth_config.dart';
 import 'package:sanga_ride/core/services/rider_config.dart';
 import 'package:sanga_ride/core/services/card_tokenizer.dart';
-import 'package:sanga_ride/core/services/connectivity_service.dart';
 import 'package:sanga_ride/core/services/permission_center.dart';
 import 'package:sanga_ride/core/services/push_binding.dart';
 import 'package:sanga_ride/core/services/realtime.dart';
@@ -85,8 +84,7 @@ Future<void> initializeSanga() async {
   unawaited(AuthConfig.load(api));
   unawaited(AuthConfig.loadServerConfig(api));
   SangaRegion.changes.addListener(() => unawaited(AuthConfig.loadServerConfig(api)));
-  final monitor = _startRuntime(api);
-  Get.put(ConnectivityService(monitor), permanent: true);
+  _startRuntime(api);
   Get.put(SessionRestore(api), permanent: true);
   Get.put(PermissionCenter(), permanent: true);
   Get.put<CardTokenizer>(_createCardTokenizer(), permanent: true);
@@ -120,13 +118,12 @@ Future<void> initializeSanga() async {
   await PushBinding.start();
 }
 
-ConnectionMonitor _startRuntime(ApiService api) {
+void _startRuntime(ApiService api) {
   AppLifecycle.instance.start();
   final monitor = ConnectionMonitor(probe: api.client.probeHealth);
   api.client.outcomes.listen(monitor.report);
   ConnectionMonitor.current = monitor;
   monitor.start();
-  return monitor;
 }
 
 // TODO(board #324): replace the unbound tokenizer, card trip payment fails here, when the server sends a checkout URL or a provider key for POST /rides/{id}/payment

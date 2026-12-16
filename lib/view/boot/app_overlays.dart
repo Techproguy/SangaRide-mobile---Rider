@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sanga_ride/core/router/router.dart';
 import 'package:sanga_ride/core/router/routes.dart';
-import 'package:sanga_ride/core/services/connectivity_service.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/view/boot/live_activities.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -19,7 +18,6 @@ class AppOverlays extends StatefulWidget {
 }
 
 class _AppOverlaysState extends State<AppOverlays> {
-  final _connectivity = Get.find<ConnectivityService>();
   final _restore = Get.find<SessionRestore>();
   final ValueNotifier<String> _path = ValueNotifier(SangaRouter.currentPath);
 
@@ -56,10 +54,7 @@ class _AppOverlaysState extends State<AppOverlays> {
   Widget build(BuildContext context) {
     return SangaTopOverlayHost(
       content: widget.child,
-      floating: Material(
-        type: MaterialType.transparency,
-        child: SangaConnectionBanner(state: _connectivity.bannerState),
-      ),
+      floating: const SizedBox.shrink(),
       reserved: Material(
         type: MaterialType.transparency,
         child: ValueListenableBuilder<String>(
