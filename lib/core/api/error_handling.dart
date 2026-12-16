@@ -2,7 +2,7 @@ import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/core/copy/restriction_copy.dart';
 import 'package:sanga_ride/model/account/account_problem.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
-import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaAuthCopy, SangaCommonCopy;
+import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaAuthCopy, SangaCommonCopy, SangaPlainValidation;
 
 export 'package:sanga_ride_core/sanga_ride_core.dart' show ApiException, ApiFailureKind;
 
@@ -91,7 +91,7 @@ abstract final class ApiFailureCopy {
     if (errors is! List) return null;
     for (final entry in errors) {
       final message = entry is Map ? entry['message'] : null;
-      if (message is String && message.isNotEmpty) return message;
+      if (message is String && message.isNotEmpty) return SangaPlainValidation.of(message);
     }
     return null;
   }

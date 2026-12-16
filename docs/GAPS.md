@@ -39,6 +39,7 @@ Paths are under `lib/` unless they say otherwise. Checked against code and read-
 | #431 | Admin sign-in | No mobile code | Backend |
 | #435 | Admin refund roles | No mobile code | Backend |
 | no issue | Groups: no Active rides, Track live or Scheduled; no group photo or cost centre | `view/groups/widgets/group_rides_tab.dart`, `view/groups/group_create_screen.dart` | Backend endpoints |
+| #520 | Field validation messages come as validator text; the app rewrites two length phrasings into plain words | `../sanga-ride-building-blocks/packages/sanga_ride_ui/lib/src/localization/plain_validation.dart` | Server sends plain validation messages |
 
 ## Closed on the board, TODO still in the app
 
