@@ -41,7 +41,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
     if (state.items.isEmpty) {
       return SangaEmptyMessage(
         isPageBody: true,
-        icon: Icons.assignment_outlined,
+        isCentered: true,
         title: SupportCopy.noReports,
         message: SupportCopy.noReportsMessage,
       );

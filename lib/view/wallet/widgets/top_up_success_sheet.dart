@@ -12,6 +12,7 @@ Future<void> showTopUpSuccessSheet({
   final balance = result.balance;
   final added = WalletFormat.money(result.amount);
   return showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.success,
     title: WalletCopy.moneyAdded,

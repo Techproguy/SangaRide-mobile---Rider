@@ -69,11 +69,12 @@ class _HistoryActionsScreenState extends State<HistoryActionsScreen> {
   Future<void> _block(HistoryDetail detail) async {
     final name = _nameOf(detail);
     final isConfirmed = await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       icon: Icons.block_rounded,
       title: 'Block $name?',
-      message: 'You won’t be matched with $name again. You can unblock them from this screen anytime.',
+      message: 'You won’t be matched again. You can unblock them from this screen anytime.',
       actionLabel: 'Block',
       secondaryLabel: 'Not now',
       isDestructive: true,
@@ -128,13 +129,7 @@ class _HistoryActionsScreenState extends State<HistoryActionsScreen> {
   Widget _actions(BuildContext context, HistoryDetail detail, HistoryDriverAction? driverAction) {
     final actions = HistoryAction.availableFor(detail, tips: _tips.config);
     if (actions.isEmpty) {
-      return SangaEmptyMessage(
-        icon: Icons.check_circle_outline_rounded,
-        title: 'Nothing to do here',
-        message: 'There are no actions for this trip.',
-        actionLabel: 'Go back',
-        onAction: context.pop,
-      );
+      return SangaEmptyMessage(title: 'Nothing to do here', actionLabel: 'Go back', onAction: context.pop);
     }
     return Column(
       spacing: SangaSpacing.md,

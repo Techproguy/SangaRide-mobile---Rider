@@ -101,7 +101,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         children: const [
           SangaEmptyMessage(
             isPageBody: true,
-            icon: Icons.notifications_none_rounded,
+            isCentered: true,
             title: NotificationCopy.allQuiet,
             message: NotificationCopy.allQuietMessage,
           ),

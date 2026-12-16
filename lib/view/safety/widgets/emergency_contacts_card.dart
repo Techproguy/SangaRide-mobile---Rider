@@ -31,7 +31,6 @@ class EmergencyContactsCard extends StatelessWidget {
       children: [
         if (contacts.isEmpty)
           SangaEmptyMessage(
-            icon: Icons.people_outline_rounded,
             title: 'No contacts yet',
             message: 'Add someone you trust to reach in one tap.',
             actionLabel: onAdd == null ? null : 'Add a contact',

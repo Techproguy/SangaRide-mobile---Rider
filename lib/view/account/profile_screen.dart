@@ -53,6 +53,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _logout() async {
     if (_isLoggingOut) return;
     final isConfirmed = await showSangaPromptSheet(
+      isFrosted: true,
       context: context,
       icon: Icons.logout_rounded,
       title: SangaAccountCopy.logOutTitle,

@@ -53,6 +53,7 @@ class _SafetyReportScreenState extends State<SafetyReportScreen> {
       return;
     }
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.success,
       title: 'Report sent',

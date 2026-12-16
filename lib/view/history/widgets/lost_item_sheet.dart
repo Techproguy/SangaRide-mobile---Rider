@@ -11,6 +11,7 @@ enum _LostItemChoice { messageSupport, report }
 
 Future<void> showLostItemSheet(BuildContext context, {required String rideId}) async {
   final choice = await showSangaSheet<_LostItemChoice>(
+    isFrosted: true,
     context: context,
     builder: (sheetContext) => SangaStatusContent(
       status: SangaStatus.question,

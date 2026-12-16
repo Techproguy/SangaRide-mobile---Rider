@@ -28,9 +28,8 @@ class FlightFoundScreen extends StatelessWidget {
         children: [
           if (flight == null)
             SangaEmptyMessage(
-              icon: Icons.flight_outlined,
               title: 'We lost track of your flight',
-              message: 'Go back and check your flight details again.',
+              message: 'Go back and check the details.',
               actionLabel: 'Go back',
               onAction: context.pop,
             )

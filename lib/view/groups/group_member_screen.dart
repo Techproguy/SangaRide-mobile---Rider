@@ -118,6 +118,7 @@ class _MemberMenu extends StatelessWidget {
   Future<void> _changeRole(BuildContext context) async {
     final promote = !_isManager;
     final confirmed = await showSangaPromptSheet(
+      isFrosted: true,
       context: context,
       icon: Icons.shield_outlined,
       title: promote ? GroupCopy.adminPrompt(member) : GroupCopy.demotePrompt(member),
@@ -139,6 +140,7 @@ class _MemberMenu extends StatelessWidget {
 
   Future<void> _remove(BuildContext context) async {
     final confirmed = await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       icon: Icons.person_remove_outlined,

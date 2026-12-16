@@ -72,6 +72,7 @@ class _RideTimingScreenState extends State<RideTimingScreen> {
     if (rules == null || !mounted) return;
     final earliest = BookingClock.now().add(rules.scheduleLeadTime);
     final picked = await showSangaDateTimeSheet(
+      isFrosted: true,
       context: context,
       title: 'Pick up date and time',
       minimumDate: earliest,

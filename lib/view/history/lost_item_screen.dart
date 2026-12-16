@@ -107,6 +107,7 @@ class _LostItemScreenState extends State<LostItemScreen> {
     required String? issueId,
   }) async {
     final wantsCase = await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: status,
       title: title,

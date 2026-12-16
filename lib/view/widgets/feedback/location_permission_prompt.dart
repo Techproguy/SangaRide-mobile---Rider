@@ -19,20 +19,22 @@ abstract final class LocationPermissionPrompt {
         return false;
       case LocationStatus.serviceDisabled:
         final accepted = await showSangaPromptSheet(
+          isFrosted: true,
           context: context,
           icon: Icons.location_off_rounded,
           title: 'Location is off',
-          message: 'Turn on location services so your driver can find you right where you are.',
+          message: 'Turn it on so your driver can find you right where you are.',
           actionLabel: 'Turn on location',
         );
         if (accepted) await LocationService().openLocationSettings();
         return false;
       case LocationStatus.deniedForever:
         final accepted = await showSangaPromptSheet(
+          isFrosted: true,
           context: context,
           icon: Icons.location_disabled_rounded,
           title: 'Location access is off',
-          message: 'Let Sanga Ride use your location in Settings, so pickups start right where you stand.',
+          message: 'Allow it for Sanga Ride in Settings, so pickups start right where you stand.',
           actionLabel: CommonCopy.openSettings,
         );
         if (accepted) await permissions.openSettings();

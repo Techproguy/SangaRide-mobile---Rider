@@ -12,6 +12,7 @@ enum AirportEntry { pickUp, dropOff }
 
 Future<void> openAirportRides(BuildContext context) async {
   final entry = await showSangaOptionSheet<AirportEntry>(
+    isFrosted: true,
     context: context,
     title: 'Airport rides',
     options: const [
@@ -25,7 +26,7 @@ Future<void> openAirportRides(BuildContext context) async {
         value: AirportEntry.dropOff,
         icon: Icons.flight_takeoff_rounded,
         title: 'Take me to the airport',
-        subtitle: 'Pick your airport and book as usual',
+        subtitle: 'Pick one and book as usual',
       ),
     ],
   );

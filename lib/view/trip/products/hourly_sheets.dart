@@ -6,6 +6,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 Future<bool> showEndHourlySheet(BuildContext context, TripHourly? hourly) async {
   final confirmed = await showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     builder: (context) => Column(
       mainAxisSize: MainAxisSize.min,
@@ -25,6 +26,7 @@ Future<bool> showEndHourlySheet(BuildContext context, TripHourly? hourly) async 
 
 Future<bool> showHourlyEndRequestSheet(BuildContext context, DateTime expiresAt) async {
   final confirmed = await showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,

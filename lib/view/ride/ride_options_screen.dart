@@ -72,7 +72,6 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
   Widget _buildOptions(BuildContext context) {
     if (_ride.options.isEmpty) {
       return SangaEmptyMessage(
-        icon: Icons.directions_car_outlined,
         title: 'No rides nearby right now',
         message: 'Drivers come and go fast. Give it a minute and try again.',
         actionLabel: 'Try again',

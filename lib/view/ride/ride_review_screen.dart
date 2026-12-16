@@ -73,6 +73,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
 
   Future<void> _askAboutUnconfirmed(RideRequestController ride) async {
     final tryAgain = await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       icon: Icons.sync_problem_rounded,
@@ -113,10 +114,8 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
           return Column(
             spacing: SangaSpacing.md,
             children: [
-              if (ride.airportBooking case AirportBooking(
-                :final flight?,
-                :final airport,
-              ) when ride.tripType == TripType.airport)
+              if (ride.airportBooking case AirportBooking(:final flight?, :final airport)
+                  when ride.tripType == TripType.airport)
                 FlightSummaryCard(flight: flight, airportName: airport.name),
               RideOptionRouteCard(
                 pickup: ride.pickup,

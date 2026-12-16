@@ -46,6 +46,7 @@ class _FlightTrackingScreenState extends State<FlightTrackingScreen> {
     if (!mounted) return;
     if (problem != null) return SangaToast.show(problem.message, tone: SangaToastTone.error);
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.success,
       title: 'Your driver has been reminded',
@@ -132,7 +133,6 @@ class _FlightTrackingScreenState extends State<FlightTrackingScreen> {
         reason.canRetry
             ? SangaFailureMessage(title: reason.title, message: reason.message, onRetry: _tracking.retry)
             : SangaEmptyMessage(
-                icon: Icons.flight_land_rounded,
                 title: reason.title,
                 message: reason.message,
                 actionLabel: 'Go back',

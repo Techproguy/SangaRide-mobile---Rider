@@ -7,6 +7,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 Future<bool?> showPaymentUnconfirmedSheet({required BuildContext context}) {
   return showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,
@@ -26,6 +27,7 @@ Future<bool?> showPaymentUnconfirmedSheet({required BuildContext context}) {
 
 Future<bool?> showCashWaitingSheet({required BuildContext context, required TripPaymentController controller}) {
   return showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,

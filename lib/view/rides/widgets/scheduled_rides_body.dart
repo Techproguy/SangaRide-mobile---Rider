@@ -56,7 +56,7 @@ class _ScheduledRidesBodyState extends State<ScheduledRidesBody> {
     if (state.rides.isEmpty) {
       return SangaEmptyMessage(
         isPageBody: true,
-        icon: Icons.event_available_rounded,
+        isCentered: true,
         title: 'Nothing scheduled yet',
         message: 'Plan a ride ahead and it will show up here.',
         actionLabel: 'Plan a ride',

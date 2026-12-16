@@ -26,6 +26,7 @@ abstract final class SosLauncher {
     if (sos.isIdle) return;
     _isOpen = true;
     await showSangaSheet<void>(
+      isFrosted: true,
       context: context,
       isDismissible: false,
       enableDrag: false,
@@ -42,10 +43,11 @@ abstract final class SosLauncher {
 
   static Future<void> _confirmEnd(BuildContext context) async {
     final isConfirmed = await showSangaPromptSheet(
+      isFrosted: true,
       context: context,
       icon: Icons.health_and_safety_rounded,
       title: 'End SOS?',
-      message: 'Only end it if you’re safe. We’ll stop alerting and sharing your location.',
+      message: 'Only stop if you’re safe. We’ll stop alerting and sharing your location.',
       actionLabel: 'End SOS',
       dismissLabel: 'Keep SOS on',
     );

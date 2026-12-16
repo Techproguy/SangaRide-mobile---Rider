@@ -129,7 +129,7 @@ abstract final class WalletCopy {
   static const String owedTitle = 'You owe a ride fee';
 
   static String owedMessage(String amount) =>
-      'A cancellation or missed ride fee left your wallet short by $amount. Your next top up pays it off first.';
+      'A cancelled or missed ride left your wallet short by $amount. Your next top up pays it off first.';
 
   static String balanceLabel(WalletScope scope) => scope.isGroup ? 'Group balance' : 'Your balance';
 
@@ -163,9 +163,9 @@ abstract final class WalletCopy {
 
   static String emptyTransactionsMessage(TransactionFilter filter) => switch (filter) {
     TransactionFilter.all => 'Add money and your wallet activity shows up here.',
-    TransactionFilter.topUps => 'Money you add to your wallet shows up here.',
-    TransactionFilter.rides => 'Pay for a ride with your wallet and it shows up here.',
-    TransactionFilter.credits => 'Refunds, bonuses and promo credit land here.',
+    TransactionFilter.topUps => '',
+    TransactionFilter.rides => '',
+    TransactionFilter.credits => '',
   };
 
   static String limitsHint(WalletLimits limits) =>

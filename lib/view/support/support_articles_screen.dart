@@ -97,7 +97,7 @@ class _SupportArticlesScreenState extends State<SupportArticlesScreen> {
     final hasText = _text.isNotEmpty;
     return SangaEmptyMessage(
       isPageBody: true,
-      icon: Icons.search_off_rounded,
+      isCentered: true,
       title: hasText ? SupportCopy.nothingFound(_text) : SupportCopy.noArticles,
       message: hasText ? SupportCopy.tryDifferentWords : SupportCopy.checkBackSoon,
       actionLabel: SupportCopy.contactSupport,

@@ -69,6 +69,7 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
     final tier = _delivery.selectedTier;
     final info = _delivery.selectedTierInfo;
     final keeps = await showSangaPromptSheet(
+      isFrosted: true,
       context: context,
       icon: Icons.sell_outlined,
       title: 'Your price was refreshed',
@@ -93,6 +94,7 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
   Future<void> _handleRejection(MatchFailed state) async {
     final failure = DeliveryFailure.fromCode(state.code);
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: failure == DeliveryFailure.itemProhibited ? SangaStatus.failure : SangaStatus.caution,
       title: failure.title,

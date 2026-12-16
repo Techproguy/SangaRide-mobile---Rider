@@ -41,7 +41,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         if (categories.isEmpty)
           const SangaEmptyMessage(
             isPageBody: true,
-            icon: Icons.notifications_none_rounded,
+            isCentered: true,
             title: NotificationCopy.settingsEmpty,
             message: NotificationCopy.settingsEmptyMessage,
           )

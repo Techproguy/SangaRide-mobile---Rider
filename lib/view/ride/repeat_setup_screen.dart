@@ -65,6 +65,7 @@ class _RepeatSetupScreenState extends State<RepeatSetupScreen> {
     final today = _dateOnly(BookingClock.now());
     final time = _time;
     final picked = await showSangaDateTimeSheet(
+      isFrosted: true,
       context: context,
       title: 'Time of day',
       minimumDate: today,
@@ -81,6 +82,7 @@ class _RepeatSetupScreenState extends State<RepeatSetupScreen> {
     if (rules == null || !mounted) return;
     final today = _dateOnly(BookingClock.now());
     final picked = await showSangaDateSheet(
+      isFrosted: true,
       context: context,
       title: 'Start date',
       initialDate: _start.isBefore(today) ? today : _start,
@@ -96,6 +98,7 @@ class _RepeatSetupScreenState extends State<RepeatSetupScreen> {
 
   Future<void> _pickEnd() async {
     final picked = await showSangaDateSheet(
+      isFrosted: true,
       context: context,
       title: 'End date',
       initialDate: _end ?? _start,

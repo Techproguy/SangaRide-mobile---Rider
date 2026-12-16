@@ -62,6 +62,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
 
   Future<void> _end() async {
     final isConfirmed = await showSangaPromptSheet(
+      isFrosted: true,
       context: context,
       icon: Icons.chat_bubble_outline_rounded,
       title: SupportCopy.endChatTitle,
@@ -129,7 +130,6 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     final isQueued = live.chat.status == ChatStatus.queued;
     return Center(
       child: SangaEmptyMessage(
-        icon: Icons.chat_bubble_outline_rounded,
         title: isQueued ? SupportCopy.hangTight : SupportCopy.sayHi,
         message: isQueued ? SupportCopy.agentJoining : SupportCopy.tellUsWhatsGoingOn,
       ),

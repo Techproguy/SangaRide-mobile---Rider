@@ -7,9 +7,7 @@ abstract final class AssistCopy {
   static const String noteLabel = 'Note (optional)';
   static const String noteHint = 'Anything that helps your driver. Don’t include medical details.';
   static const String scope =
-      'Sanga Assist drivers are trained to help you in and out, store mobility aids and take extra time. '
-      'They don’t lift passengers or give medical care. '
-      'If you need to stay in your wheelchair, Assist isn’t the right ride yet.';
+      'Assist drivers help you in and out and take extra time. They don’t lift passengers or give medical care.';
   static const String consent = 'Share these needs with your driver for this trip.';
   static const String consentNote = 'We only share what your driver needs for this trip.';
   static const String remember = 'Remember for next time';

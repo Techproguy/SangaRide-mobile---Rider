@@ -7,6 +7,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 Future<bool?> showTopUpProcessingSheet({required BuildContext context, required TopUpController controller}) {
   return showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,
@@ -30,6 +31,7 @@ Future<bool?> showTopUpProcessingSheet({required BuildContext context, required 
 
 Future<bool?> showTopUpStillProcessingSheet({required BuildContext context}) {
   return showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,
@@ -55,6 +57,7 @@ Future<bool?> showTopUpStillProcessingSheet({required BuildContext context}) {
 
 Future<bool?> showTopUpUnknownSheet({required BuildContext context}) {
   return showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,

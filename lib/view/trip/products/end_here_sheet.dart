@@ -9,6 +9,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 Future<bool> showEndHereSheet(BuildContext context, String tripId) async {
   final ended = await showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     builder: (_) => _EndHereSheet(tripId: tripId),
   );

@@ -118,7 +118,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
           _form(state)
         else
           const SangaNotice(
-            message: 'You’ve added the most contacts you can. Remove one to add another.',
+            message: 'Contact limit reached. Remove one to add another.',
             tone: SangaTone.neutral,
             icon: Icons.info_outline_rounded,
           ),

@@ -79,6 +79,7 @@ class _HomeLocationStepState extends State<HomeLocationStep> {
     if (!mounted) return;
     if (access.needsSettings) {
       final openSettings = await showSangaPromptSheet(
+        isFrosted: true,
         context: context,
         icon: Icons.location_disabled_rounded,
         title: SignUpCopy.locationOffTitle,
@@ -120,6 +121,7 @@ class _HomeLocationStepState extends State<HomeLocationStep> {
     _isFinishing = true;
     try {
       await showSangaStatusSheet(
+        isFrosted: true,
         context: context,
         status: SangaStatus.success,
         title: SignUpCopy.allSetTitle,

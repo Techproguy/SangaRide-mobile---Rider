@@ -8,6 +8,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 Future<void> showScheduledSuccess(BuildContext context, {required String title, required String message}) async {
   final viewScheduled = !await showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.success,
     title: title,

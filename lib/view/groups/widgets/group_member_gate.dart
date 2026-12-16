@@ -78,7 +78,6 @@ class GroupMemberGate extends StatelessWidget {
             title: title,
             children: [
               SangaEmptyMessage(
-                icon: Icons.person_off_outlined,
                 title: GroupCopy.notInGroupTitle,
                 message: GroupCopy.notInGroupMessage,
                 actionLabel: GroupCopy.back,

@@ -7,7 +7,6 @@ class RideForListBody<T> extends StatelessWidget {
   const RideForListBody({
     super.key,
     required this.state,
-    required this.emptyIcon,
     required this.emptyTitle,
     required this.emptyMessage,
     required this.failedTitle,
@@ -16,7 +15,6 @@ class RideForListBody<T> extends StatelessWidget {
   });
 
   final RideForListState<T> state;
-  final IconData emptyIcon;
   final String emptyTitle;
   final String emptyMessage;
   final String failedTitle;
@@ -33,7 +31,6 @@ class RideForListBody<T> extends StatelessWidget {
         onRetry: onRetry,
       ),
       RideForListLoaded<T>(:final items) when items.isEmpty => SangaEmptyMessage(
-        icon: emptyIcon,
         title: emptyTitle,
         message: emptyMessage,
       ),

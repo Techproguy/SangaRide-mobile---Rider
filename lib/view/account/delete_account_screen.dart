@@ -29,6 +29,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
 
   Future<void> _confirm() async {
     final isConfirmed = await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       icon: Icons.delete_outline_rounded,
@@ -48,6 +49,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final state = _controller.deleteState;
     final deletesAt = state is DeleteScheduled ? state.deletesAt : null;
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.success,
       title: SangaAccountCopy.deletionScheduled,

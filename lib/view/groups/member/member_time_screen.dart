@@ -45,6 +45,7 @@ class _FormState extends State<_Form> {
   Future<String?> _pick(String title, String current) async {
     final (hour, minute) = TimeWindow.decode(current);
     final picked = await showSangaTimeSheet(
+      isFrosted: true,
       context: context,
       title: title,
       initialTime: TimeOfDay(hour: hour, minute: minute),

@@ -28,7 +28,6 @@ class PlaceSearchResults extends StatelessWidget {
         onRetry: search.retry,
       ),
       PlaceSearchStatus.empty => SangaEmptyMessage(
-        icon: Icons.search_off_rounded,
         title: 'No matches for “${search.query}”',
         message: 'Try a street, area or landmark nearby.',
       ),

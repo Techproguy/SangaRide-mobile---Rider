@@ -45,10 +45,11 @@ class _DeliveryIssueStatusScreenState extends State<DeliveryIssueStatusScreen> {
   Future<void> _resolve(DeliveryIssueState state) async {
     if (state is IssueActionNeeded && state.selectedId == 'cancel') {
       final isConfirmed = await showSangaPromptSheet(
+        isFrosted: true,
         context: context,
         icon: Icons.cancel_outlined,
         title: 'Cancel this delivery?',
-        message: 'Your driver will stop and the delivery will end.',
+        message: 'Your driver will stop where they are.',
         actionLabel: 'Cancel delivery',
         dismissLabel: 'Keep it',
       );
@@ -105,9 +106,8 @@ class _DeliveryIssueStatusScreenState extends State<DeliveryIssueStatusScreen> {
         onRetry: problem.canRetry ? () => unawaited(_issue.retry()) : null,
       ),
       IssueIdle() => SangaEmptyMessage(
-        icon: Icons.flag_outlined,
         title: 'No report yet',
-        message: 'You haven’t reported anything on this delivery.',
+        message: 'Anything you flag on this delivery will show up here.',
         actionLabel: CommonCopy.reportIssue,
         onAction: () => context.pushReplacement(DeliveryLiveRoutes.issueOf(widget.tripId)),
       ),

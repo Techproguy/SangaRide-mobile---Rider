@@ -75,7 +75,7 @@ class _GroupApprovalsScreenState extends State<GroupApprovalsScreen> {
     ApprovalsUnavailable() => [
       SangaEmptyMessage(
         isPageBody: true,
-        icon: Icons.lock_outline_rounded,
+        isCentered: true,
         title: GroupCopy.requestsUnavailableTitle,
         message: GroupCopy.requestsUnavailableMessage,
         actionLabel: GroupCopy.back,
@@ -85,7 +85,7 @@ class _GroupApprovalsScreenState extends State<GroupApprovalsScreen> {
     ApprovalsLoaded(:final approvals) when approvals.isEmpty => [
       const SangaEmptyMessage(
         isPageBody: true,
-        icon: Icons.check_circle_outline_rounded,
+        isCentered: true,
         title: GroupCopy.allCaughtUp,
         message: GroupCopy.allCaughtUpMessage,
       ),

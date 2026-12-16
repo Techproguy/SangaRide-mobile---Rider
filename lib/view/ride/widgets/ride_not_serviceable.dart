@@ -10,11 +10,7 @@ class RideNotServiceable extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      child: SangaEmptyMessage(
-        icon: Icons.location_off_outlined,
-        title: 'Sanga isn’t available in your area yet',
-        message: message,
-      ),
+      child: SangaEmptyMessage(title: 'Sanga isn’t available in your area yet', message: message),
     );
   }
 }

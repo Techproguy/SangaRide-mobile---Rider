@@ -20,8 +20,7 @@ abstract final class SignUpCopy {
   static const String noMatches = 'No matches yet. Try a street, area or landmark.';
   static const String skipForNow = 'Skip for now';
   static const String locationOffTitle = 'Location access is off';
-  static const String locationOffMessage =
-      'Let Sanga Ride use your location in Settings, or search for your address instead.';
+  static const String locationOffMessage = 'Allow it for Sanga Ride in Settings, or search for your address instead.';
   static const String turnOnLocationServices = 'Turn on location services to use where you are.';
   static const String allowLocation = 'Allow location access to use where you are.';
   static const String locationNotFound = 'We couldn’t find where you are. Search for your address instead.';

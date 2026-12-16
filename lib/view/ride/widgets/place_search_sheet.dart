@@ -28,6 +28,7 @@ class PlaceSearchSheet extends StatefulWidget {
     LatLng? origin,
   }) {
     return showSangaSheet<Place>(
+      isFrosted: true,
       context: context,
       padding: const EdgeInsets.fromLTRB(SangaSpacing.md, SangaSpacing.md, SangaSpacing.md, 0),
       scrolls: true,

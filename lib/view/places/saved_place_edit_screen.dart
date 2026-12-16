@@ -81,7 +81,6 @@ class _SavedPlaceEditScreenState extends State<SavedPlaceEditScreen> {
     final existing = _existing(book);
     if (!widget.kind.isSlot && existing == null) {
       return SangaEmptyMessage(
-        icon: Icons.location_off_outlined,
         title: 'We can’t find that place',
         message: 'It may already be gone.',
         actionLabel: 'Go back',

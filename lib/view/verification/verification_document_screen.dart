@@ -71,6 +71,7 @@ class _VerificationDocumentScreenState extends State<VerificationDocumentScreen>
       return;
     }
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.pending,
       title: VerificationCopy.underReviewTitle,

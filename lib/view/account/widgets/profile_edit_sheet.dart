@@ -11,6 +11,7 @@ enum ProfileField { name, email, birthday }
 
 Future<void> showProfileEditSheet(BuildContext context, {required ProfileField field, required Account account}) {
   return showSangaSheet<void>(
+    isFrosted: true,
     context: context,
     builder: (context) => _ProfileEditSheet(field: field, account: account),
   );

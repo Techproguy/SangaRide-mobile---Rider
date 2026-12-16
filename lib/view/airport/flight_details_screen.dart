@@ -60,6 +60,7 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
     if (rules == null || !mounted) return;
     final today = _today;
     final picked = await showSangaDateSheet(
+      isFrosted: true,
       context: context,
       title: 'Arrival date',
       initialDate: _airport.draft.arrivalDate ?? today,
@@ -71,6 +72,7 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
 
   Future<void> _pickLandingTime() async {
     final picked = await showSangaTimeSheet(
+      isFrosted: true,
       context: context,
       title: 'Scheduled landing time',
       initialTime: _airport.draft.landingTime ?? const TimeOfDay(hour: 12, minute: 0),

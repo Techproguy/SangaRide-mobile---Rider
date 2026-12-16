@@ -7,6 +7,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 Future<void> showTopUpOtpSheet({required BuildContext context, required TopUpController controller}) {
   return showSangaSheet<void>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,

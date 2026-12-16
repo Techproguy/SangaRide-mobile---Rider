@@ -47,7 +47,7 @@ class PermissionCenter extends GetxService {
     PermissionKind.camera: PermissionPrimer(
       icon: Icons.photo_camera_outlined,
       title: 'Smile for the camera',
-      message: 'We use your camera for your selfie, your ID and package photos.',
+      message: 'We use it for your selfie, your ID and package photos.',
       actionLabel: 'Allow camera',
     ),
     PermissionKind.photos: PermissionPrimer(
@@ -110,6 +110,7 @@ class PermissionCenter extends GetxService {
     if (!_wasPrimed(kind)) {
       final primer = primers[kind]!;
       final accepted = await showSangaPromptSheet(
+        isFrosted: true,
         context: context,
         icon: primer.icon,
         title: primer.title,

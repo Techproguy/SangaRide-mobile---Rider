@@ -19,6 +19,7 @@ Future<Place?> pickSavedPlaceLocation(BuildContext context, {required String hin
 
 Future<bool> confirmRemoveSavedPlace(BuildContext context, SavedPlace saved) async {
   final isConfirmed = await showSangaPromptSheet(
+    isFrosted: true,
     context: context,
     icon: Icons.delete_outline_rounded,
     title: 'Remove ${saved.label}?',

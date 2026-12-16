@@ -19,7 +19,7 @@ abstract final class NotificationCopy {
   static const String permissionOff = 'Notifications are off, so updates only show up here. Turn them on in Settings.';
   static const String markAllRead = 'Mark all as read';
   static const String allQuiet = 'All quiet';
-  static const String allQuietMessage = 'You’re all caught up. New updates will show up here.';
+  static const String allQuietMessage = 'New updates will show up here.';
   static const String loadFailed = 'We couldn’t load your notifications';
 
   static const String settingsTitle = 'Notification settings';

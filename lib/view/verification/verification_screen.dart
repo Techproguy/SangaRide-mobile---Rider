@@ -52,6 +52,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
   Future<void> _celebrate() {
     return showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.success,
       title: VerificationCopy.verifiedTitle,
@@ -63,6 +64,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
   Future<void> _explainRejection(Verification verification) async {
     final reason = verification.actionItems.firstOrNull?.reason?.message;
     final isRetry = await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       title: VerificationCopy.anotherGoTitle,

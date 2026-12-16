@@ -13,11 +13,18 @@ class WalletPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final footer = this.footer;
+    final extendsBehindBar = tabs == null && SangaFrostedBars.isEnabledOf(context);
     return AnnotatedRegion(
       value: SangaSystemUi.onLight,
       child: SangaScrollEdgeListener(
         builder: (context, edges) => Scaffold(
-          appBar: SangaAppBar(title: title, trailing: trailing),
+          extendBodyBehindAppBar: extendsBehindBar,
+          appBar: SangaAppBar(
+            title: title,
+            trailing: trailing,
+            hasDivider: edges.isScrolledUnderTop,
+            isFrostVisible: !extendsBehindBar || edges.isScrolledUnderTop,
+          ),
           body: Column(
             children: [
               ?tabs,

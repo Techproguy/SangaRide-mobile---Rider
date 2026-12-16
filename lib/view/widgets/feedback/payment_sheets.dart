@@ -32,6 +32,7 @@ Future<bool?> showPaymentPendingSheet({
   bool offersEscape = false,
 }) {
   return showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,
@@ -59,6 +60,7 @@ Future<bool?> showPaymentFailureSheet({
   required String secondaryLabel,
 }) {
   return showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,
@@ -77,6 +79,7 @@ Future<bool?> showPaymentFailureSheet({
 
 Future<void> showPaymentPaidSheet({required BuildContext context, required String title, required String message}) {
   return showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.success,
     title: title,

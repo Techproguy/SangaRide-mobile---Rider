@@ -8,6 +8,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sanga_ride/controller/shared/map_controller.dart';
 import 'package:sanga_ride/core/constants.dart';
 import 'package:sanga_ride_maps/sanga_ride_maps.dart';
+import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaMapStyle;
 
 class SangaMap extends StatefulWidget {
   final CameraPosition? initialCameraPosition;
@@ -20,7 +21,7 @@ class SangaMap extends StatefulWidget {
   final ValueChanged<CameraPosition>? onCameraMove;
   final Set<Marker>? extraMarkers;
   final Set<Polyline>? extraPolylines;
-  final String? style;
+  final String style;
   final MapCameraDirector? camera;
   final bool followsUser;
 
@@ -36,7 +37,7 @@ class SangaMap extends StatefulWidget {
     this.onCameraMove,
     this.extraMarkers,
     this.extraPolylines,
-    this.style,
+    this.style = SangaMapStyle.calm,
     this.camera,
     this.followsUser = true,
   });

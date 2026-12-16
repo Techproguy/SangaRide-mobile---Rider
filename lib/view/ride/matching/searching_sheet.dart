@@ -13,6 +13,7 @@ Future<SearchOutcome?> showSearchingSheet(BuildContext context) async {
   searchingSheetOpen.value = true;
   try {
     return await showSangaSheet<SearchOutcome>(
+      isFrosted: true,
       context: context,
       isDismissible: false,
       enableDrag: false,

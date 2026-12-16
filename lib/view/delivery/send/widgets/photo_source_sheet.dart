@@ -8,6 +8,7 @@ Future<PhotoSource?> showPhotoSourceSheet(
   bool allowsFile = false,
 }) {
   return showSangaOptionSheet<PhotoSource>(
+    isFrosted: true,
     context: context,
     title: title,
     options: [

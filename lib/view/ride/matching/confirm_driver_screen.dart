@@ -75,6 +75,7 @@ class _ConfirmDriverScreenState extends State<ConfirmDriverScreen> {
     }
     if (state is! MatchConfirmed) return;
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.success,
       title: _trip.tripType == TripType.delivery ? 'Delivery accepted' : 'Ride accepted',

@@ -8,6 +8,7 @@ enum ApprovalOutcome { carriedOn, cancelled }
 
 Future<ApprovalOutcome?> showApprovalSheet(BuildContext context) {
   return showSangaSheet<ApprovalOutcome>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,

@@ -21,6 +21,7 @@ abstract final class RestrictedActions {
     }
     // TODO(board #290): open a pay-what-you-owe flow when the server serves a card payment for the outstanding balance
     final wantsSupport = await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       title: RestrictionCopy.owedTitle,

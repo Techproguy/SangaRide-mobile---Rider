@@ -48,9 +48,12 @@ class _HistoryFeedState extends State<HistoryFeed> {
     super.dispose();
   }
 
-  EdgeInsets get _padding =>
-      const EdgeInsets.fromLTRB(SangaSpacing.gutter, SangaSpacing.md, SangaSpacing.gutter, SangaSpacing.xl)
-          .withBottomInset(context);
+  EdgeInsets get _padding => const EdgeInsets.fromLTRB(
+    SangaSpacing.gutter,
+    SangaSpacing.md,
+    SangaSpacing.gutter,
+    SangaSpacing.xl,
+  ).withBottomInset(context);
 
   bool _onScroll(ScrollNotification notification) {
     final state = _history.feed(widget.status);
@@ -109,7 +112,7 @@ class _HistoryFeedState extends State<HistoryFeed> {
     return switch (widget.status) {
       HistoryStatus.completed || HistoryStatus.unknown => SangaEmptyMessage(
         isPageBody: true,
-        icon: Icons.history_rounded,
+        isCentered: true,
         title: 'No trips yet',
         message: 'Your finished rides and deliveries will show up here.',
         actionLabel: 'Book a ride',
@@ -117,9 +120,9 @@ class _HistoryFeedState extends State<HistoryFeed> {
       ),
       HistoryStatus.cancelled => const SangaEmptyMessage(
         isPageBody: true,
-        icon: Icons.event_busy_rounded,
+        isCentered: true,
         title: 'Nothing cancelled',
-        message: 'Trips you or your driver cancel will show up here.',
+        message: 'Trips that get called off will show up here.',
       ),
     };
   }
@@ -128,15 +131,15 @@ class _HistoryFeedState extends State<HistoryFeed> {
     return switch (widget.status) {
       HistoryStatus.completed || HistoryStatus.unknown => const SangaEmptyMessage(
         isPageBody: true,
-        icon: Icons.history_rounded,
+        isCentered: true,
         title: 'No group rides yet',
-        message: 'Rides booked for the group or paid from its wallet show up here.',
+        message: 'Anything booked or paid from the wallet shows up here.',
       ),
       HistoryStatus.cancelled => const SangaEmptyMessage(
         isPageBody: true,
-        icon: Icons.event_busy_rounded,
+        isCentered: true,
         title: 'Nothing cancelled',
-        message: 'Group rides that get cancelled show up here.',
+        message: 'Anything the group calls off shows up here.',
       ),
     };
   }

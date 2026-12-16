@@ -41,6 +41,7 @@ class _IntercityScreenState extends State<IntercityScreen> {
   Future<void> _pickDeparture(IntercityCatalog catalog) async {
     final earliest = BookingClock.now().add(catalog.departureLead);
     final picked = await showSangaDateTimeSheet(
+      isFrosted: true,
       context: context,
       title: 'Departure date and time',
       minimumDate: earliest,
@@ -92,7 +93,7 @@ class _IntercityScreenState extends State<IntercityScreen> {
     if (catalog.cities.isEmpty) {
       return SangaEmptyMessage(
         isPageBody: true,
-        icon: Icons.route_rounded,
+        isCentered: true,
         title: 'Intercity isn’t open yet',
         message: 'You can still get there with a one way or hourly ride.',
         actionLabel: 'Choose another trip',

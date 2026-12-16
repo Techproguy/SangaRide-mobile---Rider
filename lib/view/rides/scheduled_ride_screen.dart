@@ -75,7 +75,6 @@ class _ScheduledRideScreenState extends State<ScheduledRideScreen> {
               builder: (context) => switch (_ride) {
                 final shown? => _body(context, shown),
                 null => SangaEmptyMessage(
-                  icon: Icons.event_busy_rounded,
                   title: 'We can’t find that ride',
                   message: 'It may already be gone.',
                   actionLabel: 'Go back',
@@ -155,7 +154,7 @@ class _ScheduledRideScreenState extends State<ScheduledRideScreen> {
           SangaSafetyChannelRow(
             icon: Icons.flight_rounded,
             title: 'Flight tracking',
-            subtitle: 'See your flight’s current timeline',
+            subtitle: 'See the live timeline',
             onTap: () => context.push(BookingRoutes.flightTrackingOf(ride.id)),
           ),
       ],

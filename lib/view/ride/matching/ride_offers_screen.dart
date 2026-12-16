@@ -66,6 +66,7 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
   Future<void> _leave() async {
     if (!_match.isLive) return _close();
     final shouldStop = await showSangaPromptSheet(
+      isFrosted: true,
       context: context,
       icon: Icons.close_rounded,
       title: 'Stop looking?',
@@ -95,7 +96,10 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
     return SangaBackScope(
       canPop: false,
       onBack: _leave,
-      child: SangaPageLayout(title: 'Available drivers', onBack: _leave, children: [
+      child: SangaPageLayout(
+        title: 'Available drivers',
+        onBack: _leave,
+        children: [
           ValueListenableBuilder<bool>(
             valueListenable: searchingSheetOpen,
             builder: (context, isSheetOpen, _) => Obx(() => _body(context, isSheetOpen: isSheetOpen)),
@@ -132,12 +136,10 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
         ),
       ),
       MatchAwaitingApproval() => const SangaEmptyMessage(
-        icon: Icons.hourglass_top_rounded,
         title: 'Waiting for approval',
         message: 'An admin has to say yes before this ride goes out. We’ll carry on the moment they do.',
       ),
       MatchNoDriver() => SangaEmptyMessage(
-        icon: Icons.directions_car_outlined,
         title: MatchFailure.noDriverFound.title,
         message: MatchFailure.noDriverFound.message,
         actionLabel: SangaCommonCopy.backToHome,
@@ -150,7 +152,6 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
         onRetry: _match.recheck,
       ),
       MatchCancelled() || MatchIdle() || MatchBlocked() || MatchScheduled() || MatchConfirmed() => SangaEmptyMessage(
-        icon: Icons.event_busy_rounded,
         title: 'This request has ended',
         message: 'Start a new one whenever you’re ready.',
         actionLabel: SangaCommonCopy.backToHome,
@@ -162,7 +163,6 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
   Widget _buildOffers(BuildContext context, MatchBrowsing state) {
     if (state.rows.isEmpty) {
       return SangaEmptyMessage(
-        icon: Icons.person_search_rounded,
         title: 'No more offers yet',
         message: 'Want us to keep looking? We’ll send your request out again.',
         actionLabel: 'Keep searching',

@@ -23,6 +23,7 @@ class _PassengerOtpScreenState extends State<PassengerOtpScreen> {
     final state = _flow.passengerState;
     if (state is! PassengerVerified) return verified;
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.success,
       title: WhoForCopy.passengerConfirmed,

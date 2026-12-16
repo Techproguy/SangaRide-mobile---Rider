@@ -7,6 +7,7 @@ Future<bool> showCancelScheduledSheet({
   required String whenLabel,
 }) async {
   final confirmed = await showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     builder: (context) => Column(
       mainAxisSize: MainAxisSize.min,

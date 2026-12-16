@@ -43,7 +43,6 @@ class RecentTransactionsSection extends StatelessWidget {
             onRetry: onRetry,
           ),
           RecentLoaded(:final entries) when entries.isEmpty => SangaEmptyMessage(
-            icon: Icons.history_rounded,
             title: WalletCopy.noTransactionsYet,
             message: WalletCopy.emptyHistoryMessage(scope),
             actionLabel: onAddMoney == null ? null : WalletCopy.addMoney,

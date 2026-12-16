@@ -5,6 +5,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 Future<bool> showCancelConfirmSheet(BuildContext context, CancelCopy copy) async {
   final confirmed = await showSangaSheet<bool>(
+    isFrosted: true,
     context: context,
     builder: (sheet) => SangaStatusContent(
       status: SangaStatus.caution,
@@ -19,6 +20,7 @@ Future<bool> showCancelConfirmSheet(BuildContext context, CancelCopy copy) async
 
 Future<void> showCancelledSheet(BuildContext context, CancelOutcome outcome, CancelCopy copy) {
   return showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.success,
     title: copy.doneTitle,
@@ -29,6 +31,7 @@ Future<void> showCancelledSheet(BuildContext context, CancelOutcome outcome, Can
 
 Future<bool> showCancelFailureSheet(BuildContext context, CancelFailure failure) {
   return showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: failure.isStale || failure == CancelFailure.outcomeUnknown ? SangaStatus.caution : SangaStatus.failure,
     title: failure.title,
@@ -40,6 +43,7 @@ Future<bool> showCancelFailureSheet(BuildContext context, CancelFailure failure)
 
 Future<void> showCancelSettledSheet(BuildContext context, CancelSettled settled) {
   return showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: settled.isCancelled ? SangaStatus.success : SangaStatus.caution,
     title: settled.failure.title,

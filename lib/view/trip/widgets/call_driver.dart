@@ -18,6 +18,7 @@ Future<void> callDriver(BuildContext context, {required String firstName, VoidCa
   final navigator = Navigator.of(context);
   var isSheetOpen = true;
   final sheet = showSangaSheet<void>(
+    isFrosted: true,
     context: context,
     isDismissible: false,
     enableDrag: false,
@@ -73,6 +74,7 @@ Future<void> _offerMessage(
     return;
   }
   final wantsMessage = await showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.failure,
     icon: Icons.phone_disabled_rounded,

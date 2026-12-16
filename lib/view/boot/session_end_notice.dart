@@ -17,11 +17,11 @@ class SessionEndNotice {
     ),
     SessionEndReason.suspended: SessionEndNotice(
       title: 'Account paused',
-      message: 'Your account is paused. Our team will reach out.',
+      message: 'Our team will reach out.',
     ),
     SessionEndReason.otherDevice: SessionEndNotice(
       title: 'Signed out',
-      message: 'You signed in on another phone, so we signed you out here.',
+      message: 'Your account is open on another phone.',
     ),
   };
 }
@@ -39,6 +39,7 @@ abstract final class SessionEndPresenter {
     final context = navigatorKey.currentState?.overlay?.context;
     if (context == null || !context.mounted) return;
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       title: notice.title,

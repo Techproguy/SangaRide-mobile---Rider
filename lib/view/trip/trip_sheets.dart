@@ -12,6 +12,7 @@ extension _TripSheets on _TripScreenState {
     _closeSheet();
     if (!mounted) return;
     await showSangaSheet<void>(
+      isFrosted: true,
       context: context,
       isDismissible: isDismissible,
       enableDrag: isDismissible,
@@ -106,7 +107,7 @@ extension _TripSheets on _TripScreenState {
         child: SangaStatusContent(
           status: SangaStatus.success,
           title: 'Package picked up',
-          message: 'Your driver has your package. Make your payment and they’ll be on their way.',
+          message: 'Make your payment and your driver will be on their way.',
           action: SangaButton.primary(label: 'Make payment', onPressed: _makePayment),
         ),
       ),

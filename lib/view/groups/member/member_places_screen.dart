@@ -76,11 +76,7 @@ class _FormState extends State<_Form> {
         Text(GroupCopy.placesLead(name), style: SangaTextStyles.body),
         SangaButton.outline(label: GroupCopy.addPlace, onPressed: _places.length >= maxPlaces ? null : _add),
         if (_places.isEmpty)
-          SangaEmptyMessage(
-            icon: Icons.location_on_outlined,
-            title: GroupCopy.anywhereGoes,
-            message: GroupCopy.noPlacesYet(name),
-          )
+          SangaEmptyMessage(title: GroupCopy.anywhereGoes, message: GroupCopy.noPlacesYet(name))
         else
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

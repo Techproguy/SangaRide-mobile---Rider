@@ -43,6 +43,7 @@ class _VerifyOtpStepState extends State<VerifyOtpStep> {
 
   Future<void> _leaveDriverAccount() async {
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       title: SignUpCopy.driverAccount,

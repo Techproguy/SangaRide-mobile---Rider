@@ -79,8 +79,7 @@ abstract final class GroupCopy {
   static const String inviteDeclined = 'Invite declined';
   static const String requestsLoadFailed = 'We couldn’t load the requests';
   static const String requestsUnavailableTitle = 'No longer available';
-  static const String requestsUnavailableMessage =
-      'You can’t see these requests any more. Your role in the group may have changed.';
+  static const String requestsUnavailableMessage = 'Your role in the group may have changed.';
   static const String allCaughtUp = 'All caught up';
   static const String allCaughtUpMessage = 'When a ride goes past someone’s limit, it lands here for your OK.';
   static const String rideRequests = 'Ride requests';
@@ -150,7 +149,7 @@ abstract final class GroupCopy {
   static String placesLead(String firstName) =>
       'When there are places on this list, $firstName’s rides have to start or end at one of them.';
 
-  static String noPlacesYet(String firstName) => 'No places yet, so $firstName can ride to and from anywhere.';
+  static String noPlacesYet(String firstName) => 'No places set yet, so there is no limit on where $firstName goes.';
 
   static String removePlace(String label) => 'Remove $label';
 
@@ -201,7 +200,7 @@ abstract final class GroupCopy {
   static String _capitalised(String text) => text.isEmpty ? text : '${text[0].toUpperCase()}${text.substring(1)}';
 
   static String walletLockedMessage(GroupKind kind) =>
-      'Ask your ${kind == GroupKind.family ? 'family' : 'team'} admin if you need to pay from it.';
+      'Ask whoever runs your ${kind == GroupKind.family ? 'family' : 'team'} if you need to pay from it.';
 
   static String inviteLine(GroupInvite invite, {DateTime? now}) {
     final days = invite.expiresAt.difference(now ?? DateTime.now()).inDays;
@@ -338,7 +337,7 @@ abstract final class GroupCopy {
       member.isInvited ? 'Cancel the invite' : 'Remove ${member.firstName}';
 
   static String removeMessage(GroupMember member, String groupName) => member.isInvited
-      ? 'They won’t be able to join $groupName with this invite. You can send a new one any time.'
+      ? 'They won’t be able to join $groupName with it. You can send a new one any time.'
       : '${_capitalised(member.firstName)} will lose access to $groupName and its wallet. Their Sanga account stays.';
 
   static String removeAction(GroupMember member) => member.isInvited ? 'Cancel invite' : 'Remove';
@@ -351,7 +350,7 @@ abstract final class GroupCopy {
   static String demotePrompt(GroupMember member) => 'Make ${member.firstName} a member';
 
   static String demoteMessage(GroupMember member) =>
-      '${_capitalised(member.firstName)} won’t be able to manage the group any more. They stay in it as a regular member.';
+      '${_capitalised(member.firstName)} won’t be able to manage the group any more. They keep their place in it.';
 
   static String leaveTitle(GroupKind kind) => switch (kind) {
     GroupKind.family => 'Leave family group',
@@ -371,7 +370,8 @@ abstract final class GroupCopy {
     return {status, member.relation}.where((part) => part.isNotEmpty).join(' · ');
   }
 
-  static String approvalsTitle(int count) => '${SangaPlural.count(count, 'ride')} ${count == 1 ? 'needs' : 'need'} your OK';
+  static String approvalsTitle(int count) =>
+      '${SangaPlural.count(count, 'ride')} ${count == 1 ? 'needs' : 'need'} your OK';
 
   static String approvalsSubtitle(List<GroupApproval> approvals) {
     if (approvals.isEmpty) return '';

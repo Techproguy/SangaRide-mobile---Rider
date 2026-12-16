@@ -74,6 +74,7 @@ class _GroupScreenState extends State<GroupScreen> with SingleTickerProviderStat
 
   Future<void> _leave(GroupDetail detail) async {
     final confirmed = await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       icon: Icons.door_back_door_outlined,
@@ -108,11 +109,7 @@ class _GroupScreenState extends State<GroupScreen> with SingleTickerProviderStat
     ),
     GroupTab.wallet when !detail.canManage && !(_group.me?.permissions.useGroupWallet ?? true) => Padding(
       padding: const EdgeInsets.fromLTRB(SangaSpacing.gutter, SangaSpacing.xxl, SangaSpacing.gutter, 0),
-      child: SangaEmptyMessage(
-        icon: Icons.lock_outline_rounded,
-        title: GroupCopy.walletLockedTitle,
-        message: GroupCopy.walletLockedMessage(detail.kind),
-      ),
+      child: SangaEmptyMessage(title: GroupCopy.walletLockedTitle, message: GroupCopy.walletLockedMessage(detail.kind)),
     ),
     GroupTab.wallet => WalletBody(scope: WalletScope.group(detail.id), canTopUp: detail.canManage),
     GroupTab.rides => GroupRidesTab(detail: detail),

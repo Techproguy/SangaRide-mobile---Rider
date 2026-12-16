@@ -26,6 +26,7 @@ Future<void> openSupportChat(BuildContext context, {String? ticketId, String? tr
 Future<void> showSupportChatUnavailable(BuildContext context, SupportContact contact) async {
   final phone = contact.phone;
   final wantsCall = await showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.caution,
     icon: Icons.chat_bubble_outline_rounded,

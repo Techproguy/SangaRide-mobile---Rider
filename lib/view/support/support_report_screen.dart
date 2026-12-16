@@ -47,6 +47,7 @@ class _SupportReportScreenState extends State<SupportReportScreen> {
     final ticket = await _controller.submit(note: _note.text);
     if (ticket == null || !mounted) return;
     final isTracking = await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.success,
       title: SupportCopy.reportSent,

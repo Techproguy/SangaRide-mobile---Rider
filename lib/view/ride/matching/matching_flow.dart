@@ -97,6 +97,7 @@ void _announceCancelled(RideMatchController match) {
 Future<void> _showBlocked(BuildContext context, MatchBlocked blocked, {required bool replacingOffers}) async {
   if (!blocked.block.offersPersonalRide) return _showCaution(context, blocked.block.title, blocked.message);
   final bookPersonally = await showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.caution,
     title: blocked.block.title,
@@ -112,6 +113,7 @@ Future<void> _showBlocked(BuildContext context, MatchBlocked blocked, {required 
 
 Future<void> _showCaution(BuildContext context, String title, String message) async {
   final stay = await showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.caution,
     title: title,
@@ -124,6 +126,7 @@ Future<void> _showCaution(BuildContext context, String title, String message) as
 
 Future<void> _showWalletTooLow(BuildContext context) async {
   final shouldTopUp = await showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.caution,
     icon: Icons.account_balance_wallet_outlined,
@@ -144,6 +147,7 @@ Future<void> _showQuoteChanged(BuildContext context, RideRequestController trip)
   await trip.refreshQuote();
   if (!context.mounted) return;
   await showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.caution,
     icon: Icons.sell_outlined,
@@ -169,6 +173,7 @@ Future<void> _showOfferOutOfRange(
       ? null
       : 'Offer between ${minimum.format()} and ${maximum.format()}.';
   await showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: SangaStatus.caution,
     icon: Icons.sell_outlined,
@@ -183,6 +188,7 @@ Future<void> _showFailure(BuildContext context, MatchFailure reason, {required b
   final checksAgain = reason == MatchFailure.connectionLost || reason == MatchFailure.unconfirmed;
   if (reason == MatchFailure.tripLost) {
     await showSangaStatusSheet(
+      isFrosted: true,
       context: context,
       status: SangaStatus.caution,
       title: reason.title,
@@ -197,6 +203,7 @@ Future<void> _showFailure(BuildContext context, MatchFailure reason, {required b
     return _showCaution(context, reason.title, reason.message);
   }
   final shouldRetry = await showSangaStatusSheet(
+    isFrosted: true,
     context: context,
     status: switch (reason) {
       MatchFailure.noDriverFound || MatchFailure.serverTrouble || MatchFailure.couldNotStart => SangaStatus.failure,
