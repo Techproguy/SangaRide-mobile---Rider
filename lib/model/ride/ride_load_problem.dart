@@ -16,6 +16,7 @@ enum RideLoadProblem {
   intercityUnavailable(IntercityCopy.unavailable),
   sameCity(IntercityCopy.sameCity),
   serviceUnavailable(RideClassCopy.unavailable),
+  placesUnavailable('We can’t look up places right now. Try again in a little while.'),
   unknown(SangaCommonCopy.serverTrouble);
 
   const RideLoadProblem(this.message);

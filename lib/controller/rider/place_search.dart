@@ -78,7 +78,7 @@ class PlaceSearch extends ChangeNotifier {
       log('place search failed: $e');
       if (request != _request) return;
       _results = const [];
-      _problem = _isConnectivity(e) ? RideLoadProblem.connection : RideLoadProblem.unknown;
+      _problem = _isConnectivity(e) ? RideLoadProblem.connection : RideLoadProblem.placesUnavailable;
       _status = PlaceSearchStatus.failed;
     }
     notifyListeners();
