@@ -12,5 +12,6 @@ class SangaStorageKeys {
 class SangaMapsKeys {
   SangaMapsKeys._();
 
+  // TODO(board #611): use the Android Maps key on Android, here and in build.gradle.kts, when it allows the Play and upload SHA-1s
   static const String key = 'AIzaSyC6xmUBqo4PtfIKf2iGfX3jnBqfnFXNg3o';
 }

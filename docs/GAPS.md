@@ -31,7 +31,7 @@ Paths are under `lib/` unless they say otherwise. Checked against code and read-
 | #418 | Lost item built without photos or masked call. No marketing consent or policy re-consent | `model/history/lost_item.dart`, `view/history/lost_item_screen.dart`, `view/history/widgets/lost_item_sheet.dart`, `view/auth/about_you_step.dart`, `view/notifications/notification_settings_screen.dart`, `core/services/session_restore.dart` | Server shapes, `GET /me/policies`, owner brings it back |
 | #428 | Receipts and history handle a missing drop-off; live trip models still require one | `model/trip/trip.dart` | Backend confirms which rides send null |
 | #43 | Start here page: docs guide | No mobile code | Reference, stays open |
-| #255 | Android Maps key in Google console | No mobile code | Owner console step (SHA-1s) |
+| #611 | Android ships the iOS Maps key, so place search is refused on Android (was #255) | `lib/core/storage_keys.dart`, `android/app/build.gradle.kts` | Android Maps key with the Play and upload SHA-1s, then a new Android build |
 | #352 | DNS and email: SOS, trip and recipient links do not open. The apps take links from the server | No mobile code | Owner DNS step |
 | #364 | Admin: emergency numbers. The apps already read `emergencyNumbers` (see #344) | No mobile code | Admin console |
 | #387 | Admin console work | No mobile code | Backend |
