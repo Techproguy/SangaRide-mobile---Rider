@@ -13,6 +13,7 @@ import 'package:sanga_ride/view/ride/widgets/booking_picker_field.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
+import 'package:sanga_ride/view/widgets/layout/ride_form_lock.dart';
 
 class FlightDetailsScreen extends StatefulWidget {
   const FlightDetailsScreen({super.key});
@@ -162,51 +163,54 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
     final draft = _airport.draft;
     final arrival = draft.arrivalDate;
     final lookup = _airport.lookup;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: SangaSpacing.lg,
-      children: [
-        SangaSelectField<Airline>(
-          label: 'Airline',
-          icon: Icons.flight_rounded,
-          value: draft.airline,
-          options: [for (final airline in catalog.airlines) SangaSelectOption(airline, airline.name)],
-          onChanged: _airport.selectAirline,
-        ),
-        SangaTextField(
-          label: 'Flight number',
-          hintText: 'e.g. 75',
-          controller: _number,
-          focusNode: _numberFocus,
-          errorText: _numberError(draft),
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.done,
-          inputFormatters: const [FlightNumberFormatter()],
-          onChanged: _airport.setNumberText,
-          onSubmitted: (_) => FocusScope.of(context).unfocus(),
-          prefix: switch (draft.airline) {
-            final airline? => Padding(
-              padding: const EdgeInsets.only(left: SangaTextField.inset),
-              child: Text(airline.code, style: SangaTextStyles.input.copyWith(color: SangaColors.textMuted)),
-            ),
-            null => null,
-          },
-          trailing: const Icon(Icons.confirmation_number_outlined, color: SangaColors.textMuted),
-        ),
-        BookingPickerField(
-          label: 'Arrival date',
-          icon: Icons.calendar_today_outlined,
-          value: arrival == null ? null : formatRideDate(arrival),
-          onTap: _pickDate,
-        ),
-        if (draft.isManualEntry)
-          ..._manualFields(draft)
-        else if (lookup is FlightLookupFailed) ...[
-          SangaNotice(message: lookup.message, icon: Icons.flight_rounded),
-          if (lookup.problem.offersManualEntry)
-            SangaButton.outline(label: 'Enter flight details yourself', onPressed: _airport.startManualEntry),
+    return RideFormLock(
+      isLocked: lookup is FlightSearching,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SangaSpacing.lg,
+        children: [
+          SangaSelectField<Airline>(
+            label: 'Airline',
+            icon: Icons.flight_rounded,
+            value: draft.airline,
+            options: [for (final airline in catalog.airlines) SangaSelectOption(airline, airline.name)],
+            onChanged: _airport.selectAirline,
+          ),
+          SangaTextField(
+            label: 'Flight number',
+            hintText: 'e.g. 75',
+            controller: _number,
+            focusNode: _numberFocus,
+            errorText: _numberError(draft),
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.done,
+            inputFormatters: const [FlightNumberFormatter()],
+            onChanged: _airport.setNumberText,
+            onSubmitted: (_) => FocusScope.of(context).unfocus(),
+            prefix: switch (draft.airline) {
+              final airline? => Padding(
+                padding: const EdgeInsets.only(left: SangaTextField.inset),
+                child: Text(airline.code, style: SangaTextStyles.input.copyWith(color: SangaColors.textMuted)),
+              ),
+              null => null,
+            },
+            trailing: const Icon(Icons.confirmation_number_outlined, color: SangaColors.textMuted),
+          ),
+          BookingPickerField(
+            label: 'Arrival date',
+            icon: Icons.calendar_today_outlined,
+            value: arrival == null ? null : formatRideDate(arrival),
+            onTap: _pickDate,
+          ),
+          if (draft.isManualEntry)
+            ..._manualFields(draft)
+          else if (lookup is FlightLookupFailed) ...[
+            SangaNotice(message: lookup.message, icon: Icons.flight_rounded),
+            if (lookup.problem.offersManualEntry)
+              SangaButton.outline(label: 'Enter flight details yourself', onPressed: _airport.startManualEntry),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
