@@ -12,6 +12,7 @@ import 'package:sanga_ride/view/delivery/send/widgets/photo_source_sheet.dart';
 import 'package:sanga_ride/view/verification/verification_copy.dart';
 import 'package:sanga_ride/view/verification/widgets/document_slot.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
+import 'package:sanga_ride/view/widgets/layout/ride_form_lock.dart';
 
 class VerificationDocumentScreen extends StatefulWidget {
   const VerificationDocumentScreen({super.key});
@@ -162,7 +163,12 @@ class _VerificationDocumentScreenState extends State<VerificationDocumentScreen>
           isLoading: draft.isSubmitting,
           onPressed: draft.isReady ? _submit : null,
         ),
-        children: [..._children(draft)],
+        children: [
+          RideFormLock(
+            isLocked: draft.isSubmitting,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _children(draft)),
+          ),
+        ],
       );
     });
   }

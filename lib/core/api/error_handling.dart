@@ -19,6 +19,7 @@ abstract final class ApiFailureCopy {
   static const String server = SangaCommonCopy.serverTrouble;
   static const String accountClosed = 'Your account is closed.';
   static const String unexpectedReply = 'We got a reply we could not read. Try again in a moment.';
+  static const String notAllowed = 'Your account can’t open this right now. If that seems wrong, contact support.';
 
   static String? toastFor(ApiException error, {required bool isAuthPath}) {
     return switch (error.kind) {
@@ -33,11 +34,22 @@ abstract final class ApiFailureCopy {
   }
 
   static String? _rejection(ApiException error, {required bool isAuthPath}) {
-    final isSilent = error.statusCode == 403 && !isAuthPath;
-    if (isSilent || (error.message.isEmpty && error.code == null)) return null;
+    if (error.statusCode == 403 && error.code == null && _isFrameworkText(error.message)) return notAllowed;
+    if (error.message.isEmpty && error.code == null) return null;
     if (error.isNotFound) return SangaCommonCopy.notFound;
     return rejectionMessage(error);
   }
+
+  /// A refusal says why when the server wrote the reason for people; the framework's bare default doesn't.
+  static bool _isFrameworkText(String message) => _frameworkRefusals.contains(message.trim().toLowerCase());
+
+  static const Set<String> _frameworkRefusals = {
+    '',
+    'forbidden',
+    'forbidden resource',
+    'access denied',
+    'unauthorized',
+  };
 
   static String rejectionMessage(ApiException error) {
     final conflict = AccountProblem.conflictOf(error);
