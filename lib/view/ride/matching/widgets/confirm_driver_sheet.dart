@@ -49,7 +49,9 @@ class ConfirmDriverSheet extends StatelessWidget {
                 endsAt: hold.holdExpiresAt,
                 onFinished: onExpired,
                 builder: (context, remaining) => SangaButton.primary(
-                  label: 'Confirm driver (${remaining.minutesAndSeconds})',
+                  label: remaining > Duration.zero
+                      ? 'Confirm driver (${remaining.minutesAndSeconds})'
+                      : 'Confirm driver',
                   isLoading: isConfirming,
                   onPressed: onConfirm,
                 ),

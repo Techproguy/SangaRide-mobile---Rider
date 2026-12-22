@@ -245,7 +245,7 @@ class TripPaymentController extends GetxController {
             ? PaymentChoosing(payment, selected: _preferredOf(payment))
             : PaymentUnconfirmed(payment, method: sent.method);
       case PaymentStatus.processing || PaymentStatus.unknown:
-        _state.value = PaymentChecking(payment, method: payment.method ?? PaymentMethod.card);
+        _state.value = PaymentChecking(payment, method: payment.method ?? _sent?.method ?? PaymentMethod.card);
         _startPolling(epoch);
     }
   }

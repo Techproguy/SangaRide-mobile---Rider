@@ -26,8 +26,11 @@ class _ExistingRideContentState extends State<_ExistingRideContent> {
   Future<void> _open() async {
     setState(() => _isOpening = true);
     final stack = await Get.find<SessionRestore>().retry();
-    if (mounted && (ModalRoute.of(context)?.isActive ?? false)) {
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
       Navigator.of(context).pop(stack ?? const [SangaRoutes.home]);
+    } else {
+      setState(() => _isOpening = false);
     }
   }
 

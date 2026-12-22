@@ -237,6 +237,8 @@ extension _TripPanels on _TripScreenState {
   }
 
   Widget _overlays(TripState state) {
+    final isHandedOver = state is TripLoaded && state.trip.deliveryPhase == DeliveryPhase.handedOver;
+    final hasToast = state is TripArrived || isHandedOver || _trip.notice != null || _trip.eventMessage != null;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(SangaSpacing.gutter, SangaSpacing.sm, SangaSpacing.gutter, 0),
@@ -252,14 +254,13 @@ extension _TripPanels on _TripScreenState {
                     ? 'Check their details before you hand over the package'
                     : 'Check their details before you share your trip PIN',
               ),
-            if (state is TripLoaded && state.trip.deliveryPhase == DeliveryPhase.handedOver)
-              const SangaMapToast(message: 'Package handed over to recipient'),
+            if (isHandedOver) const SangaMapToast(message: 'Package handed over to recipient'),
             if (_trip.notice case final notice?) SangaMapToast(message: notice.message),
             if (_trip.eventMessage case final message?)
               SangaMapToast(icon: Icons.info_outline_rounded, message: message),
             if (_trip.isReconnecting)
               const SangaMapToast(icon: Icons.sync_rounded, message: 'Reconnecting. Showing your last update.')
-            else
+            else if (!hasToast)
               const OfflineNotice(padding: EdgeInsets.zero),
           ],
         ),

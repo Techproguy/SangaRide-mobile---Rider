@@ -124,7 +124,7 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
   }
 
   Future<void> _expireHold() async {
-    if (_match.isConfirming || _match.state is! MatchHolding) return;
+    if (_match.isConfirming || _match.isConfirmUnclear || _match.state is! MatchHolding) return;
     await _match.expireHold();
     if (mounted) _closeHold();
   }
@@ -142,7 +142,7 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
       if (!mounted) return;
       if (state is! MatchHolding) {
         _closeHold();
-      } else if (!state.hold.holdExpiresAt.isAfter(DateTime.now())) {
+      } else if (!_match.isConfirmUnclear && !state.hold.holdExpiresAt.isAfter(DateTime.now())) {
         unawaited(_expireHold());
       } else if (_confirmSheet == null) {
         unawaited(_showHold());

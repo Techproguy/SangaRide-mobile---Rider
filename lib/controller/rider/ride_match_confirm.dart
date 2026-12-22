@@ -2,7 +2,7 @@ part of 'ride_match_controller.dart';
 
 extension RideMatchConfirm on RideMatchController {
   Mutation<ConfirmedTrip> _confirmFor(DriverHold hold) {
-    final signature = '${hold.offerId}@${hold.holdExpiresAt.millisecondsSinceEpoch}';
+    final signature = _signatureOf(hold);
     final existing = _confirmMutation;
     if (existing != null && _confirmSignature == signature) return existing;
     existing?.dispose();
@@ -21,6 +21,15 @@ extension RideMatchConfirm on RideMatchController {
       reconcile: () => _reconcileConfirm(hold),
     );
   }
+
+  bool get isConfirmUnclear {
+    final current = state;
+    return current is MatchHolding &&
+        _confirmSignature == _signatureOf(current.hold) &&
+        _confirmMutation?.state.value is MutationUnknown;
+  }
+
+  String _signatureOf(DriverHold hold) => '${hold.offerId}@${hold.holdExpiresAt.millisecondsSinceEpoch}';
 
   Future<Reconciled<ConfirmedTrip>> _reconcileConfirm(DriverHold hold) async {
     final response = await _api.get(AppEndpoints.activeTrip, suppressErrorToast: true);
