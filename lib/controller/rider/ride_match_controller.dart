@@ -48,6 +48,7 @@ class RideMatchController extends GetxController {
   Mutation<CreateOutcome>? _create;
   String? _createSignature;
   Mutation<ConfirmedTrip>? _confirmMutation;
+  String? _unclearSignature;
 
   bool _leftWhileConfirming = false;
   String? _confirmSignature;

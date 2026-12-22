@@ -24,9 +24,7 @@ extension RideMatchConfirm on RideMatchController {
 
   bool get isConfirmUnclear {
     final current = state;
-    return current is MatchHolding &&
-        _confirmSignature == _signatureOf(current.hold) &&
-        _confirmMutation?.state.value is MutationUnknown;
+    return current is MatchHolding && _unclearSignature == _signatureOf(current.hold);
   }
 
   String _signatureOf(DriverHold hold) => '${hold.offerId}@${hold.holdExpiresAt.millisecondsSinceEpoch}';
@@ -48,6 +46,8 @@ extension RideMatchConfirm on RideMatchController {
     _state.value = MatchHolding(current.rows, hold: current.hold, isConfirming: true);
     final result = await mutation.start();
     if (!_epoch.isCurrent(epoch)) return false;
+    if (result is MutationUnknown) _unclearSignature = _signatureOf(current.hold);
+    if (result is MutationDone || result is MutationRejected) _unclearSignature = null;
     switch (result) {
       case MutationDone<ConfirmedTrip>(:final value):
         _requestId = null;
