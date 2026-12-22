@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/safety/sos_controller.dart';
@@ -15,11 +16,15 @@ import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/core/router/safety_routes.dart';
 import 'package:sanga_ride/core/router/trip_routes.dart';
 import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
+import 'package:sanga_ride/core/services/last_trip_store.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/delivery/live/widgets/delivery_refused_content.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
+import 'package:sanga_ride/view/safety/widgets/dial_number.dart';
 import 'package:sanga_ride/view/safety/widgets/sos_sheet.dart';
+import 'package:sanga_ride/view/trip/widgets/call_copy.dart';
+import 'package:sanga_ride/view/trip/widgets/last_trip_panel.dart';
 import 'package:sanga_ride/view/trip/products/end_here_sheet.dart';
 import 'package:sanga_ride/view/trip/products/hourly_sheets.dart';
 import 'package:sanga_ride/view/trip/trip_booking_copy.dart';
@@ -101,6 +106,7 @@ class _TripScreenState extends State<TripScreen> {
     _wasAlerting = !Get.find<SosController>().isIdle;
     _sosWorker = ever(Get.find<SosController>().stateRx, _onSos);
     unawaited(_trip.open(widget.tripId));
+    unawaited(Get.find<SosController>().refreshContacts());
   }
 
   @override
@@ -146,7 +152,7 @@ class _TripScreenState extends State<TripScreen> {
       case TripVerifying(:final trip) when previous is! TripVerifying && !isAlerting:
         unawaited(_showPin(trip));
       case TripAuthenticated(:final trip) when previous is! TripAuthenticated && !isAlerting:
-        unawaited(trip.isDelivery ? _startPickupConfirmation(trip) : _showAuthenticated());
+        trip.isDelivery ? unawaited(_startPickupConfirmation(trip)) : _showAuthenticated();
       case TripInProgress() when previous is! TripInProgress:
         _closeSheet();
       case TripAtDropoff() when previous is! TripAtDropoff:
@@ -197,7 +203,7 @@ class _TripScreenState extends State<TripScreen> {
       case TripVerifying(:final trip):
         unawaited(_showPin(trip));
       case TripAuthenticated(:final trip):
-        unawaited(trip.isDelivery ? _startPickupConfirmation(trip) : _showAuthenticated());
+        trip.isDelivery ? unawaited(_startPickupConfirmation(trip)) : _showAuthenticated();
       case TripRefused(:final refusal):
         unawaited(_showRefused(refusal));
       case TripCancelled(:final reason, :final trip) when reason != TripCancelReason.riderCancelled:

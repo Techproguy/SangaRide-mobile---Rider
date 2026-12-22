@@ -56,6 +56,7 @@ class SafetyCentreController extends GetxController {
 
   void applyContacts(List<EmergencyContact> contacts) {
     final current = centre;
+    Get.find<SosController>().rememberContacts(contacts);
     if (current != null) _state.value = SafetyCentreLoaded(current.withContacts(contacts));
   }
 }

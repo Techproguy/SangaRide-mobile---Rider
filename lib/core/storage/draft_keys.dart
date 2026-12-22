@@ -3,6 +3,8 @@ abstract final class DraftKeys {
   static const String pendingRideCancels = 'pending_ride_cancels';
   static const String verificationDocument = 'verification:document';
   static const String deliveryDraft = 'delivery_draft';
+  static const String sosContacts = 'sos_contacts';
+  static const String lastTrip = 'last_trip';
 
   static String tip(String tripId) => 'tip:$tripId';
 

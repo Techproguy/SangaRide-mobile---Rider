@@ -16,6 +16,8 @@ class SosSheetView extends StatelessWidget {
     required this.onEnd,
     required this.onCallEmergency,
     required this.onOpenContacts,
+    this.textLabel,
+    this.onText,
   });
 
   final SosState state;
@@ -27,6 +29,8 @@ class SosSheetView extends StatelessWidget {
   final VoidCallback onEnd;
   final ValueChanged<EmergencyNumber> onCallEmergency;
   final VoidCallback onOpenContacts;
+  final String? textLabel;
+  final VoidCallback? onText;
 
   _SosPhase get _phase => switch (state) {
     SosIdle() || SosActivating() => _SosPhase.activating,
@@ -158,6 +162,7 @@ class SosSheetView extends StatelessWidget {
         spacing: SangaSpacing.xs,
         children: [
           ..._callButtons(isEnabled: true, isUrgent: true),
+          if (textLabel case final label?) SangaButton.outline(label: label, onPressed: onText),
           SangaButton.outline(label: 'Send SOS again', onPressed: onRetry),
           SangaButton.muted(label: 'Close', onPressed: onCloseFailure),
         ],

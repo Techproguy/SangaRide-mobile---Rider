@@ -12,6 +12,7 @@ import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/delivery/send/widgets/package_summary.dart';
 import 'package:sanga_ride/view/delivery/send/widgets/review_edit_button.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
+import 'package:sanga_ride/view/ride/widgets/ride_payment_row.dart';
 import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -125,11 +126,7 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
         canPop: !_match.isStarting && !_isPreparing,
         child: SangaPageLayout(
           title: 'Confirm delivery details',
-          footer: SangaButton.primary(
-            label: 'Find a driver',
-            isLoading: _match.isStarting || _isPreparing,
-            onPressed: _delivery.isReadyToSubmit && !_match.isLive ? _submit : null,
-          ),
+          footer: _footer(),
           children: [
             const OfflineNotice(padding: EdgeInsets.only(bottom: SangaSpacing.md)),
             Column(
@@ -139,6 +136,24 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _footer() {
+    final tier = _delivery.quoteState is QuoteReady ? _delivery.selectedTier : null;
+    final isBusy = _match.isStarting || _isPreparing;
+    final isChecking = tier != null && _ride.paymentFor(tier.fare).isChecking;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: SangaSpacing.sm,
+      children: [
+        if (tier != null) RidePaymentRow(fare: () => tier.fare, isEnabled: !isBusy && !_match.isLive),
+        SangaButton.primary(
+          label: 'Find a driver',
+          isLoading: isBusy,
+          onPressed: _delivery.isReadyToSubmit && !_match.isLive && !isChecking ? _submit : null,
+        ),
+      ],
     );
   }
 

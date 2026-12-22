@@ -88,7 +88,7 @@ extension RideRequestPayload on RideRequestController {
     final payload = requestPayload();
     if (payload == null) return null;
     if (tripType == TripType.delivery) {
-      return {...payload, 'paymentMethod': await _paymentMethodFor(deliveryBooking?.fare)};
+      return {...payload, 'paymentMethod': await _holdPaymentFor(deliveryBooking?.fare)};
     }
     final terms = {...payload}..remove('quoteId');
     final signature = jsonEncode(terms);
@@ -104,9 +104,8 @@ extension RideRequestPayload on RideRequestController {
       _lockedTerms = signature;
       _lockedPrice = shown;
       _lockedQuoteId = quoteId;
-      _lockedPaymentMethod = await _paymentMethodFor(shown);
     }
-    return {...payload, 'quoteId': _lockedQuoteId, 'paymentMethod': _acceptedMethod(_lockedPaymentMethod)};
+    return {...payload, 'quoteId': _lockedQuoteId, 'paymentMethod': await _holdPaymentFor(shown)};
   }
 
   bool _showNewPrice(FareEstimate quote, Money? shown) {
@@ -121,28 +120,21 @@ extension RideRequestPayload on RideRequestController {
     return true;
   }
 
-  String? _acceptedMethod(String? code) {
-    final method = PaymentMethod.tryFromCode(code);
-    return method == null ? code : PaymentPolicy.current.resolve(method).code;
-  }
-
-  Future<String> _paymentMethodFor(Money? fare) async {
-    // TODO(board #289): drop the wallet method for group rides when the server returns payer and picks it on POST /rides
-    if (Get.find<RideForController>().rideFor.chargesGroupWallet) return PaymentMethod.wallet.code;
-    // TODO(board #270): drop the local wallet-or-cash choice when estimate returns paymentMethods[] with walletCovers
-    if (!PaymentPolicy.current.walletEnabled) return PaymentPolicy.current.resolve(PaymentMethod.cash).code;
-    final wallet = Get.find<WalletController>();
-    if (wallet.state is! WalletLoaded) await wallet.open();
-    final balance = wallet.balance;
-    final covers = fare != null && balance != null && balance >= fare;
-    return PaymentPolicy.current.resolve(covers ? PaymentMethod.wallet : PaymentMethod.cash).code;
+  Future<String> _holdPaymentFor(Money? fare) async {
+    final rideFor = Get.find<RideForController>().rideFor;
+    final usesWallet = !rideFor.chargesGroupWallet && PaymentPolicy.current.walletEnabled;
+    if (usesWallet && Get.find<WalletController>().state is WalletLoading) await Get.find<WalletController>().open();
+    final method = paymentFor(fare).method;
+    if (usesWallet) _heldPayment.value = (method: method, fare: fare);
+    return method.code;
   }
 
   void forgetLockedQuote() {
+    _heldPayment.value = null;
+    _hasUnconfirmedSchedule.value = false;
     _lockedTerms = null;
     _lockedPrice = null;
     _lockedQuoteId = null;
-    _lockedPaymentMethod = null;
   }
 
   Future<FareEstimate?> _quoteFor(Map<String, dynamic> terms) async {
@@ -166,6 +158,8 @@ extension RideRequestPayload on RideRequestController {
       }
       final mutation = _scheduleMutationFor(payload);
       final result = await mutation.start();
+      _hasUnconfirmedSchedule.value =
+          result is! MutationDone && result is! MutationRejected && result is! MutationFailed;
       return switch (result) {
         MutationDone<ScheduledBooking>(:final value) => _scheduled(value),
         MutationRejected<ScheduledBooking>(:final error) => _scheduleRejection(error),

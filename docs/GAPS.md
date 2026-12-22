@@ -12,6 +12,7 @@ Paths are under `lib/` unless they say otherwise. Checked against code and read-
 |---|---|---|---|
 | #303 | No update button beside the App Check message. `/config` serves `app.storeUrls` (iOS is null for rider) | `core/api/send_codes.dart` | Ready to act for Android; iOS store link |
 | #324 | **Card trip payment is not available**: the tokenizer is unbound, so the pay screen shows card as not available yet while `/config` offers it (US serves card only). No add card or card on file | `initialize.dart`, `view/trip/wrapup/pay_screen.dart` | Backend: a checkout URL in the `POST /rides/{id}/payment` reply (as wallet top up does), or a provider public key for a card SDK. The API docs list only `method` in the body |
+| #632 | The cancel fee shown before a reason is asked for with `no_longer_needed`, because the server needs a reason | `controller/rider/trip/cancel_controller.dart` | Backend: the fee with no reason |
 | #632 | Card top up code length: the app guesses the field name `otpLength` and falls back to a free text field | `model/wallet/top_up.dart` | Backend: the real name of the bank code length |
 | #327 | Airport built with manual flight entry. Per-trip pickup instructions and an outside meet point are left | `model/ride/airport_booking.dart` | Every ride view sending pickup instructions; pickups are off |
 | #328 | Animal rebook and wait fee waiver terms missing. Help needs, issue categories, extra minutes and languages still built in | `view/account/profile_screen.dart`, `controller/rider/ride_request_payload.dart`, `core/services/issue_categories_service.dart`, `view/ride/assist_help_screen.dart`, `view/ride/ride_preferences_screen.dart` | Owner policy text; `/config` now serves `driverLanguages` and `assistNeeds`, so check those two now |
@@ -38,6 +39,7 @@ Paths are under `lib/` unless they say otherwise. Checked against code and read-
 | #431 | Admin sign-in | No mobile code | Backend |
 | #435 | Admin refund roles | No mobile code | Backend |
 | no issue | Groups: no Active rides, Track live or Scheduled; no group photo or cost centre | `view/groups/widgets/group_rides_tab.dart`, `view/groups/group_create_screen.dart` | Backend endpoints |
+| no issue | A trip reopened with no network shows Call driver only if an earlier call returned a masked number. Server placed calls give the phone none | `core/services/last_trip_store.dart` | A dialable masked number on the live trip |
 | #520 | Field validation messages come as validator text; the app rewrites two length phrasings into plain words | `../sanga-ride-building-blocks/packages/sanga_ride_ui/lib/src/localization/plain_validation.dart` | Server sends plain validation messages |
 
 ## Closed on the board, TODO still in the app

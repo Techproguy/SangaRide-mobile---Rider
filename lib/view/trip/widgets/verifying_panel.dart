@@ -39,8 +39,8 @@ class VerifyingPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return TripPanelBody(
       children: [
-        TripDriverHeader(driver: trip.driver),
         TripVehicleCard(trip: trip),
+        TripDriverHeader(driver: trip.driver),
         const TripPanelDivider(),
         if (trip.booking.hasLines) TripBookingLines(booking: trip.booking),
         Text('Share your PIN to start the ride', style: SangaTextStyles.cardTitle.copyWith(color: SangaColors.primary)),

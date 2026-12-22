@@ -39,8 +39,8 @@ class ArrivedPanel extends StatelessWidget {
     final waitNotice = trip.arrivedWaitNotice(context);
     return TripPanelBody(
       children: [
-        TripDriverHeader(driver: trip.driver),
         TripVehicleCard(trip: trip),
+        TripDriverHeader(driver: trip.driver),
         const TripPanelDivider(),
         if (trip.booking.hasLines) TripBookingLines(booking: trip.booking),
         RouteChangeUnseenLine(trip: trip, onCall: onCall),

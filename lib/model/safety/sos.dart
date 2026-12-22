@@ -103,3 +103,19 @@ class Sos {
 
   bool get hasNotifiedContacts => contactsNotified > 0;
 }
+
+class SosTextMessage {
+  const SosTextMessage({required this.recipients, required this.isToContacts});
+
+  final List<String> recipients;
+  final bool isToContacts;
+
+  String get label => isToContacts ? 'Text my contacts' : 'Text ${recipients.first}';
+
+  String bodyFor({double? latitude, double? longitude, String plate = ''}) => [
+    'I need help. My Sanga SOS didn’t send.',
+    if (plate.isNotEmpty) 'Car plate: $plate.',
+    if (latitude != null && longitude != null)
+      'My last known location: https://maps.google.com/?q=$latitude,$longitude',
+  ].join(' ');
+}

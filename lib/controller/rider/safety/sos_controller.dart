@@ -12,6 +12,8 @@ import 'package:sanga_ride/core/api/safety_endpoints.dart';
 import 'package:sanga_ride/core/services/location_service.dart';
 import 'package:sanga_ride/core/services/rider_config.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
+import 'package:sanga_ride/core/services/session_storage.dart';
+import 'package:sanga_ride/core/storage/draft_keys.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -62,6 +64,7 @@ class SosController extends GetxController {
     super.onInit();
     _lifecycle = AppLifecycleListener(onResume: _sendIfDue);
     _restoreLastServed();
+    _contactCount.value = _savedPhones.length;
     final restore = Get.find<SessionRestore>();
     _meWorker = ever(restore.meStateRx, (_) => unawaited(_resumeFromState()));
     unawaited(_resumeFromState());
@@ -78,7 +81,7 @@ class SosController extends GetxController {
   }
 
   void learnFrom(SafetyCentre centre) {
-    _contactCount.value = centre.contacts.length;
+    rememberContacts(centre.contacts);
     _grace.value = centre.sosGrace;
     _emergencyNumbers.assignAll(centre.emergencyNumbers);
     unawaited(
@@ -88,6 +91,38 @@ class SosController extends GetxController {
       }),
     );
   }
+
+  void rememberContacts(List<EmergencyContact> contacts) {
+    _contactCount.value = contacts.length;
+    unawaited(
+      SessionStorage.drafts.write(DraftKeys.sosContacts, {
+        'phones': [for (final contact in contacts) contact.phone],
+      }),
+    );
+  }
+
+  List<String> get _savedPhones {
+    final saved = SessionStorage.drafts.read(DraftKeys.sosContacts);
+    return JsonReader.of(saved).strings('phones');
+  }
+
+  Future<void> refreshContacts() async {
+    try {
+      final response = await _api.get(SafetyEndpoints.contacts, suppressErrorToast: true);
+      rememberContacts(EmergencyContact.listFromBody(response.data));
+    } catch (e) {
+      log('sos contacts refresh failed: $e');
+    }
+  }
+
+  SosTextMessage? get textMessage {
+    final contacts = _savedPhones;
+    final recipients = contacts.isNotEmpty ? contacts : [?emergencyNumbers.firstOrNull?.number];
+    if (recipients.isEmpty) return null;
+    return SosTextMessage(recipients: recipients, isToContacts: contacts.isNotEmpty);
+  }
+
+  Future<LatLng?> lastKnownPosition() async => _coordinates ?? await _location.getLastKnownLocation();
 
   void _restoreLastServed() {
     final reader = JsonReader.of(GetStorage().read<Object?>(_cacheKey));

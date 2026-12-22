@@ -12,6 +12,7 @@ import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/core/router/safety_routes.dart';
 import 'package:sanga_ride/core/router/trip_routes.dart';
 import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
+import 'package:sanga_ride/core/services/last_trip_store.dart';
 import 'package:sanga_ride/core/services/me_state.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride/view/auth/sign_up_steps.dart';
@@ -71,13 +72,20 @@ class SessionRestore extends GetxService {
       final state = await _fetch(bootCap);
       if (state == null) {
         awaitLateBoot();
-        return const [SangaRoutes.home];
+        final lastKnown = lastKnownStack();
+        _lastKnownPath = lastKnown?.last;
+        return lastKnown ?? const [SangaRoutes.home];
       }
       _loadProfileIfOnboarded(state);
       return _stackFor(state);
     } finally {
       _isRestoring.value = false;
     }
+  }
+
+  List<String>? lastKnownStack() {
+    final trip = LastTripStore.read();
+    return trip == null ? null : [SangaRoutes.home, TripRoutes.tripOf(trip.tripId)];
   }
 
   void awaitLateBoot() {
@@ -121,6 +129,7 @@ class SessionRestore extends GetxService {
     _inFlight = null;
     _lastAppliedAt = null;
     _isAwaitingLateBoot = false;
+    _lastKnownPath = null;
     _meState.value = null;
     _restoreFailed.value = false;
     _isRestoring.value = false;
@@ -167,6 +176,7 @@ class SessionRestore extends GetxService {
   }
 
   bool _isAwaitingLateBoot = false;
+  String? _lastKnownPath;
 
   void _openLateBoot(MeState state) {
     if (!_isAwaitingLateBoot) return;
@@ -174,7 +184,9 @@ class SessionRestore extends GetxService {
     _loadProfileIfOnboarded(state);
     final stack = _stackFor(state);
     final isResume = stack.length > 1 || stack.first != SangaRoutes.home;
-    if (isResume && SangaRouter.currentPath == SangaRoutes.home) unawaited(open(stack));
+    final path = SangaRouter.currentPath;
+    final isWaiting = path == SangaRoutes.home || (state.activeSosId != null && path == _lastKnownPath);
+    if (isResume && isWaiting) unawaited(open(stack));
   }
 
   void _apply(MeState state) {
@@ -182,6 +194,7 @@ class SessionRestore extends GetxService {
     _meState.value = state;
     _restoreFailed.value = false;
     _pendingRideRequestId.value = state.activeRideRequest?.id;
+    if (LastTripStore.read() case final saved? when saved.tripId != state.activeTrip?.id) LastTripStore.clear();
     unawaited(_syncStanding(state));
     _openLateBoot(state);
   }

@@ -1,17 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
+import 'package:sanga_ride/controller/rider/wallet_controller.dart';
+import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/core/router/routes.dart';
-import 'package:sanga_ride/core/router/wallet_routes.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/matching/approval_sheet.dart';
 import 'package:sanga_ride/view/ride/matching/existing_ride_sheet.dart';
 import 'package:sanga_ride/view/ride/matching/searching_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
+import 'package:sanga_ride/view/ride/widgets/ride_payment_row.dart';
 import 'package:sanga_ride/view/ride/widgets/scheduled_success.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -134,22 +138,59 @@ Future<void> _showCaution(BuildContext context, String title, String message) as
   if (context.mounted && !stay) context.go(SangaRoutes.home);
 }
 
-Future<void> _showWalletTooLow(BuildContext context) async {
-  final shouldTopUp = await showSangaStatusSheet(
+enum _ShortWalletChoice { topUp, payCash, leave }
+
+Future<void> _showWalletTooLow(BuildContext context, {required bool replacingOffers}) async {
+  final ride = Get.find<RideRequestController>();
+  unawaited(Get.find<WalletController>().reloadFresh());
+  final canPayCash = PaymentPolicy.current.offers(PaymentMethod.cash);
+  final choice = await showSangaSheet<_ShortWalletChoice>(
     isFrosted: true,
     context: context,
-    status: SangaStatus.caution,
-    icon: Icons.account_balance_wallet_outlined,
-    title: MatchFailure.walletTooLow.title,
-    message: MatchFailure.walletTooLow.message,
-    actionLabel: 'Top up wallet',
-    secondaryLabel: SangaCommonCopy.backToHome,
+    isDismissible: false,
+    enableDrag: false,
+    builder: (sheet) {
+      void pick(_ShortWalletChoice choice) => Navigator.of(sheet).pop(choice);
+      return SingleChildScrollView(
+        child: Obx(() {
+          final short = ride.paymentFor(ride.payableFare).shortfall;
+          return SangaStatusContent(
+            status: SangaStatus.caution,
+            icon: Icons.account_balance_wallet_outlined,
+            title: MatchFailure.walletTooLow.title,
+            message: short == null
+                ? MatchFailure.walletTooLow.message
+                : 'You’re ${short.format()} short for this ride.',
+            action: SangaButton.primary(label: 'Top up', onPressed: () => pick(_ShortWalletChoice.topUp)),
+            secondary: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: SangaSpacing.xs,
+              children: [
+                if (canPayCash)
+                  SangaButton.outline(label: 'Pay with cash', onPressed: () => pick(_ShortWalletChoice.payCash)),
+                SangaButton.muted(
+                  label: replacingOffers ? SangaCommonCopy.backToHome : 'Not now',
+                  onPressed: () => pick(_ShortWalletChoice.leave),
+                ),
+              ],
+            ),
+          );
+        }),
+      );
+    },
   );
   if (!context.mounted) return;
-  if (shouldTopUp) {
-    await context.push<bool>(WalletRoutes.topUpOf());
-  } else {
-    context.go(SangaRoutes.home);
+  switch (choice) {
+    case _ShortWalletChoice.topUp:
+      await topUpForFare(context, ride.payableFare);
+    case _ShortWalletChoice.payCash:
+      ride.choosePayment(PaymentMethod.cash);
+      await startMatching(context, replacingOffers: replacingOffers);
+    case _ShortWalletChoice.leave:
+      if (replacingOffers) context.go(SangaRoutes.home);
+    case null:
+      break;
   }
 }
 
@@ -208,7 +249,7 @@ Future<void> _showFailure(BuildContext context, MatchFailure reason, {required b
     if (context.mounted) context.go(SangaRoutes.home);
     return;
   }
-  if (reason == MatchFailure.walletTooLow) return _showWalletTooLow(context);
+  if (reason == MatchFailure.walletTooLow) return _showWalletTooLow(context, replacingOffers: replacingOffers);
   if (reason.isWalletShort || reason == MatchFailure.serviceUnavailable) {
     return _showCaution(context, reason.title, reason.message);
   }

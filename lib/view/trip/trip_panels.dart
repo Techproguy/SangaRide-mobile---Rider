@@ -75,7 +75,7 @@ extension _TripPanels on _TripScreenState {
   String _carLine(Trip trip) {
     final vehicle = trip.vehicle;
     final car = [vehicle.colourLabel, vehicle.make, vehicle.model].where((part) => part.isNotEmpty).join(' ');
-    final line = [if (car.isNotEmpty) car, if (vehicle.plate.isNotEmpty) vehicle.plateLabel].join(' · ');
+    final line = [if (vehicle.plate.isNotEmpty) vehicle.plateLabel, if (car.isNotEmpty) car].join(' · ');
     return line.isEmpty ? trip.driver.name : line;
   }
 
@@ -139,7 +139,7 @@ extension _TripPanels on _TripScreenState {
         onMessage: _openChat,
         onSafety: _openSafety,
       ),
-      TripFailed(:final reason) => TripFailedPanel(reason: reason, onRetry: _trip.retryLoad, onHome: _goHome),
+      TripFailed(:final reason) => _failedPanel(reason),
       TripEnRoute(:final trip) => EnRoutePanel(
         trip: trip,
         unreadCount: _trip.unreadCount,
@@ -234,6 +234,22 @@ extension _TripPanels on _TripScreenState {
         onHome: _goHome,
       ),
     };
+  }
+
+  Widget _failedPanel(TripLoadFailure reason) {
+    final saved = LastTripStore.read();
+    if (!reason.canRetry || saved == null || saved.tripId != widget.tripId) {
+      return TripFailedPanel(reason: reason, onRetry: _trip.retryLoad, onHome: _goHome);
+    }
+    return Obx(
+      () => LastTripPanel(
+        trip: saved,
+        isRetrying: _trip.isRetryingLoad.value,
+        onRetry: _trip.retryLoad,
+        onSafety: _openSafety,
+        onCall: (number) => unawaited(dialNumber(number, failureMessage: CallCopy.phoneAppFailed)),
+      ),
+    );
   }
 
   Widget _overlays(TripState state) {

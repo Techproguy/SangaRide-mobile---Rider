@@ -4,21 +4,34 @@ import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class ReportSheet extends StatefulWidget {
-  const ReportSheet({super.key, required this.isReporting, required this.onReport, required this.onDismiss});
+  const ReportSheet({
+    super.key,
+    required this.isReporting,
+    required this.onReport,
+    required this.onDismiss,
+    required this.onUnsafe,
+  });
 
   final bool isReporting;
   final ValueChanged<Set<TripIssue>> onReport;
   final VoidCallback onDismiss;
+  final VoidCallback onUnsafe;
 
   @override
   State<ReportSheet> createState() => _ReportSheetState();
 }
 
 class _ReportSheetState extends State<ReportSheet> {
+  static final List<TripIssue> _issues = [
+    TripIssue.unsafe,
+    ...TripIssue.values.where((issue) => issue != TripIssue.unsafe),
+  ];
+
   final Set<TripIssue> _selected = {};
 
   void _toggle(TripIssue issue, bool isChecked) {
     setState(() => isChecked ? _selected.add(issue) : _selected.remove(issue));
+    if (isChecked && issue == TripIssue.unsafe) widget.onUnsafe();
   }
 
   @override
@@ -35,7 +48,7 @@ class _ReportSheetState extends State<ReportSheet> {
             ],
           ),
           const SizedBox(height: SangaSpacing.md),
-          for (final issue in TripIssue.values)
+          for (final issue in _issues)
             SangaCheckRow.text(
               isChecked: _selected.contains(issue),
               onChanged: (isChecked) => _toggle(issue, isChecked),

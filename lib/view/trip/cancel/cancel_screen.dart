@@ -132,6 +132,8 @@ class _CancelScreenState extends State<CancelScreen> {
       onSelect: _cancel.selectReason,
       onNote: _cancel.setNote,
       onContinue: () => unawaited(_cancel.loadReview()),
+      onKeep: context.pop,
+      preview: _cancel.preview,
     );
   }
 

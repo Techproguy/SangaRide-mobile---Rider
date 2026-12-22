@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/core/router/safety_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/trip/cancel/widgets/cancel_breakdown_rows.dart';
 import 'package:sanga_ride/view/trip/cancel/widgets/cancel_copy.dart';
+import 'package:sanga_ride/view/trip/cancel/widgets/cancel_fee_notice.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_driver_header.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_vehicle_card.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -33,27 +38,6 @@ class CancelReviewView extends StatelessWidget {
   static const EdgeInsets _cell = EdgeInsets.all(SangaSpacing.md);
 
   String get _cancelLabel => review.hasFee ? copy.titleWithFee(review.fee.format()) : copy.title;
-
-  Widget _feeNotice() {
-    final until = review.freeUntil;
-    if (review.isFree && until != null) {
-      return SangaCountdown.server(
-        endsAt: until,
-        builder: (context, remaining) => SangaNotice(
-          message: remaining == Duration.zero ? CancelCopy.freeWindowEnded : CancelCopy.freeFor(remaining),
-          tone: remaining == Duration.zero ? SangaTone.warning : SangaTone.success,
-          icon: Icons.timer_outlined,
-        ),
-      );
-    }
-    if (review.isFree) {
-      return const SangaNotice(message: CancelCopy.freeToCancel, tone: SangaTone.success);
-    }
-    if (review.hasFee && review.message == null) {
-      return SangaNotice(message: CancelCopy.feeGoesToDriver(review.fee.format()), tone: SangaTone.warning);
-    }
-    return const SizedBox.shrink();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,8 +89,14 @@ class CancelReviewView extends StatelessWidget {
                 tone: SangaTone.warning,
               ),
             if (reason.isSafety)
-              const SangaNotice(message: CancelCopy.getHelpFirst, tone: SangaTone.neutral, icon: Icons.shield_outlined),
-            _feeNotice(),
+              SangaNotice(
+                message: CancelCopy.getHelpFirst,
+                tone: SangaTone.neutral,
+                icon: Icons.shield_outlined,
+                actionLabel: CancelCopy.openSafety,
+                onAction: () => unawaited(context.push(SafetyRoutes.centreOf(tripId: trip.id))),
+              ),
+            if (review.isFree || review.message == null) CancelFeeNotice(review: review),
             if (review.hasFee && review.message != null) SangaNotice(message: review.message!),
             if (review.hasFee && review.leavesBalanceOwed)
               SangaNotice(message: CancelCopy.owedNotice(review.owed!.format()), tone: SangaTone.warning),

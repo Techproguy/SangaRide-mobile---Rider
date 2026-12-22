@@ -10,6 +10,7 @@ import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/core/extensions/lat_lng.dart';
+import 'package:sanga_ride/core/services/last_trip_store.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride/core/storage/draft_keys.dart';
@@ -246,6 +247,7 @@ class TripController extends GetxController {
     _chatLink.value = LinkState.live;
     _isChatOpen.value = false;
     isConfirmingDetails.value = false;
+    isRetryingLoad.value = false;
     isRefreshingPin.value = false;
     isReporting.value = false;
     isCompleting.value = false;
@@ -253,16 +255,20 @@ class TripController extends GetxController {
     chatStatus.value = TripChatStatus.loading;
   }
 
+  final RxBool isRetryingLoad = false.obs;
+
   Future<void> retryLoad() async {
     final id = _tripId;
-    if (id == null || state is! TripFailed) return;
-    _state.value = const TripLoading();
-    final poller = _tripPoller;
-    if (poller == null || !poller.isRunning) {
-      _startTripPoller(id);
-      return;
+    if (id == null || state is! TripFailed || isRetryingLoad.value) return;
+    if (LastTripStore.read()?.tripId != id) _state.value = const TripLoading();
+    final epoch = _epoch.current;
+    isRetryingLoad.value = true;
+    try {
+      if (!(_tripPoller?.isRunning ?? false)) _startTripPoller(id);
+      await _tripPoller?.refreshNow();
+    } finally {
+      if (_epoch.isCurrent(epoch)) isRetryingLoad.value = false;
     }
-    await poller.refreshNow();
   }
 
   void _startTripPoller(String id) {
@@ -377,6 +383,7 @@ class TripController extends GetxController {
     _tripPoller?.stop();
     _chatPoller?.stop();
     _state.value = const TripFailed(TripLoadFailure.notFound);
+    if (_tripId case final id?) LastTripStore.forget(id);
     _signalEnded();
   }
 
@@ -424,6 +431,7 @@ class TripController extends GetxController {
     _applied = seq;
     if (incoming.isDelivery) unawaited(SessionStorage.drafts.remove(DraftKeys.deliveryDraft));
     _state.value = TripState.of(incoming);
+    LastTripStore.keep(incoming);
     if (incoming.status.isTerminal) {
       _tripPoller?.stop();
       _chatPoller?.stop();
@@ -651,8 +659,10 @@ class TripController extends GetxController {
     try {
       final response = await _api.post(AppEndpoints.liveTripCallOf(id), suppressErrorToast: true);
       final data = JsonReader.of(response.dataMapOrEmpty);
+      final maskedNumber = data.strOrNull('maskedNumber');
+      if (maskedNumber != null) LastTripStore.keepCallNumber(id, maskedNumber);
       return TripCallPlaced(
-        maskedNumber: data.strOrNull('maskedNumber'),
+        maskedNumber: maskedNumber,
         isServerInitiated: data.strOrNull('callMode') == 'server_initiated',
       );
     } catch (error) {

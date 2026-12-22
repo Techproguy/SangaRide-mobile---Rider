@@ -20,10 +20,10 @@ import 'package:sanga_ride/view/ride/widgets/fare_breakdown_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_quote.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_review_cards.dart';
+import 'package:sanga_ride/view/ride/widgets/ride_payment_row.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_policy_notice.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride/view/ride/widgets/scheduled_success.dart';
-import 'package:sanga_ride/view/ride/who_for/widgets/business_paid_by_row.dart';
 import 'package:sanga_ride/view/ride/who_for/widgets/ride_for_summary_row.dart';
 import 'package:sanga_ride/view/ride/widgets/trip_type_icon.dart';
 import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
@@ -139,8 +139,6 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
               if (ride.option case final option?) _vehicleCard(ride, option),
               const RideForSummaryRow(),
               const AssistFreeWaitNotice(),
-              if (Get.find<RideForController>().rideFor case RideForFamily(:final member))
-                FamilyPaidByRow(familyName: member.groupName),
               if (ride.estimate?.policy case final policy? when !policy.inPolicy)
                 RidePolicyNotice(
                   policy: policy,
@@ -209,9 +207,18 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
     final starting = _match.state;
     final isBusy = _match.isStarting || ride.isScheduling;
     final isChecking = starting is MatchStarting && starting.isChecking;
+    final isPriced = ride.estimate != null && ride.price != null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (isPriced)
+          Padding(
+            padding: const EdgeInsets.only(bottom: SangaSpacing.sm),
+            child: RidePaymentRow(
+              fare: () => ride.payableFare,
+              isEnabled: !isBusy && !_match.isLive && !ride.hasUnconfirmedSchedule,
+            ),
+          ),
         SangaButton.primary(
           label: _submitLabel(ride),
           isLoading: isBusy,
@@ -220,6 +227,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
                   ride.price == null ||
                   _match.isLive ||
                   !ride.isReadyToReview ||
+                  ride.paymentFor(ride.payableFare).isChecking ||
                   isBusy ||
                   (ride.estimate?.policy?.blocksBooking ?? false)
               ? null

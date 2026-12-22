@@ -80,7 +80,7 @@ enum MatchFailure {
   priceNotLocked('We couldn’t lock your price', 'Couldn’t lock your price. Try again.'),
   serviceUnavailable('This ride isn’t available', RideClassCopy.unavailable),
   offerOutOfRange('That offer is out of range', 'Pick a price inside the range and go again.'),
-  walletTooLow('Your wallet needs a top up', 'There isn’t enough in your wallet for this ride. Top up, then go again.'),
+  walletTooLow('Your wallet needs a top up', 'The balance doesn’t cover this fare.'),
   companyWalletTooLow(
     'Your company wallet can’t cover this ride',
     'Ask an admin to top it up, or book this one for just you.',

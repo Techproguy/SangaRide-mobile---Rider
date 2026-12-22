@@ -18,21 +18,6 @@ class BusinessPaidByRow extends StatelessWidget {
   }
 }
 
-class FamilyPaidByRow extends StatelessWidget {
-  const FamilyPaidByRow({super.key, required this.familyName});
-
-  final String familyName;
-
-  @override
-  Widget build(BuildContext context) {
-    return PaidByRow(
-      kind: GroupKind.family,
-      title: 'Paid by $familyName wallet',
-      subtitle: 'This ride is paid from your family wallet.',
-    );
-  }
-}
-
 class PaidByRow extends StatelessWidget {
   const PaidByRow({super.key, required this.kind, required this.title, required this.subtitle});
 

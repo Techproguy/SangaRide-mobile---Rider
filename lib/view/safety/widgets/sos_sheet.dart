@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/safety/sos_controller.dart';
+import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 import 'package:sanga_ride/core/router/safety_routes.dart';
+import 'package:sanga_ride/core/services/last_trip_store.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/safety/widgets/dial_number.dart';
 import 'package:sanga_ride/view/safety/widgets/sos_sheet_view.dart';
+import 'package:sanga_ride/view/safety/widgets/text_numbers.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show navigatorKey;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -111,13 +114,22 @@ class _SosSheetState extends State<_SosSheet> {
     own.isCurrent ? navigator.pop() : navigator.removeRoute(own);
   }
 
+  Future<void> _text(SosTextMessage message) async {
+    final here = await _sos.lastKnownPosition();
+    final plate = Get.find<TripController>().trip?.vehicle.plateLabel ?? LastTripStore.read()?.plate ?? '';
+    await textNumbers(message, message.bodyFor(latitude: here?.latitude, longitude: here?.longitude, plate: plate));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       final state = _sos.state;
       if (state is! SosIdle) _shown = state;
       final numbers = _sos.emergencyNumbers;
+      final message = state is SosFailed ? _sos.textMessage : null;
       return SosSheetView(
+        textLabel: message?.label,
+        onText: message == null ? null : () => unawaited(_text(message)),
         state: _shown,
         contactCount: _sos.contactCount,
         emergencyNumbers: numbers,

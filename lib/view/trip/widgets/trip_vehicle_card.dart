@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
-import 'package:sanga_ride_ui/sanga_ride_ui.dart';
+import 'package:sanga_ride/view/trip/widgets/plate_card.dart';
 
 class TripVehicleCard extends StatelessWidget {
   const TripVehicleCard({super.key, required this.trip, this.showsFeatures = false});
@@ -12,12 +12,11 @@ class TripVehicleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vehicle = trip.vehicle;
-    return SangaVehicleInfo(
+    return PlateCard(
+      plate: vehicle.plateLabel,
       image: trip.rideType.image,
       lines: [
-        vehicle.name,
-        vehicle.colourLabel,
-        vehicle.plateLabel,
+        [vehicle.colourLabel, vehicle.name].where((part) => part.isNotEmpty).join(' '),
         if (showsFeatures && vehicle.features.isNotEmpty) vehicle.features.join(', '),
       ],
     );

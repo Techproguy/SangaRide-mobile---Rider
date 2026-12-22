@@ -67,26 +67,21 @@ extension _TripSheets on _TripScreenState {
       _present(
         scrolls: true,
         builder: (_) => Obx(
-          () => ReportSheet(isReporting: _trip.isReporting.value, onReport: _trip.reportIssue, onDismiss: _closeSheet),
+          () => ReportSheet(
+            isReporting: _trip.isReporting.value,
+            onReport: _trip.reportIssue,
+            onDismiss: _closeSheet,
+            onUnsafe: _openSafety,
+          ),
         ),
       ),
     );
   }
 
-  Future<void> _showAuthenticated() {
-    return _present(
-      isDismissible: false,
-      padding: SangaSheetInsets.standard,
-      builder: (_) => PopScope(
-        canPop: false,
-        child: SangaStatusContent(
-          status: SangaStatus.success,
-          title: 'Ride authenticated',
-          message: 'Your driver confirmed your PIN.',
-          action: SangaButton.primary(label: 'Make payment', onPressed: _makePayment),
-        ),
-      ),
-    );
+  void _showAuthenticated() {
+    _closeSheet();
+    unawaited(HapticFeedback.mediumImpact());
+    SangaToast.show('Ride authenticated', tone: SangaToastTone.success);
   }
 
   Future<void> _startPickupConfirmation(Trip trip) async {
@@ -172,12 +167,17 @@ extension _TripSheets on _TripScreenState {
     if (!isReady) return SangaToast.show('We couldn’t set that up. Give it another go.', tone: SangaToastTone.error);
     _isLeaving = true;
     _closeSheet();
-    if (_ride.price == trip.fare.total) {
+    final paidWith = trip.payment?.method;
+    if (paidWith != null) _ride.choosePayment(paidWith);
+    final keepsPayment = paidWith != null && _ride.paymentFor(_ride.price).method == paidWith;
+    if (keepsPayment && _ride.price == trip.fare.total) {
       await startMatching(context);
       final match = Get.find<RideMatchController>().state;
-      if (!mounted || match is! MatchFailed || match.reason != MatchFailure.quoteExpired) return;
+      final needsReview =
+          match is MatchFailed && (match.reason == MatchFailure.quoteExpired || match.reason.isWalletShort);
+      if (!mounted || !needsReview) return;
     } else {
-      SangaToast.show('Check the latest price, then book.', tone: SangaToastTone.info);
+      SangaToast.show('Check the price and payment, then book.', tone: SangaToastTone.info);
     }
     context.pushReplacement(SangaRoutes.rideReview);
   }

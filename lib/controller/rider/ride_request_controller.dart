@@ -17,6 +17,7 @@ import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/booking.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
+import 'package:sanga_ride/model/ride/ride_payment.dart';
 import 'package:sanga_ride/model/wallet/wallet.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 
@@ -42,7 +43,9 @@ class RideRequestController extends GetxController {
   bool get priceLockFailed => _priceLockFailed;
 
   bool get priceChanged => _priceChanged;
-  String? _lockedPaymentMethod;
+  final Rxn<PaymentMethod> _chosenPayment = Rxn<PaymentMethod>();
+  final Rxn<({PaymentMethod method, Money? fare})> _heldPayment = Rxn();
+  final RxBool _hasUnconfirmedSchedule = false.obs;
 
   final Rxn<Place> _pickup = Rxn<Place>();
   final Rxn<Place> _dropoff = Rxn<Place>();
@@ -145,6 +148,51 @@ class RideRequestController extends GetxController {
   AirportBooking? get airportBooking => _airport.value;
 
   DeliveryBooking? get deliveryBooking => _delivery.value;
+
+  Money? get payableFare => tripType == TripType.delivery ? deliveryBooking?.fare : price;
+
+  bool get hasUnconfirmedSchedule => _hasUnconfirmedSchedule.value;
+
+  void choosePayment(PaymentMethod method) {
+    _heldPayment.value = null;
+    _chosenPayment.value = method;
+  }
+
+  RidePayment paymentFor(Money? fare) {
+    final policy = PaymentPolicy.current;
+    final rideFor = Get.find<RideForController>().rideFor;
+    // TODO(board #289): drop the wallet method for group rides when the server returns payer and picks it on POST /rides
+    if (rideFor.chargesGroupWallet) {
+      final isOwnWallet = estimate?.policy?.usesOwnWallet ?? false;
+      final method = policy.resolve(PaymentMethod.wallet);
+      return RidePayment(
+        method: method,
+        group: isOwnWallet || method != PaymentMethod.wallet ? null : rideFor.kind,
+        groupName: rideFor is RideForFamily ? rideFor.member.groupName : null,
+        balance: isOwnWallet ? Get.find<WalletController>().balance : null,
+      );
+    }
+    // TODO(board #270): drop the local wallet-or-cash choice when estimate returns paymentMethods[] with walletCovers
+    if (!policy.walletEnabled) return RidePayment(method: policy.resolve(PaymentMethod.cash));
+    final wallet = Get.find<WalletController>();
+    final state = wallet.state;
+    final balance = wallet.balance;
+    final shortfall = fare != null && balance != null && balance < fare ? fare - balance : null;
+    final covers = fare != null && balance != null && shortfall == null;
+    final fallback = policy.resolve(covers ? PaymentMethod.wallet : PaymentMethod.cash);
+    final offered = policy.only([PaymentMethod.wallet, PaymentMethod.cash]);
+    final held = _heldPayment.value;
+    final chosen = _chosenPayment.value ?? (held != null && held.fare == fare ? held.method : null);
+    final method = chosen != null && offered.contains(chosen) ? chosen : fallback;
+    return RidePayment(
+      method: method,
+      choices: {...offered, method}.toList(),
+      balance: balance,
+      shortfall: shortfall,
+      isChecking: chosen == null && state is WalletLoading,
+      isBalanceUnknown: state is WalletFailed,
+    );
+  }
 
   bool fitsGroup(RideOption option) {
     final booking = airportBooking;
@@ -315,6 +363,9 @@ class RideRequestController extends GetxController {
     _staysWithRider.value = true;
     _airport.value = null;
     _delivery.value = null;
+    _chosenPayment.value = null;
+    _heldPayment.value = null;
+    _hasUnconfirmedSchedule.value = false;
     _optionId.value = category == null ? null : availableOptions.firstWhereOrNull((o) => o.category == category)?.id;
     _preferredCategory = category;
     unawaited(loadCatalog());
@@ -413,6 +464,7 @@ class RideRequestController extends GetxController {
   }
 
   void _clearQuote() {
+    _hasUnconfirmedSchedule.value = false;
     _estimateEpoch.next();
     _isEstimating.value = false;
     _estimate.value = null;
