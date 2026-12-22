@@ -83,6 +83,7 @@ extension RideRequestPayload on RideRequestController {
 
   Future<Map<String, dynamic>?> lockedRequestPayload() async {
     _priceLockFailed = false;
+    _priceChanged = false;
     if (tripType == TripType.delivery && options.isEmpty) await loadOptions();
     final payload = requestPayload();
     if (payload == null) return null;
@@ -91,17 +92,33 @@ extension RideRequestPayload on RideRequestController {
     }
     final terms = {...payload}..remove('quoteId');
     final signature = jsonEncode(terms);
-    if (_lockedTerms != signature) {
-      final quoteId = await _quoteFor(terms);
-      if (quoteId == null) {
+    final shown = price;
+    if (_lockedTerms != signature || _lockedPrice != shown) {
+      final quote = await _quoteFor(terms);
+      final quoteId = quote?.quoteId;
+      if (quote == null || quoteId == null) {
         _priceLockFailed = true;
         return null;
       }
+      if (_showNewPrice(quote, shown)) return null;
       _lockedTerms = signature;
+      _lockedPrice = shown;
       _lockedQuoteId = quoteId;
-      _lockedPaymentMethod = await _paymentMethodFor(price);
+      _lockedPaymentMethod = await _paymentMethodFor(shown);
     }
     return {...payload, 'quoteId': _lockedQuoteId, 'paymentMethod': _acceptedMethod(_lockedPaymentMethod)};
+  }
+
+  bool _showNewPrice(FareEstimate quote, Money? shown) {
+    final option = this.option;
+    final pricing = this.pricing;
+    if (option == null || pricing == null || pricing.isNegotiated) return false;
+    if ((quote.priceOf(pricing) ?? quote.total) == shown) return false;
+    forgetLockedQuote();
+    _estimate.value = quote;
+    _optionFares[option.id] = quote.total;
+    _priceChanged = true;
+    return true;
   }
 
   String? _acceptedMethod(String? code) {
@@ -123,14 +140,15 @@ extension RideRequestPayload on RideRequestController {
 
   void forgetLockedQuote() {
     _lockedTerms = null;
+    _lockedPrice = null;
     _lockedQuoteId = null;
     _lockedPaymentMethod = null;
   }
 
-  Future<String?> _quoteFor(Map<String, dynamic> terms) async {
+  Future<FareEstimate?> _quoteFor(Map<String, dynamic> terms) async {
     try {
       final response = await _api.post(AppEndpoints.rideEstimate, data: terms, suppressErrorToast: true);
-      return JsonReader.of(response.data).objectOrNull('data')?.strOrNull('quoteId');
+      return FareEstimate.fromJson((response.data as Map)['data']);
     } catch (e) {
       log('quote lock failed: $e');
       return null;
@@ -143,6 +161,7 @@ extension RideRequestPayload on RideRequestController {
     try {
       final payload = await lockedRequestPayload();
       if (payload == null) {
+        if (priceChanged) return const ScheduleRejected(BookingProblem.quoteExpired);
         return ScheduleRejected(priceLockFailed ? BookingProblem.priceNotLocked : BookingProblem.unknown);
       }
       final mutation = _scheduleMutationFor(payload);

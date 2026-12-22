@@ -139,12 +139,21 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
     final isConfirmed = await _match.confirm();
     final state = _match.state;
     if (!isConfirmed) {
-      if (mounted && state is! MatchHolding) _closeHold();
+      if (!mounted) return;
+      if (state is! MatchHolding) {
+        _closeHold();
+      } else if (_confirmSheet == null) {
+        _returnToHold(state.hold);
+      }
       return;
     }
     if (state is! MatchConfirmed) return;
     SangaToast.show(isDelivery ? 'Delivery accepted' : 'Ride accepted', tone: SangaToastTone.success);
     if (mounted) context.go(TripRoutes.tripOf(state.trip.tripId));
+  }
+
+  void _returnToHold(DriverHold hold) {
+    unawaited(hold.holdExpiresAt.isAfter(DateTime.now()) ? _showHold() : _match.expireHold());
   }
 
   Future<void> _cancelSearch() async {

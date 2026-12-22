@@ -86,6 +86,10 @@ class TripPaymentController extends GetxController {
 
   Rx<PaymentState> get stateRx => _state;
 
+  PaymentMethod? get unconfirmedMethod => _sent?.method;
+
+  bool _locksOut(PaymentMethod method) => _sent != null && _sent!.method != method;
+
   PaymentState get state => _state.value;
 
   TripPayment? get payment => switch (state) {
@@ -128,9 +132,10 @@ class TripPaymentController extends GetxController {
       _forgetAttempts();
       _forgetPayer();
       _isRechoosing = false;
+      _sent = null;
     }
     _tripId = tripId;
-    _sent = _SentPayment.tryFromJson(SessionStorage.drafts.read(DraftKeys.tripPayment(tripId)));
+    _sent = _SentPayment.tryFromJson(SessionStorage.drafts.read(DraftKeys.tripPayment(tripId))) ?? _sent;
     await _load();
   }
 
@@ -197,11 +202,6 @@ class TripPaymentController extends GetxController {
         if (!_epoch.isCurrent(epoch)) return;
         _watchPayerWallet();
       }
-      final sent = _sent;
-      if (sent != null && _attempt == null && payment.status == PaymentStatus.pending) {
-        _state.value = PaymentUnconfirmed(_withPayer(payment), method: sent.method);
-        return;
-      }
       _apply(_withPayer(payment), epoch);
     } catch (error) {
       log('payment load failed: ${error.runtimeType}', name: 'TripPayment');
@@ -214,8 +214,15 @@ class TripPaymentController extends GetxController {
     return _withPayer(TripPayment.fromJson(response.dataMapOrEmpty));
   }
 
+  static const Set<PaymentStatus> _finalStatuses = {
+    PaymentStatus.succeeded,
+    PaymentStatus.awaitingDriver,
+    PaymentStatus.declined,
+    PaymentStatus.failed,
+  };
+
   void _apply(TripPayment payment, int epoch) {
-    if (payment.status != PaymentStatus.pending && payment.status != PaymentStatus.unknown) _forgetSent();
+    if (_finalStatuses.contains(payment.status)) _forgetSent();
     switch (payment.status) {
       case PaymentStatus.succeeded:
         _stopPolling();
@@ -233,7 +240,10 @@ class TripPaymentController extends GetxController {
         _state.value = PaymentDeclined(payment, reason: payment.declineReason ?? PaymentDeclineReason.unknown);
       case PaymentStatus.pending:
         _stopPolling();
-        _state.value = PaymentChoosing(payment, selected: _preferredOf(payment));
+        final sent = _sent;
+        _state.value = sent == null
+            ? PaymentChoosing(payment, selected: _preferredOf(payment))
+            : PaymentUnconfirmed(payment, method: sent.method);
       case PaymentStatus.processing || PaymentStatus.unknown:
         _state.value = PaymentChecking(payment, method: payment.method ?? PaymentMethod.card);
         _startPolling(epoch);
@@ -267,7 +277,7 @@ class TripPaymentController extends GetxController {
 
   void select(PaymentMethod method) {
     final current = state;
-    if (current is! PaymentChoosing || !_isChoosable(current.payment, method)) return;
+    if (current is! PaymentChoosing || !_isChoosable(current.payment, method) || _locksOut(method)) return;
     _state.value = current.withSelected(method);
   }
 
@@ -281,9 +291,10 @@ class TripPaymentController extends GetxController {
     final payment = current is PaymentLoaded ? current.payment : null;
     if (payment == null || isProcessing || current is PaymentAwaitingDriver || current is PaymentPaid) return;
     if (current is PaymentUnconfirmed) return;
-    final method = current is PaymentChoosing && current.selected != null && _isChoosable(payment, current.selected!)
+    final kept = current is PaymentChoosing && current.selected != null && _isChoosable(payment, current.selected!)
         ? current.selected
         : _preferredOf(payment);
+    final method = _sent?.method ?? kept;
     _state.value = PaymentChoosing(payment, selected: method);
   }
 
@@ -342,7 +353,8 @@ class TripPaymentController extends GetxController {
     required int epoch,
   }) async {
     final id = _tripId;
-    if (id == null) return;
+    if (id == null || _locksOut(request.method)) return;
+    final isResend = _sent != null;
     final attempt = _attemptFor(id, request, signature);
     final sent = _sent;
     if (sent != null && sent.method != PaymentMethod.card) {
@@ -350,7 +362,7 @@ class TripPaymentController extends GetxController {
     }
     final result = await attempt.mutation.start();
     if (!_epoch.isCurrent(epoch)) return;
-    _settle(result, attempt, payment, epoch);
+    _settle(result, attempt, payment, epoch, isResend: isResend);
   }
 
   _Attempt _attemptFor(String id, PaymentRequest request, String signature) {
@@ -401,22 +413,29 @@ class TripPaymentController extends GetxController {
   Future<Reconciled<TripPayment>> _reconcile(String id) async {
     final fresh = await _fetchPayment(id, profile: RequestProfile.interactive);
     return switch (fresh.status) {
-      PaymentStatus.pending => const ReconciledNotDone(),
-      PaymentStatus.unknown => const ReconciledPending(),
+      PaymentStatus.pending || PaymentStatus.unknown => const ReconciledPending(),
       _ => ReconciledDone(fresh),
     };
   }
 
-  void _settle(MutationState<TripPayment> result, _Attempt attempt, TripPayment payment, int epoch) {
+  void _settle(
+    MutationState<TripPayment> result,
+    _Attempt attempt,
+    TripPayment payment,
+    int epoch, {
+    required bool isResend,
+  }) {
     switch (result) {
       case MutationDone<TripPayment>(:final value):
-        _attempt?.mutation.dispose();
-        _attempt = null;
+        _dropAttempt();
+        if (value.status == PaymentStatus.pending) _forgetSent();
         _apply(value, epoch);
       case MutationRejected<TripPayment>(:final error):
         _forgetSent();
         _dropAttempt();
         _onRejected(error, payment, attempt.method);
+      case MutationFailed<TripPayment>(:final error) when isResend || error.outcomeUnknown:
+        _state.value = PaymentUnconfirmed(payment, method: attempt.method);
       case MutationFailed<TripPayment>(:final error):
         _forgetSent();
         _onNotSent(error, payment, attempt.method);
@@ -474,12 +493,18 @@ class TripPaymentController extends GetxController {
       final fresh = await _fetchPayment(id, profile: RequestProfile.interactive);
       if (!_epoch.isCurrent(epoch)) return;
       if (fresh.status != PaymentStatus.pending) return _apply(fresh, epoch);
+      if (!_isChoosable(fresh, sent.method)) {
+        _state.value = PaymentUnconfirmed(fresh, method: sent.method);
+        return;
+      }
       _state.value = PaymentChoosing(
         fresh,
-        selected: _isChoosable(fresh, sent.method) ? sent.method : _preferredOf(fresh),
+        selected: sent.method,
         notice: const PaymentNotice(
           PaymentProblem.unknown,
-          serverMessage: 'Your last try hasn’t reached us. Paying the same way again won’t charge you twice.',
+          serverMessage:
+              'Your last try hasn’t reached us. Pay the same way again and you won’t be charged twice. '
+              'Other ways open up once we have an answer.',
         ),
       );
     } catch (error) {
@@ -488,18 +513,5 @@ class TripPaymentController extends GetxController {
     }
   }
 
-  Future<void> checkAgain() async {
-    final current = state;
-    final attempt = _attempt;
-    if (current is PaymentUnconfirmed && attempt == null) return _checkSent();
-    if (current is! PaymentUnconfirmed || attempt == null) {
-      await reload();
-      return;
-    }
-    final epoch = _invalidate();
-    _state.value = PaymentChecking(current.payment, method: current.method);
-    final result = await attempt.mutation.recheck();
-    if (!_epoch.isCurrent(epoch)) return;
-    _settle(result, attempt, current.payment, epoch);
-  }
+  Future<void> checkAgain() => state is PaymentUnconfirmed ? _checkSent() : reload();
 }

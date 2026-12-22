@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:developer';
 
-import 'package:get/get.dart';
+import 'package:dio/dio.dart' show Response;
+import 'package:get/get.dart' hide Response;
 import 'package:sanga_ride/controller/shared/auth_controller.dart';
 import 'package:sanga_ride/core/api/account_endpoints.dart';
 import 'package:sanga_ride/core/api/api.dart';
@@ -99,19 +100,13 @@ class RiderSignUpController extends GetxController {
         'phone': phone,
         'signupToken': ?prefill?.signupToken,
       };
-      final response = await _api.post(
-        AppEndpoints.signUp,
-        data: body,
-        key: _keyFor(body, isHome: false),
-        suppressErrorToast: true,
-      );
+      final response = await _postSignUp(body, phone);
       _signUpKey = null;
       _unansweredPhone = null;
       draft = (firstName: firstName, lastName: lastName, phone: phone);
       return OtpSession.fromData((response.data as Map)['data']);
     } catch (e) {
       log('start sign up failed: $e');
-      if (e is ApiException && e.outcomeUnknown) _unansweredPhone = phone;
       if (AccountProblem.of(e) == AccountProblem.phoneTaken) {
         _phoneError.value = AccountProblem.phoneTaken.message;
         return null;
@@ -120,6 +115,20 @@ class RiderSignUpController extends GetxController {
       return null;
     } finally {
       _isSaving.value = false;
+    }
+  }
+
+  Future<Response<dynamic>> _postSignUp(Map<String, dynamic> body, String phone) async {
+    try {
+      return await _api.post(
+        AppEndpoints.signUp,
+        data: body,
+        key: _keyFor(body, isHome: false),
+        suppressErrorToast: true,
+      );
+    } on ApiException catch (e) {
+      if (e.outcomeUnknown) _unansweredPhone = phone;
+      rethrow;
     }
   }
 

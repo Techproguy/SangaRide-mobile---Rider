@@ -72,6 +72,10 @@ class _TripScreenState extends State<TripScreen> {
 
   bool _heldSheet = false;
 
+  bool _wasAlerting = false;
+
+  Route<dynamic>? _pinRoute;
+
   TripState _previous = const TripLoading();
 
   DeliveryPhase? _phase;
@@ -92,6 +96,7 @@ class _TripScreenState extends State<TripScreen> {
   void initState() {
     super.initState();
     _worker = ever(_trip.stateRx, _onState);
+    _wasAlerting = !Get.find<SosController>().isIdle;
     _sosWorker = ever(Get.find<SosController>().stateRx, _onSos);
     unawaited(_trip.open(widget.tripId));
   }
@@ -167,10 +172,21 @@ class _TripScreenState extends State<TripScreen> {
   }
 
   void _onSos(SosState sos) {
+    final isStarting = sos is! SosIdle && !_wasAlerting;
+    _wasAlerting = sos is! SosIdle;
+    if (isStarting) _closePin();
     if (sos is! SosIdle || !_heldSheet) return;
     _heldSheet = false;
     WidgetsBinding.instance.addPostFrameCallback((_) => _showHeldSheet());
     WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _closePin() {
+    final route = _pinRoute;
+    _pinRoute = null;
+    if (route == null || !route.isActive) return;
+    route.navigator?.removeRoute(route);
+    _heldSheet = true;
   }
 
   void _showHeldSheet() {

@@ -24,7 +24,7 @@ extension TripPaymentCash on TripPaymentController {
   void chooseCashInstead() {
     final current = state;
     if (current is! PaymentLoaded || isProcessing || current is PaymentPaid || current is PaymentUnconfirmed) return;
-    if (!current.payment.allowedMethods.contains(PaymentMethod.cash)) return;
+    if (!current.payment.allowedMethods.contains(PaymentMethod.cash) || _locksOut(PaymentMethod.cash)) return;
     _state.value = PaymentChoosing(current.payment, selected: PaymentMethod.cash);
   }
 

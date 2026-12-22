@@ -13,6 +13,7 @@ abstract final class ServerCode {
   static const String walletUnavailable = 'wallet_unavailable';
   static const String accountNotFound = 'account_not_found';
   static const String activeTrip = 'active_trip';
+  static const String activeRequest = 'active_request';
   static const String alreadyNotified = 'already_notified';
   static const String alreadyPaid = 'already_paid';
   static const String alreadyRated = 'already_rated';

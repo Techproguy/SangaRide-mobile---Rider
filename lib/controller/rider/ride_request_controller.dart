@@ -35,9 +35,13 @@ class RideRequestController extends GetxController {
   String? _scheduleSignature;
   String? _lockedTerms;
   String? _lockedQuoteId;
+  Money? _lockedPrice;
   bool _priceLockFailed = false;
+  bool _priceChanged = false;
 
   bool get priceLockFailed => _priceLockFailed;
+
+  bool get priceChanged => _priceChanged;
   String? _lockedPaymentMethod;
 
   final Rxn<Place> _pickup = Rxn<Place>();

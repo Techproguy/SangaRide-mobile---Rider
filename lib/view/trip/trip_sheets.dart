@@ -47,15 +47,18 @@ extension _TripSheets on _TripScreenState {
     var latest = initial;
     return _present(
       scrolls: true,
-      builder: (_) => Obx(() {
-        if (_trip.state case TripVerifying(:final trip)) latest = trip;
-        return PinSheet(
-          trip: latest,
-          isRefreshing: _trip.isRefreshingPin.value,
-          onRefresh: _trip.refreshPin,
-          onExpired: () => unawaited(_trip.pollNow()),
-        );
-      }),
+      builder: (sheet) {
+        _pinRoute = ModalRoute.of(sheet);
+        return Obx(() {
+          if (_trip.state case TripVerifying(:final trip)) latest = trip;
+          return PinSheet(
+            trip: latest,
+            isRefreshing: _trip.isRefreshingPin.value,
+            onRefresh: _trip.refreshPin,
+            onExpired: () => unawaited(_trip.pollNow()),
+          );
+        });
+      },
     );
   }
 
@@ -169,6 +172,8 @@ extension _TripSheets on _TripScreenState {
     if (!isReady) return SangaToast.show('We couldn’t set that up. Give it another go.', tone: SangaToastTone.error);
     _isLeaving = true;
     _closeSheet();
-    await startMatching(context);
+    if (_ride.price == trip.fare.total) return startMatching(context);
+    SangaToast.show('Check the latest price, then book.', tone: SangaToastTone.info);
+    context.pushReplacement(SangaRoutes.rideReview);
   }
 }

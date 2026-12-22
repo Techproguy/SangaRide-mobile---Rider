@@ -139,10 +139,15 @@ class RideMatchController extends GetxController {
     _state.value = const MatchStarting();
     final payload = await _trip.lockedRequestPayload();
     if (payload == null) {
-      _state.value = MatchFailed(_trip.priceLockFailed ? MatchFailure.priceNotLocked : MatchFailure.tripLost);
+      _state.value = MatchFailed(_unsentFailure());
       return;
     }
     await _send(payload);
+  }
+
+  MatchFailure _unsentFailure() {
+    if (_trip.priceChanged) return MatchFailure.quoteExpired;
+    return _trip.priceLockFailed ? MatchFailure.priceNotLocked : MatchFailure.tripLost;
   }
 
   Mutation<CreateOutcome> _createFor(Map<String, dynamic> payload) {
@@ -270,6 +275,17 @@ class RideMatchController extends GetxController {
   void _reject(ApiException error, Map<String, dynamic> payload) {
     if (error.code == ServerCode.requiresApproval) {
       _waitForApproval(payload, PendingApproval.fromData(error.data));
+      return;
+    }
+    final alreadyBooked = switch (error.code) {
+      ServerCode.activeRequest => MatchFailure.requestAlreadyOpen,
+      ServerCode.activeTrip => MatchFailure.tripAlreadyRunning,
+      _ => null,
+    };
+    if (alreadyBooked != null) {
+      _trip.forgetLockedQuote();
+      _refreshRestore();
+      _state.value = MatchFailed(alreadyBooked, code: error.code, data: error.data);
       return;
     }
     if (error.code == ServerCode.quoteExpired) {

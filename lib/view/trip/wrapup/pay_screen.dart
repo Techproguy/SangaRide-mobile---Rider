@@ -121,6 +121,18 @@ class _PayScreenState extends State<PayScreen> {
     }
   }
 
+  void _select(PaymentMethod method) {
+    final locked = _payment.unconfirmedMethod;
+    if (locked != null && locked != method) {
+      SangaToast.show(
+        'We’re still confirming your last payment, so stick with ${locked.label} for now.',
+        tone: SangaToastTone.warning,
+      );
+      return;
+    }
+    _payment.select(method);
+  }
+
   void _reject(String message) {
     SangaToast.show(message, tone: SangaToastTone.error);
     _payment.backToChoosing();
@@ -218,7 +230,7 @@ class _PayScreenState extends State<PayScreen> {
                       onRetry: _payment.reload,
                     )
                   : null,
-              builder: (context) => _PayBody(state: state, walletBalance: walletBalance, onSelect: _payment.select),
+              builder: (context) => _PayBody(state: state, walletBalance: walletBalance, onSelect: _select),
             ),
           ],
         ),

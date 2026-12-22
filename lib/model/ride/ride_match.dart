@@ -89,12 +89,16 @@ enum MatchFailure {
     'The family wallet can’t cover this ride',
     'Ask an admin to top it up, or book this one for just you.',
   ),
-  tripLost('Let’s plan this one again', 'Your search timed out while the app was closed. Start a new trip from home.');
+  tripLost('Let’s plan this one again', 'Your search timed out while the app was closed. Start a new trip from home.'),
+  requestAlreadyOpen('You already have a request open', 'We’ll take you to it, so you can pick a driver or cancel.'),
+  tripAlreadyRunning('You’re already on a trip', 'Finish that one before booking another.');
 
   const MatchFailure(this.title, this.message);
 
   final String title;
   final String message;
+
+  bool get isAlreadyBooked => this == requestAlreadyOpen || this == tripAlreadyRunning;
 
   bool get isWalletShort => this == walletTooLow || this == companyWalletTooLow || this == familyWalletTooLow;
 

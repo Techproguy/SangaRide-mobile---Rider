@@ -6,6 +6,7 @@ import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/core/router/wallet_routes.dart';
+import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/matching/approval_sheet.dart';
 import 'package:sanga_ride/view/ride/matching/searching_sheet.dart';
@@ -40,6 +41,8 @@ Future<void> _present(BuildContext context, {required bool replacingOffers}) asy
     if (approval == ApprovalOutcome.cancelled) return _announceCancelled(match);
   }
   switch (match.state) {
+    case MatchFailed(:final reason) when reason.isAlreadyBooked:
+      return _openExisting(context, reason);
     case final MatchBlocked blocked:
       return _showBlocked(context, blocked, replacingOffers: replacingOffers);
     case MatchFailed(:final code, :final reason)
@@ -83,6 +86,21 @@ Future<void> _present(BuildContext context, {required bool replacingOffers}) asy
     case null:
       break;
   }
+}
+
+Future<void> _openExisting(BuildContext context, MatchFailure reason) async {
+  await showSangaStatusSheet(
+    isFrosted: true,
+    context: context,
+    status: SangaStatus.caution,
+    title: reason.title,
+    message: reason.message,
+    actionLabel: 'Show me',
+  );
+  final restore = Get.find<SessionRestore>();
+  final stack = await restore.retry();
+  if (stack != null) return restore.open(stack);
+  if (context.mounted) context.go(SangaRoutes.home);
 }
 
 void _announceCancelled(RideMatchController match) {

@@ -45,13 +45,13 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
     super.initState();
     final ride = Get.find<RideRequestController>();
     if (ride.estimate == null) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(ride.loadQuote()));
-    _rideForWorker = ever(Get.find<RideForController>().rideForRx, (_) {
-      unawaited(Get.find<RideRequestController>().refreshQuote());
-    });
-    _timingWorker = everAll(ride.timingChanges, (_) {
-      ride.forgetEstimate();
-      unawaited(ride.loadQuote());
-    });
+    _rideForWorker = ever(Get.find<RideForController>().rideForRx, (_) => _requote(ride));
+    _timingWorker = everAll(ride.timingChanges, (_) => _requote(ride));
+  }
+
+  void _requote(RideRequestController ride) {
+    ride.forgetEstimate();
+    unawaited(ride.loadQuote());
   }
 
   @override
