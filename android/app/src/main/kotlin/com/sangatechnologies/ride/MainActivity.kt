@@ -43,6 +43,7 @@ class MainActivity : FlutterActivity() {
                             result.error("SIGNATURE_ERROR", e.message, null)
                         }
                     }
+                    "getMapsApiKey" -> result.success(mapsApiKey())
                     else -> result.notImplemented()
                 }
             }
@@ -55,6 +56,10 @@ class MainActivity : FlutterActivity() {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
+
+    private fun mapsApiKey(): String? =
+        packageManager.getApplicationInfo(packageName, PackageManager.GET_META_DATA)
+            .metaData?.getString("com.google.android.geo.API_KEY")
 
     @Suppress("DEPRECATION", "PackageManagerGetSignatures")
     private fun certSha1(): String? {

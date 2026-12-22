@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
@@ -5,6 +7,12 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val secrets = Properties().apply {
+    val file = rootProject.file("secrets.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val mapsApiKey: String = System.getenv("ANDROID_MAPS_API_KEY") ?: secrets.getProperty("ANDROID_MAPS_API_KEY", "")
 
 android {
     namespace = "com.sangatechnologies.ride"
@@ -22,7 +30,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["MAPS_API_KEY"] = "AIzaSyC6xmUBqo4PtfIKf2iGfX3jnBqfnFXNg3o"
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         manifestPlaceholders["appName"] = "Sanga Ride"
     }
 
@@ -50,6 +58,11 @@ gradle.taskGraph.whenReady {
     val releaseKey = android.signingConfigs.findByName("release")
     val isReleaseBuild = allTasks.any { it.project == project && releaseBuildTask.matches(it.name) }
     val keystoreMissing = releaseKey == null || releaseKey.storeFile?.exists() != true
+    if (isReleaseBuild && mapsApiKey.isBlank()) {
+        throw GradleException(
+            "Release build stopped: no Android Maps key. Set ANDROID_MAPS_API_KEY in the environment or in android/secrets.properties."
+        )
+    }
     if (isReleaseBuild && keystoreMissing) {
         throw GradleException(
             "Release build stopped: no release keystore. Set CM_KEYSTORE_PATH (an existing file), " +

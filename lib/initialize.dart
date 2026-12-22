@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:sanga_ride/core/services/app_signature.dart';
+import 'package:sanga_ride/core/services/maps_api_key.dart';
 import 'package:sanga_ride/core/services/region_memory.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -60,9 +61,10 @@ Future<void> initializeSanga() async {
   RiderConfig.restore();
   AuthConfig.restore();
   SangaCountdown.serverClock = ServerClock.instance.now;
+  await MapsApiKey.load();
   SangaRouteService.configure(
     SangaRouteConfig(
-      apiKey: SangaConstants.googleMapsApiKey,
+      apiKey: MapsApiKey.value,
       useDirections: true,
       iosBundleId: SangaConstants.appId,
       androidPackage: SangaConstants.appId,

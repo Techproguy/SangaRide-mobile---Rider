@@ -8,6 +8,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sanga_ride/core/api/maps_endpoints.dart';
 import 'package:sanga_ride/core/constants.dart';
 import 'package:sanga_ride/core/services/app_signature.dart';
+import 'package:sanga_ride/core/services/maps_api_key.dart';
 import 'package:sanga_ride/model/models.dart';
 
 class PlacesService {
@@ -22,7 +23,7 @@ class PlacesService {
     ),
   )..interceptors.add(_androidIdentityInterceptor());
 
-  static final String _apiKey = SangaConstants.googleMapsApiKey;
+  static String get _apiKey => MapsApiKey.value;
 
   Options _options([String? fieldMask]) =>
       Options(headers: {'X-Goog-Api-Key': _apiKey, 'X-Goog-FieldMask': ?fieldMask});
