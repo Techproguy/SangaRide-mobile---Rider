@@ -8,7 +8,9 @@ The shared packages live in [sanga-ride-building-blocks](https://github.com/Tech
 
 ## Configuration
 
-There is one configuration: the live server (`https://api.sangaride.com`). The host, Maps key and Google client ids are plain constants in the app, so no flags, flavors or config files are needed.
+There is one configuration: the live server (`https://api.sangaride.com`). The host, iOS Maps key and Google client ids are plain constants in the app.
+
+Android needs its own Maps key at build time. Put `ANDROID_MAPS_API_KEY=<key>` in `android/secrets.properties` (gitignored) or set it as an environment variable. Release builds stop without it, and debug builds show no map or place search. Never commit the key.
 
 ## Run and build
 
