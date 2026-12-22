@@ -48,6 +48,8 @@ class RideMatchController extends GetxController {
   Mutation<CreateOutcome>? _create;
   String? _createSignature;
   Mutation<ConfirmedTrip>? _confirmMutation;
+
+  bool _leftWhileConfirming = false;
   String? _confirmSignature;
   String? _requestId;
   String? _approvalId;
@@ -445,8 +447,13 @@ class RideMatchController extends GetxController {
     return true;
   }
 
+  bool get isConfirming => switch (state) {
+    MatchHolding(:final isConfirming) => isConfirming,
+    _ => false,
+  };
+
   void abandon() {
-    if (!isLive) return;
+    if (!isLive || isConfirming) return;
     final id = _requestId;
     _invalidate();
     _requestId = null;

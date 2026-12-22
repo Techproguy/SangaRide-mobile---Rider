@@ -83,7 +83,12 @@ class _SignUpDetailsStepState extends State<SignUpDetailsStep> {
       lastName: _lastName.text.trim(),
       phone: phone,
     );
-    if (session != null && mounted) widget.onStarted(phone, session);
+    if (!mounted) return;
+    if (_signUp.sendsToSignIn) {
+      SangaToast.show('Sign in with this number to carry on.', tone: SangaToastTone.info);
+      return _signInInstead();
+    }
+    if (session != null) widget.onStarted(phone, session);
   }
 
   void _signInInstead() => SangaRouter.switchTo(context, SangaRoutes.signIn, extra: _phone.e164);

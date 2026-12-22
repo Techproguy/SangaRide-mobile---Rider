@@ -13,6 +13,7 @@ import 'package:sanga_ride/view/airport/widgets/flight_summary_card.dart';
 import 'package:sanga_ride/view/airport/widgets/flight_timeline_steps.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride/view/rides/widgets/cancel_scheduled_sheet.dart';
+import 'package:sanga_ride_core/sanga_ride_core.dart' show ServerClock;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class FlightTrackingScreen extends StatefulWidget {
@@ -54,6 +55,9 @@ class _FlightTrackingScreenState extends State<FlightTrackingScreen> {
     );
   }
 
+  bool _isFreeToCancel(FlightTracking tracking) =>
+      tracking.cancellation?.freeUntil.isAfter(ServerClock.instance.now()) ?? false;
+
   Future<void> _cancel(FlightTracking tracking) async {
     if (widget.isTrip) {
       unawaited(context.push(TripRoutes.cancelOf(widget.rideId)));
@@ -69,7 +73,10 @@ class _FlightTrackingScreenState extends State<FlightTrackingScreen> {
     final problem = await _rides.cancel(widget.rideId);
     if (!mounted) return;
     if (problem == null) {
-      SangaToast.show('Ride cancelled. You won’t be charged.', tone: SangaToastTone.success);
+      SangaToast.show(
+        _isFreeToCancel(tracking) ? 'Ride cancelled. You won’t be charged.' : 'Ride cancelled.',
+        tone: SangaToastTone.success,
+      );
       context.pop();
     } else {
       SangaToast.show(problem.message, tone: SangaToastTone.error);
@@ -183,7 +190,7 @@ class _FlightTrackingScreenState extends State<FlightTrackingScreen> {
     return switch (tracking.flight.status) {
       FlightStatus.cancelled => [
         SangaNotice(
-          message: freeUntil == null
+          message: freeUntil == null || !_isFreeToCancel(tracking)
               ? 'Your flight was cancelled, so there’s nothing to pick up right now.'
               : 'Your flight was cancelled. You can cancel this ride for free until ${formatRideSchedule(context, freeUntil)}.',
         ),
@@ -202,7 +209,11 @@ class _FlightTrackingScreenState extends State<FlightTrackingScreen> {
       final state = _rides.state;
       final busy = state is ScheduledLoaded && state.actionOn(widget.rideId) == ScheduledAction.cancel;
       return SangaButton.danger(
-        label: widget.isTrip ? 'Cancel this ride' : 'Cancel ride for free',
+        label: widget.isTrip
+            ? 'Cancel this ride'
+            : _isFreeToCancel(tracking)
+            ? 'Cancel ride for free'
+            : 'Cancel ride',
         isLoading: busy,
         onPressed: () => _cancel(tracking),
       );

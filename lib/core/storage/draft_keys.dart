@@ -4,6 +4,10 @@ abstract final class DraftKeys {
   static const String verificationDocument = 'verification:document';
   static const String deliveryDraft = 'delivery_draft';
 
+  static String tip(String tripId) => 'tip:$tripId';
+
+  static String tripPayment(String tripId) => 'trip_payment:$tripId';
+
   static String topUp(String? scopeTag) => 'topup:${scopeTag ?? 'personal'}';
 }
 

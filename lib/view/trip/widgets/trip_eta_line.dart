@@ -15,9 +15,15 @@ class TripEtaLine extends StatelessWidget {
 
   static String labelFor(Duration remaining) {
     if (remaining < const Duration(minutes: 1)) return 'Arriving now';
-    final minutes = (remaining.inSeconds / 60).ceil();
-    return '${SangaPlural.count(minutes, 'minute')} away';
+    return '${_minutesOf(remaining)} away';
   }
+
+  static String arrivalTitleFor(Duration remaining) {
+    if (remaining < const Duration(minutes: 1)) return 'Arriving now';
+    return 'Arriving in ${_minutesOf(remaining)}';
+  }
+
+  static String _minutesOf(Duration remaining) => SangaPlural.count((remaining.inSeconds / 60).ceil(), 'minute');
 
   @override
   Widget build(BuildContext context) {

@@ -24,6 +24,7 @@ class VerifyOtpScreen extends StatelessWidget {
   Future<void> _land(BuildContext context) async {
     final restore = Get.find<SessionRestore>();
     final stack = await restore.retry().timeout(_landingCap, onTimeout: () => null);
+    if (stack == null) restore.awaitLateBoot();
     if (!context.mounted) return;
     if (stack == null) return context.go(args.next);
     await restore.open(stack);

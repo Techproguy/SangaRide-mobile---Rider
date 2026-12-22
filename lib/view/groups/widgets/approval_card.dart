@@ -3,7 +3,7 @@ import 'package:sanga_ride/model/groups/group_models.dart';
 import 'package:sanga_ride/view/groups/group_copy.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
-class ApprovalCard extends StatelessWidget {
+class ApprovalCard extends StatefulWidget {
   const ApprovalCard({
     super.key,
     required this.approval,
@@ -22,7 +22,23 @@ class ApprovalCard extends StatelessWidget {
   final VoidCallback onExpired;
 
   @override
+  State<ApprovalCard> createState() => _ApprovalCardState();
+}
+
+class _ApprovalCardState extends State<ApprovalCard> {
+  bool _isDeclining = false;
+
+  void _decide({required bool approve}) {
+    setState(() => _isDeclining = !approve);
+    approve ? widget.onApprove() : widget.onDecline();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final approval = widget.approval;
+    final isDeciding = widget.isDeciding;
+    final isLocked = widget.isLocked;
+    final onExpired = widget.onExpired;
     final purpose = approval.purpose;
     return SangaListGroup(
       children: [
@@ -44,15 +60,16 @@ class ApprovalCard extends StatelessWidget {
                     child: SangaButton.outline(
                       label: GroupCopy.decline,
                       size: SangaButtonSize.compact,
-                      onPressed: isLocked ? null : onDecline,
+                      isLoading: isDeciding && _isDeclining,
+                      onPressed: isLocked ? null : () => _decide(approve: false),
                     ),
                   ),
                   Expanded(
                     child: SangaButton.primary(
                       label: GroupCopy.approve,
                       size: SangaButtonSize.compact,
-                      isLoading: isDeciding,
-                      onPressed: isLocked ? null : onApprove,
+                      isLoading: isDeciding && !_isDeclining,
+                      onPressed: isLocked ? null : () => _decide(approve: true),
                     ),
                   ),
                 ],

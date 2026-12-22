@@ -7,13 +7,11 @@ import 'package:sanga_ride/view/delivery/send/delivery_photo_screen.dart';
 import 'package:sanga_ride/view/delivery/send/delivery_recipient_screen.dart';
 import 'package:sanga_ride/view/delivery/send/delivery_review_screen.dart';
 import 'package:sanga_ride/view/delivery/send/delivery_tier_screen.dart';
-import 'package:sanga_ride/view/delivery/send/delivery_value_screen.dart';
 
 abstract final class DeliveryRoutes {
   static const String kind = '/delivery/type';
   static const String item = '/delivery/item';
   static const String photo = '/delivery/photo';
-  static const String value = '/delivery/value';
   static const String route = SangaRoutes.rideRoute;
   static const String tier = '/delivery/tier';
   static const String recipient = '/delivery/recipient';
@@ -42,10 +40,6 @@ abstract final class DeliveryRoutes {
     GoRoute(
       path: photo,
       builder: (context, state) => DeliveryPhotoScreen(isEditing: isEditing(state)),
-    ),
-    GoRoute(
-      path: value,
-      builder: (context, state) => DeliveryValueScreen(isEditing: isEditing(state)),
     ),
     GoRoute(
       path: tier,

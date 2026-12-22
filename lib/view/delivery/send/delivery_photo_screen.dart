@@ -58,7 +58,7 @@ class DeliveryPhotoScreen extends StatelessWidget {
     final isSkipping = !delivery.isPhotoRequired && state is! PhotoUploaded;
     final label = isEditing ? 'Save' : (isSkipping ? 'Skip for now' : 'Continue');
     final onPressed = delivery.canLeavePhotoStep
-        ? () => DeliveryRoutes.advance(context, next: DeliveryRoutes.value, isEditing: isEditing)
+        ? () => DeliveryRoutes.advance(context, next: DeliveryRoutes.route, isEditing: isEditing)
         : null;
     return isSkipping
         ? SangaButton.outline(label: label, onPressed: onPressed)

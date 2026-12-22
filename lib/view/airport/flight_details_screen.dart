@@ -103,7 +103,7 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
       title: 'Flight details',
       footer: Obx(
         () => SangaButton.primary(
-          label: 'Confirm',
+          label: _airport.draft.isManualEntry ? 'Use these details' : 'Find my flight',
           isLoading: _airport.lookup is FlightSearching,
           onPressed: _footerAction(),
         ),

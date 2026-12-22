@@ -95,6 +95,7 @@ abstract final class GroupCopy {
   static const String codeCopied = 'Code copied';
   static const String inviteCode = 'Invite code';
   static const String inviteCodeHint = 'XXXX-XXXX';
+  static const String getCode = 'Get your code';
   static const String shareYourCode = 'Or share your invite code';
   static const String manageMember = 'Manage member';
   static const String makeAdmin = 'Make admin';

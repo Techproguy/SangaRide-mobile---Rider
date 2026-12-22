@@ -59,6 +59,7 @@ String _cashMessage(PaymentAwaitingDriver state) {
   return switch (state.link) {
     CashWaitLink.live ||
     CashWaitLink.offline => 'Hand $amount to your driver in cash. We’ll let you know once they confirm.',
-    CashWaitLink.timedOut => 'This is taking longer than usual. Pick another way to pay, or keep waiting.',
+    CashWaitLink.timedOut =>
+      'This is taking longer than usual. Leave this open and we’ll keep watching, or pick another way to pay.',
   };
 }

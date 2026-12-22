@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +20,9 @@ typedef _Preference = ({
 });
 
 class RidePreferencesScreen extends StatelessWidget {
-  const RidePreferencesScreen({super.key});
+  const RidePreferencesScreen({super.key, this.isEditing = false});
+
+  final bool isEditing;
 
   static const _divider = Divider(height: 1, thickness: 1, color: SangaColors.cardBorder);
 
@@ -74,7 +78,13 @@ class RidePreferencesScreen extends StatelessWidget {
     final ride = Get.find<RideRequestController>();
     return SangaPageLayout(
       title: 'Ride preferences',
-      footer: SangaButton.primary(label: 'Confirm', onPressed: () => context.push(SangaRoutes.ridePricing)),
+      footer: SangaButton.primary(
+        label: 'Confirm',
+        onPressed: () {
+          if (isEditing) return context.pop();
+          unawaited(context.push(SangaRoutes.ridePricing));
+        },
+      ),
       children: [
         Obx(() {
           final preferences = ride.preferences;

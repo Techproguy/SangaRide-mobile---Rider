@@ -2,12 +2,15 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/core/api/safety_endpoints.dart';
 import 'package:sanga_ride/core/services/location_service.dart';
+import 'package:sanga_ride/core/services/rider_config.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
@@ -16,6 +19,7 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 class SosController extends GetxController {
   static const Duration pollInterval = Duration(seconds: 5);
   static const Duration locationWait = Duration(seconds: 4);
+  static const String _cacheKey = 'sos_last_served';
 
   final _api = Get.find<ApiService>();
   final _location = LocationService();
@@ -27,6 +31,7 @@ class SosController extends GetxController {
   LivePoller? _poller;
   Worker? _meWorker;
   Timer? _graceTimer;
+  AppLifecycleListener? _lifecycle;
   Mutation<Sos>? _sendMutation;
   IdempotencyKey? _endKey;
   String? _tripId;
@@ -48,12 +53,15 @@ class SosController extends GetxController {
       SosActive(:final sos) || SosEnding(:final sos) => sos.emergencyNumbers,
       _ => const <EmergencyNumber>[],
     };
-    return active.isEmpty ? _emergencyNumbers.toList() : active;
+    if (active.isNotEmpty) return active;
+    return _emergencyNumbers.isEmpty ? RiderConfig.emergencyNumbers : _emergencyNumbers.toList();
   }
 
   @override
   void onInit() {
     super.onInit();
+    _lifecycle = AppLifecycleListener(onResume: _sendIfDue);
+    _restoreLastServed();
     final restore = Get.find<SessionRestore>();
     _meWorker = ever(restore.meStateRx, (_) => unawaited(_resumeFromState()));
     unawaited(_resumeFromState());
@@ -63,6 +71,7 @@ class SosController extends GetxController {
   void onClose() {
     _meWorker?.dispose();
     _graceTimer?.cancel();
+    _lifecycle?.dispose();
     _sendMutation?.dispose();
     _stopPolling();
     super.onClose();
@@ -72,6 +81,19 @@ class SosController extends GetxController {
     _contactCount.value = centre.contacts.length;
     _grace.value = centre.sosGrace;
     _emergencyNumbers.assignAll(centre.emergencyNumbers);
+    unawaited(
+      GetStorage().write(_cacheKey, {
+        'graceSeconds': centre.sosGrace.inSeconds,
+        'emergencyNumbers': [for (final entry in centre.emergencyNumbers) entry.toJson()],
+      }),
+    );
+  }
+
+  void _restoreLastServed() {
+    final reader = JsonReader.of(GetStorage().read<Object?>(_cacheKey));
+    final seconds = reader.intOrNull('graceSeconds');
+    if (seconds != null) _grace.value = Duration(seconds: seconds);
+    _emergencyNumbers.assignAll(EmergencyNumber.listFrom(reader));
   }
 
   Future<void> _resumeFromState() async {
@@ -89,8 +111,8 @@ class SosController extends GetxController {
   }
 
   void start({required String? tripId}) {
-    final grace = _grace.value;
-    if (!isIdle || grace == null) return;
+    if (!isIdle) return;
+    final grace = _grace.value ?? Duration.zero;
     _tripId = tripId;
     _coordinates = null;
     _epoch.next();
@@ -100,6 +122,12 @@ class SosController extends GetxController {
     _state.value = SosActivating(DateTime.now(), grace);
     _graceTimer?.cancel();
     _graceTimer = SessionHub.instance.timer(grace, () => unawaited(send()));
+  }
+
+  void _sendIfDue() {
+    final current = state;
+    if (current is! SosActivating) return;
+    if (DateTime.now().difference(current.startedAt) >= current.grace) unawaited(send());
   }
 
   void cancel() {
@@ -306,6 +334,7 @@ class SosController extends GetxController {
   }
 
   void _finishRemotely() {
+    _endKey = null;
     _epoch.next();
     _stopPolling();
     _state.value = const SosIdle();

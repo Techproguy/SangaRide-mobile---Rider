@@ -18,6 +18,10 @@ abstract final class WalletCopy {
   static const String stillProcessingTitle = 'Still processing';
   static const String stillProcessingMessage =
       'Your top up is taking longer than usual. We’ll update your balance as soon as it lands.';
+  static const String unfinishedPaymentMessage = 'If you didn’t finish paying, open the payment page again.';
+  static const String reopenPayment = 'Reopen payment page';
+  static const String reopening = 'Opening…';
+  static const String reopenFailed = 'We couldn’t open the payment page. Give it another go.';
   static const String reconnecting = 'Trouble reaching Sanga. We’ll keep trying.';
 
   static const String addMoney = 'Add money';
@@ -28,6 +32,8 @@ abstract final class WalletCopy {
   static const String sentIt = 'I’ve sent it';
   static const String doneForNow = 'Done for now';
   static const String checkAgain = 'Check again';
+  static const String earlierPending = 'Finish your earlier top up first.';
+  static const String earlierUnchecked = 'We can’t check your earlier top up. Connect and try again.';
   static const String checkMyWallet = 'Check my wallet';
   static const String startAgain = 'Start again';
   static const String backToWallet = 'Back to wallet';
@@ -55,6 +61,7 @@ abstract final class WalletCopy {
   static const String date = 'Date';
   static const String reference = 'Reference';
   static const String addedWith = 'Added with';
+  static const String ownWallet = 'Your wallet';
   static const String paidWithLabel = 'Paid with';
   static const String trip = 'Trip';
   static const String note = 'Note';
@@ -89,11 +96,15 @@ abstract final class WalletCopy {
 
   static String currentBalance(Money balance) => 'Current balance ${WalletFormat.money(balance)}';
 
+  static const String amountNeeded = 'Enter an amount';
+  static const String payByCard = 'Pay by card';
+  static const String payByTransfer = 'Pay by transfer';
+
   static String addAmount(Money amount) => 'Add ${WalletFormat.money(amount)}';
 
   static String copied(String label) => '$label copied';
 
-  static String copyReference(String reference) => 'Copy reference · $reference';
+  static const String copyReference = 'Copy reference';
 
   static String waitingForTransfer(Money amount) => 'Waiting for your ${WalletFormat.money(amount)} transfer';
 
@@ -179,7 +190,7 @@ abstract final class WalletCopy {
       return '${brand.label} •••• $last4';
     }
     return switch (meta.paymentMethod) {
-      null || PaymentMethod.wallet => 'Your wallet',
+      null || PaymentMethod.wallet => ownWallet,
       final method => method.label,
     };
   }

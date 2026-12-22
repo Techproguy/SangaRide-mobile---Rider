@@ -93,7 +93,7 @@ class GroupsController extends GetxController {
       if (kind == GroupKind.business && company != null) 'company': company.toJson(),
     };
     return _submit(
-      signature: 'create:${kind.code}:${name.trim()}:$role',
+      signature: 'create:${kind.code}:${name.trim()}:$role:${company?.toJson()}',
       intent: IdempotencyIntent.groupCreate,
       endpoint: GroupEndpoints.groups,
       body: body,

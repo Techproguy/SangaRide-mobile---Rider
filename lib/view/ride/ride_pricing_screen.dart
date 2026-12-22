@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
-import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_not_serviceable.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
@@ -11,7 +10,9 @@ import 'package:sanga_ride/view/ride/widgets/ride_option_quote.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RidePricingScreen extends StatefulWidget {
-  const RidePricingScreen({super.key});
+  const RidePricingScreen({super.key, this.isEditing = false});
+
+  final bool isEditing;
 
   @override
   State<RidePricingScreen> createState() => _RidePricingScreenState();
@@ -57,8 +58,8 @@ class _RidePricingScreenState extends State<RidePricingScreen> {
   }
 
   void _continue() {
-    final next = _ride.pricing?.isNegotiated ?? false ? BookingRoutes.afterFare(_ride.tripType) : SangaRoutes.rideFare;
-    context.push(next);
+    if (widget.isEditing) return context.pop();
+    context.push(BookingRoutes.afterFare(_ride.tripType));
   }
 
   @override

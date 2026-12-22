@@ -85,7 +85,7 @@ class _ExtendTripScreenState extends State<ExtendTripScreen> {
             title: quote.summary,
             value: quote.added.format(),
             isSelected: true,
-            onTap: () {},
+            onTap: null,
           )
         else if (problem != null)
           SangaNotice(message: problem, tone: SangaTone.warning, icon: Icons.error_outline_rounded),

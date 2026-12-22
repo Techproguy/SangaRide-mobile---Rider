@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -33,6 +35,12 @@ class _RideTimingScreenState extends State<RideTimingScreen> {
     final scheduledAt = _ride.scheduledAt;
     if (_ride.timing == RideTiming.later && scheduledAt != null) _schedule = scheduledAt;
     WidgetsBinding.instance.addPostFrameCallback((_) => _ride.loadCatalog());
+  }
+
+  @override
+  void dispose() {
+    if (!_canConfirm) scheduleMicrotask(() => _ride.setTiming(RideTiming.now));
+    super.dispose();
   }
 
   List<RideTiming> get _timings => [
@@ -89,7 +97,7 @@ class _RideTimingScreenState extends State<RideTimingScreen> {
       setState(_syncLater);
       return;
     }
-    context.push(BookingRoutes.afterTiming(_ride.tripType));
+    context.pop();
   }
 
   @override

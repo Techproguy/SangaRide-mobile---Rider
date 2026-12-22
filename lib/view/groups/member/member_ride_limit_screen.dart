@@ -34,6 +34,7 @@ class _Form extends StatefulWidget {
 }
 
 class _FormState extends State<_Form> {
+  late final GroupMember _base;
   // TODO(board #270): drop the starting ride limit and allowed hours when GET /groups/defaults is live
   static const int defaultLimit = 3;
   static const int maximum = 20;
@@ -42,6 +43,12 @@ class _FormState extends State<_Form> {
   late int _perDay = widget.member.limits.ridesPerDay ?? defaultLimit;
 
   String get _valueLabel => GroupCopy.rideCount(_perDay);
+
+  @override
+  void initState() {
+    super.initState();
+    _base = widget.member;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +60,8 @@ class _FormState extends State<_Form> {
       onSave: () => saveMemberPatch(
         context: context,
         group: widget.group,
-        member: widget.member,
-        patch: MemberPatch(limits: widget.member.limits.copyWith(ridesPerDay: () => _hasLimit ? _perDay : null)),
+        member: _base,
+        patch: MemberPatch(limits: _base.limits.copyWith(ridesPerDay: () => _hasLimit ? _perDay : null)),
       ),
       children: [
         SangaListGroup(

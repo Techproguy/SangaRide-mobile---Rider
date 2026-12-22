@@ -4,7 +4,9 @@ import 'package:sanga_ride/view/wallet/wallet_copy.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class ResumeTopUpCard extends StatelessWidget {
-  const ResumeTopUpCard({super.key, required this.saved, required this.onTap});
+  const ResumeTopUpCard({super.key, required this.saved, required this.onTap, this.isBusy = false});
+
+  final bool isBusy;
 
   final SavedTopUp saved;
   final VoidCallback onTap;
@@ -18,6 +20,7 @@ class ResumeTopUpCard extends StatelessWidget {
           title: WalletCopy.resumeTitle(saved.amount),
           subtitle: WalletCopy.resumeSubtitle(saved.method),
           titleMaxLines: 2,
+          trailing: SangaBusyChevron(isBusy: isBusy),
           onTap: onTap,
         ),
       ],

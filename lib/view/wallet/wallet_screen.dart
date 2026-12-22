@@ -67,6 +67,8 @@ class _WalletBodyState extends State<WalletBody> {
     await _topUp.reviveSaved();
   }
 
+  bool _isOpeningSaved = false;
+
   Future<void> _refresh() async {
     if (!mounted) return;
     await _reloadAll();
@@ -74,7 +76,16 @@ class _WalletBodyState extends State<WalletBody> {
 
   Future<void> _openSaved(SavedTopUp saved) async {
     final id = saved.topUpId;
-    if (id == null) return;
+    if (id == null || _isOpeningSaved) return;
+    setState(() => _isOpeningSaved = true);
+    try {
+      await _resumeSaved(id, saved);
+    } finally {
+      if (mounted) setState(() => _isOpeningSaved = false);
+    }
+  }
+
+  Future<void> _resumeSaved(String id, SavedTopUp saved) async {
     if (saved.method == TopUpMethod.transfer) {
       return _push(WalletRoutes.topUpTransferOf(resumeId: id, groupId: widget.scope.groupId));
     }
@@ -134,7 +145,8 @@ class _WalletBodyState extends State<WalletBody> {
               message: WalletCopy.owedMessage(overview.outstanding.format()),
               tone: SangaTone.warning,
             ),
-          if (showsSaved && widget.canTopUp) ResumeTopUpCard(saved: saved, onTap: () => _openSaved(saved)),
+          if (showsSaved && widget.canTopUp)
+            ResumeTopUpCard(saved: saved, isBusy: _isOpeningSaved, onTap: () => _openSaved(saved)),
           if (pending != null && pendingId != null)
             PendingTransferCard(
               transaction: pending,

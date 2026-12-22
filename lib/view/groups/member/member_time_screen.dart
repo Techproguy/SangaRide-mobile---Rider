@@ -34,6 +34,7 @@ class _Form extends StatefulWidget {
 }
 
 class _FormState extends State<_Form> {
+  late final GroupMember _base;
   // TODO(board #270): drop the starting allowed hours when GET /groups/defaults is live
   static const String defaultFrom = '06:00';
   static const String defaultTo = '21:00';
@@ -64,6 +65,12 @@ class _FormState extends State<_Form> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _base = widget.member;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
     final name = widget.member.firstName;
@@ -76,9 +83,9 @@ class _FormState extends State<_Form> {
       onSave: () => saveMemberPatch(
         context: context,
         group: widget.group,
-        member: widget.member,
+        member: _base,
         patch: MemberPatch(
-          limits: widget.member.limits.copyWith(
+          limits: _base.limits.copyWith(
             timeWindow: () => _hasWindow ? TimeWindow(from: _from, to: _to) : null,
           ),
         ),

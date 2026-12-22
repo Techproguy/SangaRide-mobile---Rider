@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/controller/rider/safety/sos_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_products_controller.dart';
@@ -17,6 +18,7 @@ import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/delivery/live/widgets/delivery_refused_content.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
+import 'package:sanga_ride/view/safety/widgets/sos_sheet.dart';
 import 'package:sanga_ride/view/trip/products/end_here_sheet.dart';
 import 'package:sanga_ride/view/trip/products/hourly_sheets.dart';
 import 'package:sanga_ride/view/trip/trip_booking_copy.dart';
@@ -30,6 +32,7 @@ import 'package:sanga_ride/view/trip/widgets/en_route_panel.dart';
 import 'package:sanga_ride/view/trip/widgets/pin_sheet.dart';
 import 'package:sanga_ride/view/trip/widgets/report_sheet.dart';
 import 'package:sanga_ride/view/trip/widgets/share_trip.dart';
+import 'package:sanga_ride/view/trip/widgets/trip_eta_line.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_flight_line.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_map.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_payment_wait.dart';
@@ -65,6 +68,10 @@ class _TripScreenState extends State<TripScreen> {
 
   late final Worker _worker;
 
+  late final Worker _sosWorker;
+
+  bool _heldSheet = false;
+
   TripState _previous = const TripLoading();
 
   DeliveryPhase? _phase;
@@ -85,6 +92,7 @@ class _TripScreenState extends State<TripScreen> {
   void initState() {
     super.initState();
     _worker = ever(_trip.stateRx, _onState);
+    _sosWorker = ever(Get.find<SosController>().stateRx, _onSos);
     unawaited(_trip.open(widget.tripId));
   }
 
@@ -93,6 +101,7 @@ class _TripScreenState extends State<TripScreen> {
     _settleTimer?.cancel();
     _camera.dispose();
     _worker.dispose();
+    _sosWorker.dispose();
     _trip.close(onlyTripId: widget.tripId);
     super.dispose();
   }
@@ -124,10 +133,12 @@ class _TripScreenState extends State<TripScreen> {
     } else if (next is TripLoaded && _hasDriverMoved(previous, next)) {
       unawaited(_camera.reframe(tripFramePoints(next.trip), style: _fit));
     }
+    final isAlerting = !Get.find<SosController>().isIdle;
+    if (isAlerting && (next.runtimeType != previous.runtimeType || _phase != previousPhase)) _heldSheet = true;
     switch (next) {
-      case TripVerifying(:final trip) when previous is! TripVerifying:
+      case TripVerifying(:final trip) when previous is! TripVerifying && !isAlerting:
         unawaited(_showPin(trip));
-      case TripAuthenticated(:final trip) when previous is! TripAuthenticated:
+      case TripAuthenticated(:final trip) when previous is! TripAuthenticated && !isAlerting:
         unawaited(trip.isDelivery ? _startPickupConfirmation(trip) : _showAuthenticated());
       case TripInProgress() when previous is! TripInProgress:
         _closeSheet();
@@ -135,13 +146,13 @@ class _TripScreenState extends State<TripScreen> {
         _closeSheet();
       case TripRefused(:final refusal) when previous is! TripRefused:
         _popPagesAbove();
-        unawaited(_showRefused(refusal));
+        if (!isAlerting) unawaited(_showRefused(refusal));
       case TripReturned() when previous is! TripReturned:
         _popPagesAbove();
       case TripCancelled(:final reason, :final trip)
           when previous is! TripCancelled && reason != TripCancelReason.riderCancelled:
         if (trip.isDelivery) _popPagesAbove();
-        unawaited(_showCancelled(trip, reason));
+        if (!isAlerting) unawaited(_showCancelled(trip, reason));
       case TripRematching() when previous is! TripRematching:
         SangaToast.show('Your driver cancelled. We’re finding you another one.', tone: SangaToastTone.info);
         unawaited(_resumeMatching());
@@ -150,8 +161,35 @@ class _TripScreenState extends State<TripScreen> {
       default:
         break;
     }
+    if (isAlerting) return;
     if (_phase == DeliveryPhase.payment && previousPhase != DeliveryPhase.payment) unawaited(_showPickedUp());
     if (next is TripInProgress) _promptEndRequest(next.trip);
+  }
+
+  void _onSos(SosState sos) {
+    if (sos is! SosIdle || !_heldSheet) return;
+    _heldSheet = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showHeldSheet());
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _showHeldSheet() {
+    if (!mounted || _isLeaving) return;
+    switch (_trip.state) {
+      case TripVerifying(:final trip):
+        unawaited(_showPin(trip));
+      case TripAuthenticated(:final trip):
+        unawaited(trip.isDelivery ? _startPickupConfirmation(trip) : _showAuthenticated());
+      case TripRefused(:final refusal):
+        unawaited(_showRefused(refusal));
+      case TripCancelled(:final reason, :final trip) when reason != TripCancelReason.riderCancelled:
+        unawaited(_showCancelled(trip, reason));
+      case TripInProgress(:final trip):
+        if (_phase == DeliveryPhase.payment) unawaited(_showPickedUp());
+        _promptEndRequest(trip);
+      default:
+        if (_phase == DeliveryPhase.payment) unawaited(_showPickedUp());
+    }
   }
 
   void _promptEndRequest(Trip trip) {
@@ -228,13 +266,14 @@ class _TripScreenState extends State<TripScreen> {
 
   void _closeSheet() {
     if (!mounted) return;
-    Navigator.of(context).popUntil((route) => route is! PopupRoute);
+    Navigator.of(context).popUntil(SosLauncher.keeps);
   }
 
   void _popPagesAbove() {
     if (!mounted) return;
     final own = ModalRoute.of(context);
-    Navigator.of(context).popUntil((route) => route == own || route.isFirst);
+    Navigator.of(context)
+        .popUntil((route) => route == own || route.isFirst || (route is PopupRoute && SosLauncher.keeps(route)));
   }
 
   Future<void> _makePayment() async {
@@ -307,7 +346,7 @@ class _TripScreenState extends State<TripScreen> {
                         key: _sheet,
                         onVisibleHeightChanged: _onSheetHeight,
                         peek: _peek(state),
-                        above: _recenterControl(state),
+                        above: _mapControls(state),
                         child: SangaMapPanel(children: [_flightLine(state), _panel(state)]),
                       ),
                     ),

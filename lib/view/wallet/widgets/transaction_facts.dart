@@ -31,7 +31,8 @@ abstract final class TransactionFacts {
       rows: [
         SangaDetailRow(icon: Icons.event_rounded, label: WalletCopy.date, value: WalletFormat.stamp(tx.createdAt)),
         SangaDetailRow(icon: Icons.tag_rounded, label: WalletCopy.reference, value: tx.reference),
-        if (tx.kind == TransactionKind.topUp || tx.kind == TransactionKind.ridePayment)
+        if (tx.kind == TransactionKind.ridePayment ||
+            (tx.kind == TransactionKind.topUp && WalletCopy.paidWith(meta) != WalletCopy.ownWallet))
           SangaDetailRow(
             icon: Icons.account_balance_wallet_outlined,
             label: tx.kind == TransactionKind.topUp ? WalletCopy.addedWith : WalletCopy.paidWithLabel,

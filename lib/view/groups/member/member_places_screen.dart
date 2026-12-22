@@ -36,6 +36,7 @@ class _Form extends StatefulWidget {
 }
 
 class _FormState extends State<_Form> {
+  late final GroupMember _base;
   static const int maxPlaces = 10;
 
   late List<ApprovedPlace> _places = [...widget.member.limits.approvedPlaces];
@@ -60,6 +61,12 @@ class _FormState extends State<_Form> {
   void _remove(ApprovedPlace entry) => setState(() => _places = [..._places]..remove(entry));
 
   @override
+  void initState() {
+    super.initState();
+    _base = widget.member;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final name = widget.member.firstName;
     return MemberSettingPage(
@@ -69,8 +76,8 @@ class _FormState extends State<_Form> {
       onSave: () => saveMemberPatch(
         context: context,
         group: widget.group,
-        member: widget.member,
-        patch: MemberPatch(limits: widget.member.limits.copyWith(approvedPlaces: _places)),
+        member: _base,
+        patch: MemberPatch(limits: _base.limits.copyWith(approvedPlaces: _places)),
       ),
       children: [
         Text(GroupCopy.placesLead(name), style: SangaTextStyles.body),

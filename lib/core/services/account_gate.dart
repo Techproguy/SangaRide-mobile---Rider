@@ -4,7 +4,7 @@ import 'package:sanga_ride/core/router/routes.dart';
 
 abstract final class AccountGate {
   static const List<String> _bookingPrefixes = ['/ride/', '/delivery/'];
-  static const List<String> _openWhileRestricted = ['/ride/offers', '/ride/confirm-driver', '/ride/flight/'];
+  static const List<String> _openWhileRestricted = ['/ride/offers', '/ride/flight/'];
 
   static bool get isRestricted =>
       Get.isRegistered<UserController>() && Get.find<UserController>().user?.isRestricted == true;

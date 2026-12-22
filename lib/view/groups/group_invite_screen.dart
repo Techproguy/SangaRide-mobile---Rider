@@ -129,6 +129,7 @@ class _InviteFormState extends State<_InviteForm> {
               kind: detail.kind,
               groupName: detail.name,
               code: detail.inviteCode,
+              onRetry: widget.group.ensureInviteCode,
               onCopied: () {
                 Clipboard.setData(ClipboardData(text: detail.inviteCode));
                 HapticFeedback.selectionClick();

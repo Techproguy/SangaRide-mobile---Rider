@@ -35,6 +35,7 @@ extension RideMatchConfirm on RideMatchController {
     if (id == null || current is! MatchHolding || current.isConfirming) return false;
     final epoch = _epoch.current;
     final mutation = _confirmFor(current.hold);
+    _leftWhileConfirming = false;
     _state.value = MatchHolding(current.rows, hold: current.hold, isConfirming: true);
     final result = await mutation.start();
     if (!_epoch.isCurrent(epoch)) return false;
@@ -45,6 +46,15 @@ extension RideMatchConfirm on RideMatchController {
         _state.value = MatchConfirmed(value);
         _refreshRestore();
         return true;
+      case MutationRejected<ConfirmedTrip>() when _leftWhileConfirming:
+      case MutationFailed<ConfirmedTrip>(error: ApiException(outcomeUnknown: false)) when _leftWhileConfirming:
+        mutation.reset();
+        _state.value = MatchHolding(current.rows, hold: current.hold);
+        unawaited(releaseHold());
+        SangaToast.show('We couldn’t confirm your driver. Pick an offer again.', tone: SangaToastTone.error);
+      case _ when _leftWhileConfirming:
+        _forgetLocally();
+        SangaToast.show('We’re still checking. Your trip shows on Home if it booked.', tone: SangaToastTone.warning);
       case MutationRejected<ConfirmedTrip>(:final error):
         mutation.reset();
         _backToOffers(error, current.hold.offerId);
@@ -63,5 +73,15 @@ extension RideMatchConfirm on RideMatchController {
         _refreshRestore();
     }
     return false;
+  }
+
+  void leaveWhileConfirming() => _leftWhileConfirming = true;
+
+  void _forgetLocally() {
+    _invalidate();
+    _requestId = null;
+    _persist();
+    _state.value = const MatchIdle();
+    _refreshRestore();
   }
 }

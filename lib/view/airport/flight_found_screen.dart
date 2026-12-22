@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +25,9 @@ class FlightFoundScreen extends StatelessWidget {
           label: 'Confirm',
           onPressed: flight == null || flight.status.cannotBeBooked
               ? null
-              : () => context.push(BookingRoutes.afterFlightFound),
+              : () {
+                  unawaited(context.push(BookingRoutes.afterFlightFound));
+                },
         ),
         children: [
           if (flight == null)

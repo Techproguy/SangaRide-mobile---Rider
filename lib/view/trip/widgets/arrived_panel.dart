@@ -7,6 +7,7 @@ import 'package:sanga_ride/view/trip/widgets/trip_booking_lines.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_driver_header.dart';
 import 'package:sanga_ride/view/trip/widgets/route_change_unseen_line.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_panel_body.dart';
+import 'package:sanga_ride/view/trip/widgets/trip_vehicle_card.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class ArrivedPanel extends StatelessWidget {
@@ -39,6 +40,7 @@ class ArrivedPanel extends StatelessWidget {
     return TripPanelBody(
       children: [
         TripDriverHeader(driver: trip.driver),
+        TripVehicleCard(trip: trip),
         const TripPanelDivider(),
         if (trip.booking.hasLines) TripBookingLines(booking: trip.booking),
         RouteChangeUnseenLine(trip: trip, onCall: onCall),

@@ -6,6 +6,7 @@ import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/core/services/account_gate.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride/view/widgets/widgets.dart';
+import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaRouteDepthObserver;
 
 class SangaRouter {
   SangaRouter._();
@@ -14,7 +15,7 @@ class SangaRouter {
     navigatorKey: navigatorKey,
     initialLocation: SangaRoutes.boot,
     debugLogDiagnostics: kDebugMode,
-    observers: [SangaNavObserver()],
+    observers: [SangaNavObserver(), SangaRouteDepthObserver()],
     routes: SangaRoutes.allRoutes,
     redirect: _guard,
     errorBuilder: (context, state) => const ErrorScreen(),

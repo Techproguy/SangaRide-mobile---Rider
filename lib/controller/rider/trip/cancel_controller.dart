@@ -161,8 +161,13 @@ class CancelController extends GetxController {
   }
 
   Future<Reconciled<CancelOutcome>> _reconcile(String id, Money fee) async {
-    final trip = await _trip.pollNow();
-    if (trip == null) return const ReconciledPending();
+    final Trip trip;
+    try {
+      trip = await _trip.loadLatest();
+    } catch (error) {
+      log('cancel check failed: $error');
+      return const ReconciledPending();
+    }
     if (trip.status != TripStatus.cancelled) return const ReconciledNotDone();
     final reason = trip.cancellationReason ?? TripCancelReason.riderCancelled;
     return ReconciledDone(

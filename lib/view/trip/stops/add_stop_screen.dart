@@ -15,6 +15,7 @@ import 'package:sanga_ride/view/trip/stops/stop_location_confirm.dart';
 import 'package:sanga_ride/view/trip/stops/stop_quote_view.dart';
 import 'package:sanga_ride/view/trip/stops/widgets/stop_sheets.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_page_gate.dart';
+import 'package:sanga_ride/view/safety/widgets/sos_sheet.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class AddStopScreen extends StatefulWidget {
@@ -69,7 +70,7 @@ class _AddStopScreenState extends State<AddStopScreen> {
     }
   }
 
-  void _closeSheet() => Navigator.of(context).popUntil((route) => route is! PopupRoute);
+  void _closeSheet() => Navigator.of(context).popUntil(SosLauncher.keeps);
 
   Future<void> _showFailure(RouteFailed failed) async {
     final isPrimary = await showRouteChangeFailureSheet(context, failed.reason, message: failed.message);

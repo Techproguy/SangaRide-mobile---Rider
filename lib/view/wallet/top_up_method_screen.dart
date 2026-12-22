@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -41,8 +43,10 @@ class TopUpMethodScreen extends StatelessWidget {
       return SangaPageLayout(
         title: WalletCopy.addMoney,
         footer: SangaButton.primary(
-          label: SangaAuthCopy.continueLabel,
-          onPressed: () => _continue(context, topUp, selected),
+          label: selected == TopUpMethod.card ? WalletCopy.payByCard : WalletCopy.payByTransfer,
+          onPressed: () {
+            unawaited(_continue(context, topUp, selected));
+          },
         ),
         children: [
           Column(

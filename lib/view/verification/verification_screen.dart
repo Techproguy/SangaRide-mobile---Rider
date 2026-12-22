@@ -104,7 +104,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
     return SangaListGroup(
       dividerIndent: SangaListRow.textInset,
       children: [
-        for (final item in verification.items)
+        for (final item in [...verification.actionItems, ...verification.items.where((item) => !item.needsAction)])
           VerificationItemTile(
             item: item,
             onTap: item.needsAction && !isLocked ? () => context.push(VerificationRoutes.itemOf(item)) : null,
@@ -129,7 +129,12 @@ class _VerificationScreenState extends State<VerificationScreen> {
             onPressed: isDone ? () => context.pop() : () => _continue(verification),
           ),
           if (verification.status == VerificationStatus.pending)
-            SangaTextLink(label: VerificationCopy.talkToSupport, onPressed: () => context.push(SupportRoutes.home)),
+            SangaTextLink(
+              label: VerificationCopy.talkToSupport,
+              onPressed: () {
+                unawaited(context.push(SupportRoutes.home));
+              },
+            ),
         ],
       );
     });

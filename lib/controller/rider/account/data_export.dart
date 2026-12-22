@@ -14,6 +14,7 @@ abstract final class DataExport {
   static Future<void> request() async {
     if (_isRequesting) return;
     _isRequesting = true;
+    SangaToast.show(RestrictionCopy.dataRequesting, tone: SangaToastTone.info);
     try {
       await Get.find<ApiService>().post(
         AccountEndpoints.dataExport,

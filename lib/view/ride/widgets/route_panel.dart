@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/view/ride/widgets/trip_type_icon.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RoutePanel extends StatelessWidget {
@@ -12,6 +13,8 @@ class RoutePanel extends StatelessWidget {
     required this.onEdit,
     required this.onRemoveStop,
     required this.onConfirm,
+    this.tripType,
+    this.onPickTripType,
   });
 
   final Place? pickup;
@@ -21,6 +24,8 @@ class RoutePanel extends StatelessWidget {
   final ValueChanged<RouteEdit> onEdit;
   final ValueChanged<int> onRemoveStop;
   final VoidCallback? onConfirm;
+  final TripType? tripType;
+  final VoidCallback? onPickTripType;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +62,10 @@ class RoutePanel extends StatelessWidget {
           onTap: () => onEdit(const RouteEdit.dropoff()),
         ),
         if (canAddStop) SangaTextLink(label: '+ Add a stop', onPressed: () => onEdit(const RouteEdit.stop())),
+        if (tripType case final type?) ...[
+          const SizedBox(height: SangaSpacing.sm),
+          SangaSafetyChannelRow(icon: type.icon, title: 'Trip type', subtitle: type.label, onTap: onPickTripType!),
+        ],
         const SizedBox(height: SangaSpacing.lg),
         SangaButton.primary(label: 'Confirm', onPressed: onConfirm),
       ],

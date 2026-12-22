@@ -34,7 +34,14 @@ class _Form extends StatefulWidget {
 }
 
 class _FormState extends State<_Form> {
+  late final GroupMember _base;
   late MemberAlerts _draft = widget.member.alerts;
+
+  @override
+  void initState() {
+    super.initState();
+    _base = widget.member;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +53,7 @@ class _FormState extends State<_Form> {
       onSave: () => saveMemberPatch(
         context: context,
         group: widget.group,
-        member: widget.member,
+        member: _base,
         patch: MemberPatch(alerts: _draft),
       ),
       children: [

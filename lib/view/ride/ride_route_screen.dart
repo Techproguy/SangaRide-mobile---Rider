@@ -8,6 +8,7 @@ import 'package:sanga_ride/controller/rider/nearby_cars.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/controller/rider/rider_home_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
+import 'package:sanga_ride/view/ride/widgets/trip_type_sheet.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/widgets/place_search_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/route_panel.dart';
@@ -162,8 +163,21 @@ class _RideRouteScreenState extends State<RideRouteScreen> {
     if (widget.returnsOnConfirm) {
       context.pop();
     } else {
-      context.push(BookingRoutes.afterRoute(_ride.tripType));
+      context.push(BookingRoutes.afterTripType(_ride.tripType));
     }
+  }
+
+  Future<void> _pickTripType() async {
+    final previous = _ride.tripType;
+    final type = await showTripTypeSheet(context, previous);
+    if (type == null || !mounted) return;
+    _ride.setTripType(type);
+    if (type == TripType.intercity) {
+      await context.push(BookingRoutes.afterTripType(type));
+      if (!mounted) return;
+      _ride.setTripType(previous);
+    }
+    setState(() {});
   }
 
   void _removeStop(int index) {
@@ -212,6 +226,8 @@ class _RideRouteScreenState extends State<RideRouteScreen> {
                     onEdit: _edit,
                     onRemoveStop: _removeStop,
                     onConfirm: _ride.hasRoute ? _confirm : null,
+                    tripType: widget.returnsOnConfirm || _ride.tripType == TripType.delivery ? null : _ride.tripType,
+                    onPickTripType: () => unawaited(_pickTripType()),
                   ),
                 ),
               ),

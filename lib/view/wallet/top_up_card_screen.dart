@@ -65,9 +65,9 @@ class _TopUpCardScreenState extends State<TopUpCardScreen> {
       case TopUpSucceeded():
         _closeSheets();
         _celebrate(state);
-      case TopUpStillProcessing():
+      case TopUpStillProcessing(:final topUp):
         _closeSheets();
-        _showStillProcessing();
+        _showStillProcessing(topUp);
       case TopUpUnknown(method: TopUpMethod.card):
         _closeSheets();
         _showUnknown();
@@ -105,8 +105,10 @@ class _TopUpCardScreenState extends State<TopUpCardScreen> {
     await _otp.show(() => showTopUpOtpSheet(context: context, controller: _topUp));
   }
 
-  Future<void> _showStillProcessing() async {
-    final checksWallet = await _processing.show(() => showTopUpStillProcessingSheet(context: context));
+  Future<void> _showStillProcessing(TopUp topUp) async {
+    final checksWallet = await _processing.show(
+      () => showTopUpStillProcessingSheet(context: context, checkoutUrl: topUp.authorizationUrl),
+    );
     if (!mounted || checksWallet == null) return;
     if (checksWallet) {
       unawaited(_wallet.reloadQuietly());

@@ -65,7 +65,9 @@ class FareReviewController extends GetxController {
         suppressErrorToast: true,
       );
       final body = response.data;
-      final items = body is Map && body['data'] is List ? body['data'] as List : const [];
+      final data = body is Map ? body['data'] : null;
+      final listed = data is Map ? data['items'] : data;
+      final items = listed is List ? listed : const [];
       _reasons.assignAll([for (final item in items) ?FareReviewReason.tryFrom(JsonReader.of(item))]);
     } catch (e) {
       log('fare review reasons failed: $e');

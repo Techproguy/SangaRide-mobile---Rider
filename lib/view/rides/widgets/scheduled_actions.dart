@@ -8,12 +8,13 @@ import 'package:sanga_ride/view/rides/widgets/cancel_scheduled_sheet.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaToast, SangaToastTone;
 
 Future<bool> cancelScheduledRide(BuildContext context, ScheduledRidesController rides, ScheduledRide ride) async {
+  if (rides.isBusy(ride.id)) return false;
   final confirmed = await showCancelScheduledSheet(
     context: context,
     isRepeat: ride.isRepeat,
     whenLabel: formatRideMoment(context, ride.scheduledAt),
   );
-  if (!confirmed || !context.mounted) return false;
+  if (!confirmed || !context.mounted || rides.isBusy(ride.id)) return false;
   final problem = await rides.cancel(ride.id);
   if (problem == null) {
     SangaToast.show(ride.isRepeat ? 'Repeat ride cancelled.' : 'Ride cancelled.', tone: SangaToastTone.success);

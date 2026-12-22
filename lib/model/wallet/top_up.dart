@@ -58,16 +58,19 @@ enum TopUpActionType {
 }
 
 class TopUpAction {
-  const TopUpAction({required this.type, required this.message});
+  const TopUpAction({required this.type, required this.message, this.otpLength});
 
   final TopUpActionType? type;
   final String message;
+  final int? otpLength;
 
   static TopUpAction? tryFromJson(JsonReader? reader) {
     if (reader == null) return null;
     return TopUpAction(
       type: TopUpActionType.tryFromCode(reader.strOrNull('type')),
       message: reader.strOr('message', ''),
+      // TODO(board #632): read the server's real code length field when the backend names it
+      otpLength: reader.intOrNull('otpLength'),
     );
   }
 }

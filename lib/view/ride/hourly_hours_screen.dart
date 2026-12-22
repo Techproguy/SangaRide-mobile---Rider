@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -41,7 +43,9 @@ class _HourlyHoursScreenState extends State<HourlyHoursScreen> {
           label: 'Confirm',
           onPressed: _ride.hourlyCatalog == null
               ? null
-              : () => context.push(BookingRoutes.afterHours(isAssist: _ride.option?.isAssist ?? false)),
+              : () {
+                  unawaited(context.push(BookingRoutes.afterHours(isAssist: _ride.option?.isAssist ?? false)));
+                },
         ),
       ),
       children: [

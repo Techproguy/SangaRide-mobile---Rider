@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaToast, SangaToastTone;
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/notification_endpoints.dart';
 import 'package:sanga_ride/model/models.dart';
@@ -51,10 +52,17 @@ class NotificationPreferencesController extends GetxController {
     final optimistic = current.preferences.withCategory(key, isOn);
     _state.value = current.copyWith(preferences: optimistic, isSaving: true);
     try {
-      await _api.patch(NotificationEndpoints.preferences, data: {'categories': optimistic.categoriesBody});
+      await _api.patch(
+        NotificationEndpoints.preferences,
+        data: {'categories': optimistic.categoriesBody},
+        suppressErrorToast: true,
+      );
       _state.value = NotificationPreferencesLoaded(optimistic);
-    } on Object {
+    } on Object catch (error) {
       _state.value = current.copyWith(isSaving: false);
+      final reason = error is ApiException ? ApiFailureCopy.toastFor(error, isAuthPath: false) : null;
+      SangaToast.show(reason ?? 'We couldn’t save that. Give it another go.', tone: SangaToastTone.error);
+      await reload();
     }
   }
 }

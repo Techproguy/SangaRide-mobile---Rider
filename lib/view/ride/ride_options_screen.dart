@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride_core/sanga_ride_core.dart' show RefreshMoments;
 import 'package:sanga_ride/controller/rider/pricing_notice_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/core/router/booking_routes.dart';
+import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
 import 'package:sanga_ride/view/ride/assist_copy.dart';
@@ -32,12 +34,20 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
   final _ride = Get.find<RideRequestController>();
   final _notices = Get.find<PricingNoticeController>();
   bool? _showsFamilyHint;
+  StreamSubscription<void>? _resumeSubscription;
 
   @override
   void initState() {
     super.initState();
     unawaited(_ride.loadOptions().then((_) => _ride.loadOptionFares()));
     unawaited(_notices.load(at: _ride.pickup?.coordinates));
+    _resumeSubscription = RefreshMoments.stream.listen((_) => unawaited(_ride.loadOptionFares()));
+  }
+
+  @override
+  void dispose() {
+    _resumeSubscription?.cancel();
+    super.dispose();
   }
 
   @override
@@ -46,10 +56,12 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
       title: 'Choose a ride',
       footer: Obx(
         () => SangaButton.primary(
-          label: 'Confirm',
+          label: _ride.option == null ? 'Choose a ride' : 'Choose ${_ride.option!.name}',
           onPressed: _ride.notServiceableMessage != null || _ride.option == null || !_ride.fitsGroup(_ride.option!)
               ? null
-              : () => context.push(BookingRoutes.afterOptions(_ride.tripType, isAssist: _ride.option!.isAssist)),
+              : () {
+                  unawaited(context.push(BookingRoutes.afterOptions(_ride.tripType, isAssist: _ride.option!.isAssist)));
+                },
         ),
       ),
       children: [
@@ -95,8 +107,25 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
             icon: Icons.info_outline_rounded,
           ),
         for (final option in _ride.options) _vehicleCard(option),
+        if (_ride.hasMissingFares) SangaTextLink(label: 'Get the missing prices', onPressed: _ride.loadOptionFares),
+        if (_ride.tripType != TripType.delivery && !(_ride.option?.isAssist ?? false)) _preferencesRow(),
       ],
     );
+  }
+
+  Widget _preferencesRow() {
+    final labels = _ride.preferences.activeLabels;
+    return SangaSafetyChannelRow(
+      icon: Icons.tune_rounded,
+      title: 'Ride preferences',
+      subtitle: labels.isEmpty ? 'None' : labels.join(', '),
+      onTap: () => unawaited(_editPreferences()),
+    );
+  }
+
+  Future<void> _editPreferences() async {
+    await context.push('${SangaRoutes.ridePreferences}?edit=1');
+    if (mounted) await _ride.loadOptionFares();
   }
 
   Widget _vehicleCard(RideOption option) {

@@ -40,6 +40,8 @@ class PlaceSearch extends ChangeNotifier {
 
   bool isOpening(PlaceAutocomplete prediction) => _openingId == prediction.placeId;
 
+  bool get isOpeningPlace => _openingId != null;
+
   static String _newSessionToken() => DateTime.now().microsecondsSinceEpoch.toRadixString(36);
 
   void search(String text) {

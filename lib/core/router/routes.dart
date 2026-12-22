@@ -25,8 +25,6 @@ import 'package:sanga_ride/view/auth/sign_up_steps.dart';
 import 'package:sanga_ride/view/auth/sign_in_screen.dart';
 import 'package:sanga_ride/view/auth/verify_otp_screen.dart';
 import 'package:sanga_ride/view/home/rider_home_screen.dart';
-import 'package:sanga_ride/view/ride/fare_breakdown_screen.dart';
-import 'package:sanga_ride/view/ride/matching/confirm_driver_screen.dart';
 import 'package:sanga_ride/view/ride/matching/ride_offers_screen.dart';
 import 'package:sanga_ride/view/ride/ride_options_screen.dart';
 import 'package:sanga_ride/view/ride/ride_preferences_screen.dart';
@@ -35,7 +33,6 @@ import 'package:sanga_ride/view/ride/ride_review_screen.dart';
 import 'package:sanga_ride/view/ride/ride_route_screen.dart';
 import 'package:sanga_ride/view/ride/ride_search_screen.dart';
 import 'package:sanga_ride/view/ride/ride_timing_screen.dart';
-import 'package:sanga_ride/view/ride/trip_type_screen.dart';
 
 class SangaRoutes {
   SangaRoutes._();
@@ -66,15 +63,12 @@ class SangaRoutes {
 
   static const String rideSearch = '/ride/search';
   static const String rideRoute = '/ride/route';
-  static const String tripType = '/ride/trip-type';
   static const String rideOptions = '/ride/options';
   static const String ridePreferences = '/ride/preferences';
   static const String ridePricing = '/ride/pricing';
-  static const String rideFare = '/ride/fare';
   static const String rideTiming = '/ride/when';
   static const String rideReview = '/ride/review';
   static const String rideOffers = '/ride/offers';
-  static const String rideConfirmDriver = '/ride/confirm-driver';
 
   static const String home = '/home';
 
@@ -107,15 +101,18 @@ class SangaRoutes {
       path: rideRoute,
       builder: (context, state) => RideRouteScreen(returnsOnConfirm: DeliveryRoutes.isEditing(state)),
     ),
-    GoRoute(path: tripType, builder: (context, state) => const TripTypeScreen()),
     GoRoute(path: rideOptions, builder: (context, state) => const RideOptionsScreen()),
-    GoRoute(path: ridePreferences, builder: (context, state) => const RidePreferencesScreen()),
-    GoRoute(path: ridePricing, builder: (context, state) => const RidePricingScreen()),
-    GoRoute(path: rideFare, builder: (context, state) => const FareBreakdownScreen()),
+    GoRoute(
+      path: ridePreferences,
+      builder: (context, state) => RidePreferencesScreen(isEditing: state.uri.queryParameters['edit'] == '1'),
+    ),
+    GoRoute(
+      path: ridePricing,
+      builder: (context, state) => RidePricingScreen(isEditing: state.uri.queryParameters['edit'] == '1'),
+    ),
     GoRoute(path: rideTiming, builder: (context, state) => const RideTimingScreen()),
     GoRoute(path: rideReview, builder: (context, state) => const RideReviewScreen()),
     GoRoute(path: rideOffers, builder: (context, state) => const RideOffersScreen()),
-    GoRoute(path: rideConfirmDriver, builder: (context, state) => const ConfirmDriverScreen()),
   ];
 
   static final List<RouteBase> authRoutes = [

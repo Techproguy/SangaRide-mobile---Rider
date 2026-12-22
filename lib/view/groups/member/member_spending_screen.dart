@@ -35,6 +35,7 @@ class _Form extends StatefulWidget {
 }
 
 class _FormState extends State<_Form> {
+  late final GroupMember _base;
   static const int maxDigits = 8;
 
   final _amount = TextEditingController();
@@ -46,6 +47,7 @@ class _FormState extends State<_Form> {
   @override
   void initState() {
     super.initState();
+    _base = widget.member;
     final current = _value;
     if (current != null) _amount.text = NumberFormats.groupedWhole(current);
   }
@@ -71,9 +73,9 @@ class _FormState extends State<_Form> {
     saveMemberPatch(
       context: context,
       group: widget.group,
-      member: widget.member,
+      member: _base,
       patch: MemberPatch(
-        limits: widget.member.limits.copyWith(monthlySpend: () => _hasLimit ? _value : null, overLimit: _action),
+        limits: _base.limits.copyWith(monthlySpend: () => _hasLimit ? _value : null, overLimit: _action),
       ),
     );
   }

@@ -15,6 +15,7 @@ class PaymentMethodList extends StatelessWidget {
     required this.group,
     required this.walletBalance,
     required this.onSelect,
+    this.unavailable = const {},
   });
 
   final List<PaymentMethod> methods;
@@ -23,6 +24,7 @@ class PaymentMethodList extends StatelessWidget {
   final PaymentGroup? group;
   final Money? walletBalance;
   final ValueChanged<PaymentMethod> onSelect;
+  final Set<PaymentMethod> unavailable;
 
   String _subtitleOf(PaymentMethod method) {
     return method == lastMethod ? 'You paid this way last time' : method.subtitle;
@@ -42,6 +44,14 @@ class PaymentMethodList extends StatelessWidget {
                 group: group,
                 isSelected: method == selected,
                 onSelect: () => onSelect(method),
+              )
+            else if (unavailable.contains(method))
+              SangaOptionCard(
+                leading: SangaIconBadge(child: Icon(PaymentMethodIcon.of(method))),
+                title: method.label,
+                subtitle: 'Not available yet',
+                isSelected: false,
+                onTap: null,
               )
             else
               SangaOptionCard(

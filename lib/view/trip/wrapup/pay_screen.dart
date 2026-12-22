@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/core/services/card_tokenizer.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_payment_controller.dart';
 import 'package:sanga_ride/controller/rider/wallet_controller.dart';
 import 'package:sanga_ride/core/copy/common_copy.dart';
@@ -75,6 +76,7 @@ class _PayScreenState extends State<PayScreen> {
       case PaymentDeclined(:final reason, :final payment):
         _closeSheets();
         if (reason == PaymentDeclineReason.insufficientBalance && payment.group == null) {
+          SangaToast.show(reason.title, tone: SangaToastTone.warning);
           _payment.backToChoosing();
           unawaited(_topUpWallet(payment.amount));
         } else {
@@ -139,6 +141,21 @@ class _PayScreenState extends State<PayScreen> {
     }
   }
 
+  bool _canContinue(PaymentMethod? selected) =>
+      selected != null && (selected != PaymentMethod.card || Get.find<CardTokenizer>().isReady);
+
+  String _payLabel(PaymentState state) {
+    final payment = _payment.payment;
+    final selected = state is PaymentChoosing ? state.selected : null;
+    return switch (selected) {
+      null => 'Continue',
+      PaymentMethod.cash => 'Pay in cash',
+      _ when payment == null => 'Continue',
+      PaymentMethod.wallet => 'Pay ${payment.amount.format()} from wallet',
+      _ => 'Pay ${payment.amount.format()} by card',
+    };
+  }
+
   Future<void> _continue() async {
     final state = _payment.state;
     if (state is! PaymentChoosing) return;
@@ -183,9 +200,9 @@ class _PayScreenState extends State<PayScreen> {
         child: SangaPageLayout(
           title: 'Make payment',
           footer: SangaButton.primary(
-            label: 'Continue',
+            label: _payLabel(state),
             isLoading: state is PaymentProcessing || state is PaymentChecking,
-            onPressed: state is PaymentChoosing && state.selected != null ? _continue : null,
+            onPressed: state is PaymentChoosing && _canContinue(state.selected) ? _continue : null,
           ),
           children: [
             WrapUpAsyncBody(
@@ -201,11 +218,7 @@ class _PayScreenState extends State<PayScreen> {
                       onRetry: _payment.reload,
                     )
                   : null,
-              builder: (context) => _PayBody(
-                state: state,
-                walletBalance: walletBalance,
-                onSelect: _payment.select,
-              ),
+              builder: (context) => _PayBody(state: state, walletBalance: walletBalance, onSelect: _payment.select),
             ),
           ],
         ),
@@ -215,11 +228,7 @@ class _PayScreenState extends State<PayScreen> {
 }
 
 class _PayBody extends StatelessWidget {
-  const _PayBody({
-    required this.state,
-    required this.walletBalance,
-    required this.onSelect,
-  });
+  const _PayBody({required this.state, required this.walletBalance, required this.onSelect});
 
   final PaymentState state;
   final Money? walletBalance;
@@ -243,6 +252,8 @@ class _PayBody extends StatelessWidget {
           group: payment.group,
           walletBalance: walletBalance,
           onSelect: onSelect,
+          // TODO(board #324): offer card again when the tokenizer is bound
+          unavailable: Get.find<CardTokenizer>().isReady ? const {} : const {PaymentMethod.card},
         ),
       ],
     );

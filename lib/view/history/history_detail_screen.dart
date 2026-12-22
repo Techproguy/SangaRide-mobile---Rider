@@ -21,6 +21,9 @@ import 'package:sanga_ride/view/history/widgets/lost_item_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show RefreshMoments;
+import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
+import 'package:sanga_ride/core/services/receipt_share.dart';
+import 'package:sanga_ride/view/history/widgets/history_action_row.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class HistoryDetailScreen extends StatefulWidget {
@@ -37,6 +40,7 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
   final _history = Get.find<RideHistoryController>();
   final _tips = Get.find<TripTipController>();
   StreamSubscription<void>? _resumeSubscription;
+  bool _isSharing = false;
 
   @override
   void initState() {
@@ -50,6 +54,18 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
   void dispose() {
     _resumeSubscription?.cancel();
     super.dispose();
+  }
+
+  Future<void> _share(HistoryDetail detail) async {
+    if (_isSharing) return;
+    setState(() => _isSharing = true);
+    try {
+      await ReceiptShare.share(detail);
+    } on Object {
+      if (mounted) SangaToast.show('We couldn’t share your receipt. Give it another go.', tone: SangaToastTone.error);
+    } finally {
+      if (mounted) setState(() => _isSharing = false);
+    }
   }
 
   String get _pendingTitle => switch (widget.kind) {
@@ -104,6 +120,8 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
     final cancellation = detail.cancellation;
     final delivery = detail.delivery;
     final actions = HistoryAction.availableFor(detail, tips: _tips.config);
+    const promoted = [HistoryAction.shareReceipt, HistoryAction.addTip];
+    final others = actions.where((action) => !promoted.contains(action)).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SangaSpacing.md,
@@ -132,11 +150,24 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
             subtitle: LostItemCopy.rowSubtitle,
             onTap: () => showLostItemSheet(context, rideId: detail.id),
           ),
-        if (actions.isNotEmpty)
+        for (final action in actions.where(promoted.contains))
+          HistoryActionRow(
+            action: action,
+            subtitle: action.subtitleFor(detail),
+            isBusy: action == HistoryAction.shareReceipt && _isSharing,
+            onTap: () {
+              if (action == HistoryAction.shareReceipt) {
+                unawaited(_share(detail));
+              } else {
+                unawaited(context.push(TripWrapUpRoutes.tipOf(detail.id)));
+              }
+            },
+          ),
+        if (others.isNotEmpty)
           SangaSafetyChannelRow(
             icon: Icons.more_horiz_rounded,
             title: 'More actions',
-            subtitle: actions.map((action) => action.label).join(', '),
+            subtitle: others.map((action) => action.label).join(', '),
             onTap: () => context.push(HistoryRoutes.actionsOf(detail.id)),
           ),
       ],

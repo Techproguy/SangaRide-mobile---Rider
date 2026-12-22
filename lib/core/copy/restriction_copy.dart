@@ -10,6 +10,7 @@ abstract final class RestrictionCopy {
   static const String paymentUnavailable = 'That payment method isn’t available in your country. Pay by card.';
   static const String walletUnavailable = 'Wallet isn’t available in your country yet.';
   static const String downloadMyData = 'Download my data';
+  static const String dataRequesting = 'Sending your request…';
   static const String dataRequested = 'Request sent. We’ll tell you when your data is ready.';
   static const String dataRequestFailed = 'We couldn’t send that request. Give it another go.';
 

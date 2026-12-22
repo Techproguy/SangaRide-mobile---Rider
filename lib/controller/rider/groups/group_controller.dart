@@ -78,19 +78,21 @@ class GroupController extends GetxController {
     await reloadQuietly();
   }
 
-  bool _isMakingCode = false;
+  Future<GroupFailure?>? _codeRequest;
 
-  Future<void> ensureInviteCode() async {
+  Future<GroupFailure?> ensureInviteCode() =>
+      _codeRequest ??= _makeInviteCode().whenComplete(() => _codeRequest = null);
+
+  Future<GroupFailure?> _makeInviteCode() async {
     final current = detail;
-    if (_isMakingCode || current == null || !current.canManage || current.inviteCode.isNotEmpty) return;
-    _isMakingCode = true;
+    if (current == null || !current.canManage || current.inviteCode.isNotEmpty) return null;
     try {
       await _api.post(GroupEndpoints.invitesOf(groupId), data: const <String, dynamic>{}, suppressErrorToast: true);
       await reloadQuietly();
+      return (detail?.inviteCode.isEmpty ?? true) ? GroupFailure.connection : null;
     } on Object catch (error) {
       log('invite code failed: $error');
-    } finally {
-      _isMakingCode = false;
+      return GroupFailure.of(error);
     }
   }
 
@@ -163,7 +165,9 @@ class GroupController extends GetxController {
   Future<GroupFailure?> removeMember(GroupMember member) async {
     if (isBusy) return GroupFailure.connection;
     final memberId = member.id;
-    final path = member.isInvited ? GroupEndpoints.inviteOf(groupId, memberId) : GroupEndpoints.memberOf(groupId, memberId);
+    final path = member.isInvited
+        ? GroupEndpoints.inviteOf(groupId, memberId)
+        : GroupEndpoints.memberOf(groupId, memberId);
     _isBusy.value = true;
     try {
       final result = await _mutations.run<void>(
@@ -197,7 +201,7 @@ class GroupController extends GetxController {
     _isBusy.value = true;
     try {
       final result = await _mutations.run<void>(
-        signature: 'invite:$phone',
+        signature: 'invite:$phone:$relation:${role.code}',
         intent: IdempotencyIntent.groupInvite,
         send: (key) async {
           await _api.post(

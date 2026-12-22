@@ -7,12 +7,12 @@ import 'package:sanga_ride/controller/rider/trip/trip_rating_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_receipt_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_tip_controller.dart';
 import 'package:sanga_ride/core/router/routes.dart';
-import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
 import 'package:sanga_ride/model/trip/wrapup/wrapup.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/rating_comment_field.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/rating_driver_header.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/rating_tag_wrap.dart';
+import 'package:sanga_ride/view/trip/wrapup/widgets/tip_picker.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/wrapup_async_body.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show SkippedRatings;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -37,6 +37,8 @@ class _RateScreenState extends State<RateScreen> {
   void initState() {
     super.initState();
     _rating.open(widget.tripId);
+    _comment.text = _rating.state.rating.comment;
+    _tips.open(widget.tripId);
     unawaited(_receipt.open(widget.tripId));
     unawaited(_tips.loadConfig());
   }
@@ -51,15 +53,24 @@ class _RateScreenState extends State<RateScreen> {
   void _home() => context.go(SangaRoutes.home);
 
   Future<void> _submit(OfferDriver driver) async {
-    final isDone = await _rating.submit();
-    if (!isDone || !mounted) return;
-    _isRated = true;
-    SangaToast.show('Thanks for rating ${driver.firstName}', tone: SangaToastTone.success);
-    if (_tips.canOffer(_receipt.receipt)) {
-      context.go(TripWrapUpRoutes.tipOf(widget.tripId));
-    } else {
-      _home();
+    if (!_isRated) {
+      final isDone = await _rating.submit();
+      if (!isDone || !mounted) return;
+      setState(() => _isRated = true);
     }
+    final tip = _tips.canOffer(_receipt.receipt) ? _tips.amount : null;
+    if (tip != null && !await _tips.send() && _tips.state is! TipSent) return;
+    if (!mounted) return;
+    SangaToast.show(
+      tip == null ? 'Thanks for rating ${driver.firstName}' : 'Thanks. Your tip is on its way to ${driver.firstName}.',
+      tone: SangaToastTone.success,
+    );
+    _home();
+  }
+
+  String _sendLabel(Money? tip) {
+    if (tip == null) return _isRated ? 'Done' : 'Send rating';
+    return _isRated ? 'Send ${tip.format()} tip again' : 'Send rating and ${tip.format()} tip';
   }
 
   @override
@@ -69,16 +80,20 @@ class _RateScreenState extends State<RateScreen> {
       final ratingState = _rating.state;
       final tags = _rating.tags;
       final driver = receiptState is ReceiptLoaded ? receiptState.receipt.driver : null;
-      final isSubmitting = ratingState is RatingSubmitting;
+      final isSubmitting = ratingState is RatingSubmitting || _tips.isSending;
+      final receipt = _receipt.receipt;
+      final canTip = driver != null && _tips.canOffer(receipt);
+      final tip = canTip ? _tips.amount : null;
+      final isOverLimit = canTip && TipPicker.overLimit(_tips) != null;
       return SangaPageLayout(
         title: 'Rate your driver',
         footer: Column(
           spacing: SangaSpacing.xs,
           children: [
             SangaButton.primary(
-              label: 'Done',
+              label: _sendLabel(tip),
               isLoading: isSubmitting,
-              onPressed: driver != null && ratingState.rating.hasStars ? () => _submit(driver) : null,
+              onPressed: driver != null && ratingState.rating.hasStars && !isOverLimit ? () => _submit(driver) : null,
             ),
             SangaTextAction(label: 'Skip', onPressed: isSubmitting ? null : _home, isMuted: true),
           ],
@@ -101,6 +116,8 @@ class _RateScreenState extends State<RateScreen> {
                     driver: driver,
                     isDelivery: receiptState is ReceiptLoaded && receiptState.receipt.isDelivery,
                     state: ratingState,
+                    isSent: _isRated,
+                    tipReceipt: canTip ? receipt : null,
                     tags: tags,
                     comment: _comment,
                     onStars: _rating.setStars,
@@ -120,6 +137,8 @@ class _RateBody extends StatelessWidget {
     required this.driver,
     required this.isDelivery,
     required this.state,
+    required this.isSent,
+    required this.tipReceipt,
     required this.tags,
     required this.comment,
     required this.onStars,
@@ -131,6 +150,8 @@ class _RateBody extends StatelessWidget {
   final OfferDriver driver;
   final bool isDelivery;
   final RatingState state;
+  final bool isSent;
+  final TripReceipt? tipReceipt;
   final List<RatingTag> tags;
   final TextEditingController comment;
   final ValueChanged<int> onStars;
@@ -143,7 +164,8 @@ class _RateBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rating = state.rating;
-    final isLocked = state is RatingSubmitting;
+    final isLocked = isSent || state is RatingSubmitting;
+    final tipReceipt = this.tipReceipt;
     return Column(
       spacing: SangaSpacing.lg,
       children: [
@@ -151,7 +173,7 @@ class _RateBody extends StatelessWidget {
         Column(
           spacing: SangaSpacing.sm,
           children: [
-            const Text('Select stars', style: SangaTextStyles.label),
+            Text(isDelivery ? 'How did it go?' : 'How was your ride?', style: SangaTextStyles.label),
             IgnorePointer(
               ignoring: isLocked,
               child: SangaStarInput(value: rating.stars, onChanged: onStars, size: _starSize),
@@ -177,6 +199,16 @@ class _RateBody extends StatelessWidget {
               : const SizedBox(width: double.infinity),
         ),
         RatingCommentField(controller: comment, onChanged: onComment, isEnabled: !isLocked),
+        if (tipReceipt != null) ...[
+          Column(
+            spacing: SangaSpacing.xxs,
+            children: [
+              Text('Add a tip', style: SangaTextStyles.label),
+              Text('100% goes to ${driver.firstName}', style: SangaTextStyles.tileSubtitle),
+            ],
+          ),
+          TipPicker(receipt: tipReceipt),
+        ],
         if (state is RatingFailed)
           SangaInlineMessage(
             icon: Icons.cloud_off_rounded,

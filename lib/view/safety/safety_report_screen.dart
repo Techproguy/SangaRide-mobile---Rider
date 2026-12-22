@@ -83,7 +83,7 @@ class _SafetyReportScreenState extends State<SafetyReportScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: SangaSpacing.lg,
           children: [
-            const Text('We take every report seriously.', style: SangaTextStyles.body),
+            const Text('Our safety team reads each one.', style: SangaTextStyles.body),
             ReportCategoryChips(selected: _category, onSelected: (category) => setState(() => _category = category)),
             ListenableBuilder(
               listenable: _details,

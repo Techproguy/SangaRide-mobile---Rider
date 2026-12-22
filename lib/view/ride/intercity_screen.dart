@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -64,7 +66,11 @@ class _IntercityScreenState extends State<IntercityScreen> {
         final catalog = _ride.readyCatalog?.intercity;
         return SangaButton.primary(
           label: 'Confirm',
-          onPressed: catalog == null || !_canConfirm(catalog) ? null : () => context.push(SangaRoutes.rideOptions),
+          onPressed: catalog == null || !_canConfirm(catalog)
+              ? null
+              : () {
+                  unawaited(context.push(SangaRoutes.rideOptions));
+                },
         );
       }),
       children: [

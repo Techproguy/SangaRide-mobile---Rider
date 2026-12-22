@@ -41,7 +41,7 @@ class _PinSheetState extends State<PinSheet> {
           ),
           const SizedBox(height: SangaSpacing.lg),
           if (expiresAt == null)
-            const SizedBox.shrink()
+            _body(code, null)
           else
             SangaCountdown(
               endsAt: expiresAt,
@@ -53,7 +53,7 @@ class _PinSheetState extends State<PinSheet> {
     );
   }
 
-  Widget _body(String code, Duration remaining) {
+  Widget _body(String code, Duration? remaining) {
     final isExpired = remaining == Duration.zero;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -63,8 +63,10 @@ class _PinSheetState extends State<PinSheet> {
           child: SangaPinDisplay(code: code, isHidden: _isHidden && !isExpired, isExpired: isExpired),
         ),
         const SizedBox(height: SangaSpacing.md),
-        Center(child: _ExpiryLine(remaining: remaining)),
-        const SizedBox(height: SangaSpacing.md),
+        if (remaining != null) ...[
+          Center(child: _ExpiryLine(remaining: remaining)),
+          const SizedBox(height: SangaSpacing.md),
+        ],
         if (!isExpired) ...[
           const SangaNotice(
             message: 'Only share your PIN with the driver you just checked',

@@ -58,33 +58,18 @@ abstract final class BookingRoutes {
     TripType.oneWay || TripType.roundTrip || TripType.hourly => SangaRoutes.rideOptions,
   };
 
-  static String afterRoute(TripType type) => switch (type) {
-    TripType.delivery => DeliveryRoutes.tier,
-    TripType.oneWay ||
-    TripType.roundTrip ||
-    TripType.hourly ||
-    TripType.intercity ||
-    TripType.airport => SangaRoutes.tripType,
-  };
-
   static String afterOptions(TripType type, {bool isAssist = false}) => switch (type) {
     TripType.hourly => hourlyHours,
     TripType.delivery => DeliveryRoutes.review,
     TripType.oneWay ||
     TripType.roundTrip ||
     TripType.intercity ||
-    TripType.airport => isAssist ? assistHelp : SangaRoutes.ridePreferences,
+    TripType.airport => isAssist ? assistHelp : SangaRoutes.ridePricing,
   };
 
-  static String afterHours({bool isAssist = false}) => isAssist ? assistHelp : SangaRoutes.ridePreferences;
+  static String afterHours({bool isAssist = false}) => isAssist ? assistHelp : SangaRoutes.ridePricing;
 
   static String afterFare(TripType type) => switch (type) {
-    TripType.intercity || TripType.airport => SangaRoutes.rideReview,
-    TripType.delivery => DeliveryRoutes.review,
-    TripType.oneWay || TripType.roundTrip || TripType.hourly => SangaRoutes.rideTiming,
-  };
-
-  static String afterTiming(TripType type) => switch (type) {
     TripType.roundTrip => roundTripWait,
     TripType.delivery => DeliveryRoutes.review,
     TripType.oneWay || TripType.hourly || TripType.intercity || TripType.airport => SangaRoutes.rideReview,

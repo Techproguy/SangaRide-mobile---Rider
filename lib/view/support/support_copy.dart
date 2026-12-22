@@ -76,7 +76,7 @@ abstract final class SupportCopy {
   static const String contactOptionsLoadFailed = 'We couldn’t load our contact options';
   static const String contactSubtitle = 'Chat, call or report an issue';
   static const String myReports = 'My reports';
-  static const String followUp = 'Follow up on issues you reported';
+  static const String followUp = 'See where each one stands';
   static const String commonTopics = 'Common topics';
   static const String popularArticles = 'Popular articles';
   static const String support = 'Support';
@@ -101,7 +101,7 @@ abstract final class SupportCopy {
   static const String chatUnavailable = 'Chat isn’t available';
   static const String chatWithTeam = 'Chat with our team';
   static const String liveChat = 'Live chat';
-  static const String sendDetailedReport = 'Send us a detailed report';
+  static const String sendDetailedReport = 'Tell us what went wrong';
   static const String hereToHelp = 'We’re here to help';
   static const String tripYouCameFrom = 'The trip you came from';
   static const String notAboutTrip = 'Not about a trip';

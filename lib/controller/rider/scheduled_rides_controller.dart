@@ -21,6 +21,11 @@ class ScheduledRidesController extends GetxController {
 
   ScheduledRidesState get state => _state.value;
 
+  bool isBusy(String id) {
+    final current = state;
+    return current is ScheduledLoaded && current.actionOn(id) != null;
+  }
+
   Future<bool> load() async {
     final epoch = _epoch.next();
     if (state is! ScheduledLoaded) _state.value = const ScheduledLoading();
@@ -32,9 +37,11 @@ class ScheduledRidesController extends GetxController {
       );
       final rides = JsonReader.of((response.data as Map)['data'])
           .listOf('rides', ScheduledRide.fromRide, onSkip: (key, error) => log('skipped a scheduled ride: $error'));
-      final series = await _loadSeries();
+      final loaded = await _loadSeries();
       if (!_epoch.isCurrent(epoch)) return true;
       final current = state;
+      final series = loaded ?? _knownSeries(current);
+      if (loaded == null && series.isEmpty && rides.isEmpty) throw StateError('repeat series unavailable');
       _state.value = ScheduledLoaded(
         [...rides, ...series]..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt)),
         busy: current is ScheduledLoaded ? current.busy : const {},
@@ -50,7 +57,10 @@ class ScheduledRidesController extends GetxController {
 
   Future<bool> refreshContent() async => state is ScheduledLoading || await load();
 
-  Future<List<ScheduledRide>> _loadSeries() async {
+  List<ScheduledRide> _knownSeries(ScheduledRidesState current) =>
+      current is ScheduledLoaded ? current.rides.where((ride) => ride.isRepeat).toList() : const [];
+
+  Future<List<ScheduledRide>?> _loadSeries() async {
     try {
       final response = await _api.get(BookingEndpoints.series, suppressErrorToast: true);
       final data = (response.data as Map)['data'];
@@ -61,7 +71,7 @@ class ScheduledRidesController extends GetxController {
       ];
     } catch (e) {
       log('load repeat series failed: $e');
-      return const [];
+      return null;
     }
   }
 

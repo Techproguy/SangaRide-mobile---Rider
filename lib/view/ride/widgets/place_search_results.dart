@@ -9,6 +9,8 @@ class PlaceSearchResults extends StatelessWidget {
   final PlaceSearch search;
   final ValueChanged<PlaceAutocomplete> onPick;
 
+  static const double _staleOpacity = 0.5;
+
   static String subtitleOf(PlaceAutocomplete prediction) {
     final distance = prediction.distanceMeters;
     return [if (distance != null) SangaDistance.format(distance), ?prediction.secondaryText].join(' · ');
@@ -18,9 +20,15 @@ class PlaceSearchResults extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (search.status) {
       PlaceSearchStatus.idle => const SizedBox.shrink(),
-      PlaceSearchStatus.searching => const Padding(
-        padding: EdgeInsets.all(SangaSpacing.xl),
-        child: Center(child: SangaActivityIndicator.content(size: 24, color: SangaColors.primary)),
+      PlaceSearchStatus.searching when search.results.isEmpty => const SangaSkeleton.list(count: 3, height: 56),
+      PlaceSearchStatus.searching => Column(
+        spacing: SangaSpacing.sm,
+        children: [
+          const Center(child: SangaActivityIndicator.content(size: 18, color: SangaColors.primary)),
+          IgnorePointer(
+            child: Opacity(opacity: _staleOpacity, child: _list()),
+          ),
+        ],
       ),
       PlaceSearchStatus.failed => SangaFailureMessage(
         title: 'Search hit a bump',
@@ -31,17 +39,21 @@ class PlaceSearchResults extends StatelessWidget {
         title: 'No matches for “${search.query}”',
         message: 'Try a street, area or landmark nearby.',
       ),
-      PlaceSearchStatus.results => SangaListGroup(
-        children: [
-          for (final prediction in search.results)
-            SangaListRow.place(
-              title: prediction.title,
-              subtitle: subtitleOf(prediction),
-              trailing: search.isOpening(prediction) ? SangaListRow.spinner : null,
-              onTap: () => onPick(prediction),
-            ),
-        ],
-      ),
+      PlaceSearchStatus.results => _list(),
     };
+  }
+
+  Widget _list() {
+    return SangaListGroup(
+      children: [
+        for (final prediction in search.results)
+          SangaListRow.place(
+            title: prediction.title,
+            subtitle: subtitleOf(prediction),
+            trailing: search.isOpening(prediction) ? SangaListRow.spinner : null,
+            onTap: () => onPick(prediction),
+          ),
+      ],
+    );
   }
 }

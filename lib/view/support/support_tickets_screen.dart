@@ -77,7 +77,9 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
           title: SupportCopy.myReports,
           footer: SangaButton.outline(
             label: CommonCopy.reportIssue,
-            onPressed: () => context.push(SupportRoutes.reportOf()),
+            onPressed: () {
+              unawaited(context.push(SupportRoutes.reportOf()));
+            },
           ),
           body: SangaRefreshList.children(
             onRefresh: _controller.refreshList,

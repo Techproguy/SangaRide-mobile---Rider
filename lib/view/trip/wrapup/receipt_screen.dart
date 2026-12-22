@@ -18,6 +18,8 @@ import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
 import 'package:sanga_ride/view/widgets/feedback/refresh_feedback.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
+enum _Export { pdf, share }
+
 class ReceiptScreen extends StatefulWidget {
   const ReceiptScreen({super.key, required this.tripId});
 
@@ -35,6 +37,24 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     super.initState();
     unawaited(_receipt.open(widget.tripId));
   }
+
+  _Export? _exporting;
+
+  Future<void> _export(_Export kind, Future<void> Function() run) async {
+    if (_exporting != null) return;
+    setState(() => _exporting = kind);
+    try {
+      await run();
+    } finally {
+      if (mounted) setState(() => _exporting = null);
+    }
+  }
+
+  Widget _icon(_Export kind, IconData icon) => SangaBusySwap(
+    isBusy: _exporting == kind,
+    idle: Icon(icon, color: SangaColors.textPrimary),
+    busy: const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+  );
 
   Future<void> _share(TripReceipt receipt) async {
     try {
@@ -65,15 +85,19 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
               tooltip: 'Download PDF',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints.tightFor(width: 41, height: 41),
-              icon: const Icon(Icons.picture_as_pdf_outlined, color: SangaColors.textPrimary),
-              onPressed: state is ReceiptLoaded ? () => unawaited(_downloadPdf(state.receipt)) : null,
+              icon: _icon(_Export.pdf, Icons.picture_as_pdf_outlined),
+              onPressed: state is ReceiptLoaded
+                  ? () => unawaited(_export(_Export.pdf, () => _downloadPdf(state.receipt)))
+                  : null,
             ),
             IconButton(
               tooltip: 'Share receipt',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints.tightFor(width: 41, height: 41),
-              icon: const Icon(Icons.file_download_outlined, color: SangaColors.textPrimary),
-              onPressed: state is ReceiptLoaded ? () => unawaited(_share(state.receipt)) : null,
+              icon: _icon(_Export.share, Icons.ios_share_rounded),
+              onPressed: state is ReceiptLoaded
+                  ? () => unawaited(_export(_Export.share, () => _share(state.receipt)))
+                  : null,
             ),
           ],
         ),

@@ -69,6 +69,7 @@ class _RideSearchScreenState extends State<RideSearchScreen> {
   }
 
   Future<void> _open(PlaceAutocomplete prediction) async {
+    if (_search.isOpeningPlace) return;
     final place = await _search.open(prediction);
     if (!mounted) return;
     if (place == null) {

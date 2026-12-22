@@ -6,6 +6,7 @@ import 'package:sanga_ride/view/trip/widgets/trip_action_tiles.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_booking_lines.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_driver_header.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_panel_body.dart';
+import 'package:sanga_ride/view/trip/widgets/trip_vehicle_card.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class VerifyingPanel extends StatelessWidget {
@@ -39,6 +40,7 @@ class VerifyingPanel extends StatelessWidget {
     return TripPanelBody(
       children: [
         TripDriverHeader(driver: trip.driver),
+        TripVehicleCard(trip: trip),
         const TripPanelDivider(),
         if (trip.booking.hasLines) TripBookingLines(booking: trip.booking),
         Text('Share your PIN to start the ride', style: SangaTextStyles.cardTitle.copyWith(color: SangaColors.primary)),

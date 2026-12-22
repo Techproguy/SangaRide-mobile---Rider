@@ -29,12 +29,6 @@ class SearchingSheetContent extends StatelessWidget {
         const SangaActivityIndicator(),
         const SizedBox(height: SangaSpacing.md),
         const Text('Finding your driver…', textAlign: TextAlign.center, style: SangaTextStyles.statusTitle),
-        const SizedBox(height: SangaSpacing.xs),
-        const Text(
-          'We’re matching you with drivers nearby',
-          textAlign: TextAlign.center,
-          style: SangaTextStyles.statusMessage,
-        ),
         const SizedBox(height: SangaSpacing.xl),
         SangaChecklist(items: steps, doneCount: doneCount),
         AnimatedSize(
@@ -54,24 +48,32 @@ class SearchingSheetContent extends StatelessWidget {
         ),
         const SizedBox(height: SangaSpacing.xl),
         SangaButton.muted(label: 'Cancel request', isLoading: isCancelling, onPressed: onCancel),
-        const SizedBox(height: SangaSpacing.sm),
-        _SeeDriversButton(continueAt: continueAt, isDisabled: isCancelling, onContinue: onContinue),
+        AnimatedSize(
+          duration: SangaMotion.quick,
+          curve: SangaMotion.springBlock,
+          alignment: Alignment.topCenter,
+          child: switch (continueAt) {
+            final endsAt? => Padding(
+              padding: const EdgeInsets.only(top: SangaSpacing.sm),
+              child: _SeeDriversButton(endsAt: endsAt, isDisabled: isCancelling, onContinue: onContinue),
+            ),
+            null => const SizedBox(width: double.infinity),
+          },
+        ),
       ],
     );
   }
 }
 
 class _SeeDriversButton extends StatelessWidget {
-  const _SeeDriversButton({required this.continueAt, required this.isDisabled, required this.onContinue});
+  const _SeeDriversButton({required this.endsAt, required this.isDisabled, required this.onContinue});
 
-  final DateTime? continueAt;
+  final DateTime endsAt;
   final bool isDisabled;
   final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
-    final endsAt = continueAt;
-    if (endsAt == null) return const SangaButton.primary(label: 'See drivers');
     return SangaCountdown(
       endsAt: endsAt,
       onFinished: onContinue,

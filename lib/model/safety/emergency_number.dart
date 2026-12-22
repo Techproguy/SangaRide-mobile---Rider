@@ -14,6 +14,8 @@ class EmergencyNumber {
     return [...listed.where((entry) => entry.isPrimary), ...listed.where((entry) => !entry.isPrimary)];
   }
 
+  Map<String, dynamic> toJson() => {'number': number, 'label': label, 'primary': isPrimary};
+
   final String number;
   final String? label;
   final bool isPrimary;

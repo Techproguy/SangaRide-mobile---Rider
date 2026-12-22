@@ -171,7 +171,19 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
     if (chosen && mounted) _openSearch();
   }
 
+  bool _isOpeningPlace = false;
+
   Future<void> _setUpPlace(SavedPlaceKind kind) async {
+    if (_isOpeningPlace) return;
+    _isOpeningPlace = true;
+    try {
+      await _openPlace(kind);
+    } finally {
+      _isOpeningPlace = false;
+    }
+  }
+
+  Future<void> _openPlace(SavedPlaceKind kind) async {
     if (!await _saved.ensureLoaded()) {
       return SangaToast.show('We couldn’t load your saved places. Give it another go.', tone: SangaToastTone.error);
     }

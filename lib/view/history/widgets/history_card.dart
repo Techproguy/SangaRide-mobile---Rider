@@ -108,7 +108,8 @@ class HistoryCard extends StatelessWidget {
           ],
         ),
         _stop(SangaStopKind.pickup, item.route.pickup.title, item.route.pickup.subtitle),
-        _stop(SangaStopKind.dropoff, item.route.dropoff.title, item.route.dropoff.subtitle),
+        if (item.route.dropoff.title.isNotEmpty || item.route.dropoff.subtitle.isNotEmpty)
+          _stop(SangaStopKind.dropoff, item.route.dropoff.title, item.route.dropoff.subtitle),
         if (onRebook != null)
           Align(
             alignment: Alignment.centerRight,
@@ -147,7 +148,8 @@ class HistoryCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: SangaTextStyles.cardTitle),
-              Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: SangaTextStyles.tileSubtitle),
+              if (address.isNotEmpty)
+                Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: SangaTextStyles.tileSubtitle),
             ],
           ),
         ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -90,10 +92,13 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               ),
             ],
           ),
+          if (_receipts.hasFailed) SangaTextAction(label: SangaCommonCopy.tryAgain, onPressed: _receipts.load),
           if (email == null)
             SangaTextAction(
               label: NotificationCopy.addEmailForReceipts,
-              onPressed: () => context.push(AccountRoutes.profile),
+              onPressed: () {
+                unawaited(context.push(AccountRoutes.profile));
+              },
             ),
         ],
       );

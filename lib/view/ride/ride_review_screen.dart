@@ -16,6 +16,8 @@ import 'package:sanga_ride/view/airport/widgets/flight_summary_card.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
 import 'package:sanga_ride/core/services/rider_config.dart';
 import 'package:sanga_ride/view/ride/widgets/assist_review_widgets.dart';
+import 'package:sanga_ride/view/ride/widgets/fare_breakdown_sheet.dart';
+import 'package:sanga_ride/view/ride/widgets/ride_option_quote.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_review_cards.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_policy_notice.dart';
@@ -36,18 +38,26 @@ class RideReviewScreen extends StatefulWidget {
 class _RideReviewScreenState extends State<RideReviewScreen> {
   final _match = Get.find<RideMatchController>();
   late final Worker _rideForWorker;
+  late final Worker _timingWorker;
 
   @override
   void initState() {
     super.initState();
+    final ride = Get.find<RideRequestController>();
+    if (ride.estimate == null) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(ride.loadQuote()));
     _rideForWorker = ever(Get.find<RideForController>().rideForRx, (_) {
       unawaited(Get.find<RideRequestController>().refreshQuote());
+    });
+    _timingWorker = everAll(ride.timingChanges, (_) {
+      ride.forgetEstimate();
+      unawaited(ride.loadQuote());
     });
   }
 
   @override
   void dispose() {
     _rideForWorker.dispose();
+    _timingWorker.dispose();
     if (_match.isLive) scheduleMicrotask(_match.abandon);
     super.dispose();
   }
@@ -123,6 +133,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
                 dropoff: ride.dropoff,
                 tags: _tags(ride),
               ),
+              if (ride.estimate != null && price == null) ..._priceNeeded(ride),
               if (ride.option case final option?) _vehicleCard(ride, option),
               const RideForSummaryRow(),
               const AssistFreeWaitNotice(),
@@ -159,6 +170,26 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
                   },
                   total: price.format(),
                 ),
+              if (_picksTime(ride.tripType))
+                SangaSafetyChannelRow(
+                  icon: Icons.schedule_rounded,
+                  title: 'When',
+                  subtitle: _whenLabel(context, ride),
+                  onTap: () => unawaited(context.push(SangaRoutes.rideTiming)),
+                ),
+              if (pricing != null && price != null && !pricing.isNegotiated)
+                SangaSafetyChannelRow(
+                  icon: Icons.receipt_long_rounded,
+                  title: 'Fare breakdown',
+                  subtitle: 'See how your price adds up',
+                  onTap: () => unawaited(showFareBreakdownSheet(context)),
+                ),
+              if (ride.estimate == null && !ride.isEstimating && ride.estimateProblem != null)
+                SangaFailureMessage(
+                  title: 'We couldn’t load your fare',
+                  message: ride.estimateProblem!.message,
+                  onRetry: ride.loadQuote,
+                ),
               if (ride.tripType == TripType.hourly && ride.estimate?.hourlyNotice != null)
                 SangaNotice(
                   message: ride.estimate!.hourlyNotice!,
@@ -184,7 +215,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
           isLoading: isBusy,
           onPressed:
               ride.estimate == null ||
-                  ride.pricing == null ||
+                  ride.price == null ||
                   _match.isLive ||
                   !ride.isReadyToReview ||
                   isBusy ||
@@ -204,6 +235,24 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
         if (isBusy) SangaBusyEscape(onClose: () => context.go(SangaRoutes.home)),
       ],
     );
+  }
+
+  List<Widget> _priceNeeded(RideRequestController ride) {
+    final range = ride.estimate?.fairFare;
+    final problem = (ride.pricing?.isNegotiated ?? false) ? ride.fairFareProblem : null;
+    return [
+      SangaNotice(
+        message: problem != null && range != null ? problem.messageFor(range) : 'Pick a price to book this ride.',
+        tone: SangaTone.warning,
+        icon: Icons.error_outline_rounded,
+      ),
+      SangaSafetyChannelRow(
+        icon: Icons.sell_outlined,
+        title: 'Change your price',
+        subtitle: 'Your other choices stay as they are',
+        onTap: () => unawaited(context.push('${SangaRoutes.ridePricing}?edit=1')),
+      ),
+    ];
   }
 
   String _submitLabel(RideRequestController ride) {
@@ -242,7 +291,6 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
   List<SangaFareLine> _tripLines(BuildContext context, RideRequestController ride) {
     final waitMinutes = ride.waitMinutes;
     final rule = ride.repeatRule;
-    final scheduledAt = ride.scheduledAt;
     final airport = ride.airportBooking;
     if (ride.tripType == TripType.airport) return airport == null ? const [] : airportReviewLines(context, airport);
     return [
@@ -254,20 +302,25 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
       ],
       if (ride.tripType == TripType.intercity && ride.fromCity != null && ride.toCity != null)
         SangaFareLine('Cities', '${ride.fromCity!.name} to ${ride.toCity!.name}'),
-      switch (ride.timing) {
-        RideTiming.repeat when rule != null => SangaFareLine('Repeats', formatRepeatRule(context, rule)),
-        RideTiming.repeat => const SangaFareLine('Repeats', 'Not set'),
-        RideTiming.later when scheduledAt != null => SangaFareLine(
-          ride.tripType == TripType.intercity ? 'Departure' : 'When',
-          formatRideSchedule(context, scheduledAt),
-        ),
-        RideTiming.later || RideTiming.now => SangaFareLine('When', RideTiming.now.label),
-      },
+      if (ride.tripType == TripType.intercity)
+        if (ride.scheduledAt case final departure?) SangaFareLine('Departure', formatRideSchedule(context, departure)),
       if (rule?.firstRideAfter(BookingClock.now()) case final first?)
         SangaFareLine('First ride', formatRideSchedule(context, first)),
       if (waitMinutes != null && ride.tripType == TripType.roundTrip)
         SangaFareLine('Wait at destination', formatRideDuration(Duration(minutes: waitMinutes))),
     ];
+  }
+
+  bool _picksTime(TripType type) => type == TripType.oneWay || type == TripType.roundTrip || type == TripType.hourly;
+
+  String _whenLabel(BuildContext context, RideRequestController ride) {
+    final rule = ride.repeatRule;
+    final scheduledAt = ride.scheduledAt;
+    return switch (ride.timing) {
+      RideTiming.repeat when rule != null => formatRepeatRule(context, rule),
+      RideTiming.later when scheduledAt != null => formatRideSchedule(context, scheduledAt),
+      _ => RideTiming.now.label,
+    };
   }
 
   String _hoursLabel(int hours) => SangaPlural.count(hours, 'hour');

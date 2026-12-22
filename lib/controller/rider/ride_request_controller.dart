@@ -108,6 +108,8 @@ class RideRequestController extends GetxController {
 
   DateTime? get scheduledAt => _scheduledAt.value;
 
+  List<RxInterface<Object?>> get timingChanges => [_timing, _scheduledAt, _repeatRule];
+
   bool get isLoadingOptions => _isLoadingOptions.value;
 
   bool get optionsFailed => _optionsProblem.value != null;
@@ -187,6 +189,7 @@ class RideRequestController extends GetxController {
   String get _fareRouteKey => [
     for (final place in [pickup, ...stops, dropoff]) place?.coordinates?.toString() ?? '',
     tripType.name,
+    jsonEncode(preferences.toJson()),
   ].join('|');
 
   Future<void> loadOptionFares() async {
@@ -194,13 +197,18 @@ class RideRequestController extends GetxController {
     final dropoff = this.dropoff;
     if (pickup == null || dropoff == null || tripType == TripType.hourly || availableOptions.isEmpty) return;
     final key = _fareRouteKey;
-    if (key == _optionFaresKey) return;
-    _optionFaresKey = key;
-    _optionFares.clear();
-    _notServiceableMessage.value = null;
-    _isLoadingOptionFares.value = true;
+    if (key != _optionFaresKey) {
+      _optionFaresKey = key;
+      _optionFares.clear();
+      _notServiceableMessage.value = null;
+    } else if (_isLoadingOptionFares.value) {
+      return;
+    }
+    final missing = availableOptions.where((option) => !_optionFares.containsKey(option.id)).toList();
+    _isLoadingOptionFares.value = missing.isNotEmpty;
+    if (missing.isEmpty) return;
     await Future.wait([
-      for (final option in availableOptions)
+      for (final option in missing)
         _api
             .post(
               AppEndpoints.rideEstimate,
@@ -226,6 +234,12 @@ class RideRequestController extends GetxController {
     ]);
     if (_optionFaresKey == key) _isLoadingOptionFares.value = false;
   }
+
+  bool get hasMissingFares =>
+      !_isLoadingOptionFares.value &&
+      _optionFaresKey != null &&
+      tripType != TripType.hourly &&
+      availableOptions.any((option) => !_optionFares.containsKey(option.id));
 
   bool isPricing(RideOption option) =>
       _isLoadingOptionFares.value && tripType != TripType.hourly && !_optionFares.containsKey(option.id);
@@ -359,7 +373,15 @@ class RideRequestController extends GetxController {
   void setWaitMinutes(int value) {
     if (value == waitMinutes) return;
     _waitMinutes.value = value;
+    forgetEstimate();
+  }
+
+  void forgetEstimate() {
+    final chosen = pricing;
+    final offer = fairFareOffer;
     _clearQuote();
+    _pricing.value = chosen;
+    _fairFareOffer.value = offer;
   }
 
   void setRepeatRule(RepeatRule? rule) {
@@ -378,6 +400,7 @@ class RideRequestController extends GetxController {
     _optionId.value = option.id;
     if (!option.isAssist) _assistance.value = null;
     _clearQuote();
+    if (!_optionFares.containsKey(option.id)) unawaited(loadOptionFares());
   }
 
   void setAssistance(AssistRequest? request) {

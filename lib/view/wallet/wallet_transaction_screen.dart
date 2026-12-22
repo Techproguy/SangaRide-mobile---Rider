@@ -61,7 +61,9 @@ class _WalletTransactionScreenState extends State<WalletTransactionScreen> {
     if (tx.isPendingTransfer && topUpId != null) {
       return SangaButton.primary(
         label: WalletCopy.checkOnMyTransfer,
-        onPressed: () => context.push(WalletRoutes.topUpTransferOf(resumeId: topUpId, groupId: widget.scope.groupId)),
+        onPressed: () {
+          unawaited(context.push(WalletRoutes.topUpTransferOf(resumeId: topUpId, groupId: widget.scope.groupId)));
+        },
       );
     }
     if (tx.kind == TransactionKind.topUp && tx.status == TransactionStatus.failed) {
@@ -115,7 +117,7 @@ class _WalletTransactionScreenState extends State<WalletTransactionScreen> {
               ],
             ),
           ?action,
-          SangaTextAction(label: WalletCopy.copyReference(tx.reference), onPressed: () => _copyReference(tx.reference)),
+          SangaTextAction(label: WalletCopy.copyReference, onPressed: () => _copyReference(tx.reference)),
         ],
       ),
     ];

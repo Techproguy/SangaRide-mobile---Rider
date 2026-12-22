@@ -9,6 +9,7 @@ import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
+import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaToast, SangaToastTone;
 
 class ExtendTripController extends GetxController {
   final _api = Get.find<ApiService>();
@@ -116,7 +117,7 @@ class ExtendTripController extends GetxController {
       log('extend failed: $e');
       if (e is ApiException && e.kind == ApiFailureKind.rejected) {
         _keyQuoteId = null;
-        problem.value = _messageOf(e);
+        SangaToast.show(_messageOf(e), tone: SangaToastTone.error);
         unawaited(_quote());
       } else {
         LiveProblem.toast(e);

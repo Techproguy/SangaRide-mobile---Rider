@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/delivery/send_delivery_controller.dart';
+import 'package:sanga_ride/core/format/number_formats.dart';
 import 'package:sanga_ride/core/router/delivery_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/delivery/send/widgets/delivery_catalog_gate.dart';
+import 'package:sanga_ride/view/delivery/send/widgets/value_warning.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 enum _Field { name, description, size, packageType }
@@ -22,7 +24,13 @@ class _DeliveryItemScreenState extends State<DeliveryItemScreen> {
   final _delivery = Get.find<SendDeliveryController>();
   late final _name = TextEditingController(text: _delivery.draft.name);
   late final _description = TextEditingController(text: _delivery.draft.description);
+  late final _value = TextEditingController(text: _initialValue());
   var _errors = <_Field, String>{};
+
+  String _initialValue() {
+    final value = _delivery.draft.declaredValue;
+    return value == null ? '' : NumberFormats.groupedWhole(value);
+  }
 
   @override
   void initState() {
@@ -34,6 +42,7 @@ class _DeliveryItemScreenState extends State<DeliveryItemScreen> {
   void dispose() {
     _name.dispose();
     _description.dispose();
+    _value.dispose();
     super.dispose();
   }
 
@@ -154,7 +163,35 @@ class _DeliveryItemScreenState extends State<DeliveryItemScreen> {
               },
             ),
         ],
+        _declaredValue(catalog),
         SangaNotice(message: catalog.prohibitedNotice, tone: SangaTone.warning),
+      ],
+    );
+  }
+
+  Widget _declaredValue(DeliveryCatalog catalog) {
+    final value = _delivery.draft.declaredValue;
+    final message = catalog.highValueMessage;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SangaSpacing.sm,
+      children: [
+        const SangaFieldLabel('Package value (optional)'),
+        SangaMoneyField(
+          controller: _value,
+          hintText: '350,000',
+          onChanged: (text) {
+            final amount = NumberFormats.moneyOf(text);
+            _delivery.setDeclaredValue(amount != null && amount.isPositive ? amount : null);
+          },
+        ),
+        if (catalog.isHighValue(value) && message != null)
+          ValueWarning(title: 'High value item', message: message)
+        else
+          Text(
+            'Declaring a value helps us handle your item with the right care, especially pricey ones.',
+            style: SangaTextStyles.tileSubtitle,
+          ),
       ],
     );
   }

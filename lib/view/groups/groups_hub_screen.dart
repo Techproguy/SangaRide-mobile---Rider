@@ -26,15 +26,23 @@ class GroupsHubScreen extends StatefulWidget {
 class _GroupsHubScreenState extends State<GroupsHubScreen> {
   final _groups = Get.find<GroupsController>();
   bool _hasLeft = false;
+  late final Worker _worker;
 
   @override
   void initState() {
     super.initState();
+    _worker = ever(_groups.stateRx, (_) => _openOwnGroup());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _openOwnGroup();
       await _groups.open();
       if (mounted) _openOwnGroup();
     });
+  }
+
+  @override
+  void dispose() {
+    _worker.dispose();
+    super.dispose();
   }
 
   void _openOwnGroup() {
@@ -51,15 +59,19 @@ class _GroupsHubScreenState extends State<GroupsHubScreen> {
 
   Future<void> _startFlow(String route) async {
     final id = await context.push<String>(route);
-    if (id != null && mounted) _openGroup(id);
+    if (!mounted) return;
+    if (id != null) return _openGroup(id);
+    await _groups.reloadQuietly();
+    if (mounted) _openOwnGroup();
   }
 
   Future<void> _answer(GroupInvite invite, {required bool accept}) async {
     final outcome = accept ? await _groups.accept(invite) : await _groups.decline(invite);
     if (!mounted) return;
     switch (outcome) {
-      case GroupDone(:final groupId) when accept && groupId != null:
-        _openGroup(groupId);
+      case GroupDone(:final groupId) when accept:
+        final id = groupId ?? _groups.groupOf(widget.kind)?.id;
+        if (id != null) _openGroup(id);
       case GroupDone():
         SangaToast.show(GroupCopy.inviteDeclined);
       case GroupRejected(:final failure):

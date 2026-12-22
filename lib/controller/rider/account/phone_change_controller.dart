@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/account/account_controller.dart';
+import 'package:sanga_ride/controller/shared/user_controller.dart';
 import 'package:sanga_ride/core/api/account_endpoints.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/services/auth_config.dart';
@@ -91,9 +92,18 @@ class PhoneChangeController extends GetxController {
       _state.value = const PhoneChanged();
       return true;
     } on Object catch (error) {
+      if (await _hasChangedTo(current.phone)) {
+        _state.value = const PhoneChanged();
+        return true;
+      }
       _state.value = PhoneCode(current.phone, current.session, problem: AccountProblem.of(error));
       return false;
     }
+  }
+
+  Future<bool> _hasChangedTo(String phone) async {
+    final isLoaded = await Get.find<AccountController>().load();
+    return isLoaded && Get.find<UserController>().user?.phone == phone;
   }
 
   bool get _isOffline => ConnectionMonitor.current?.isOnline == false;

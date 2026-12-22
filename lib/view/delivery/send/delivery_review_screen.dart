@@ -108,7 +108,7 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
       case DeliveryFailure.itemProhibited:
         await _edit(DeliveryRoutes.item);
       case DeliveryFailure.declaredValueTooHigh:
-        await _edit(DeliveryRoutes.value);
+        await _edit(DeliveryRoutes.item);
       case DeliveryFailure.invalidRecipientPhone:
         _delivery.flagRecipientPhone(failure);
         await _edit(DeliveryRoutes.recipient);
@@ -232,7 +232,7 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
           photoLabel: photo is PhotoUploaded ? 'Added' : 'Add one',
           valueLabel: value == null ? 'Add one' : value.format(),
           onEditPhoto: () => _edit(DeliveryRoutes.photo),
-          onEditValue: () => _edit(DeliveryRoutes.value),
+          onEditValue: () => _edit(DeliveryRoutes.item),
         ),
       ],
     );

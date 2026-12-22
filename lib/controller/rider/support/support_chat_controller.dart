@@ -101,8 +101,12 @@ class SupportChatController extends GetxController {
       await _fetch();
       return true;
     } on Object catch (error) {
-      _state.value = (_live ?? live).copyWith(isEnding: false, problem: SupportProblem.of(error));
-      return false;
+      await _fetch();
+      final latest = _live ?? live;
+      final hasEnded = latest.chat.status == ChatStatus.ended;
+      _state.value = latest.copyWith(isEnding: false, problem: hasEnded ? null : SupportProblem.of(error));
+      if (hasEnded) _stopPolling();
+      return hasEnded;
     }
   }
 

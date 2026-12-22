@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -67,7 +69,9 @@ class _Details extends StatelessWidget {
         if (trip.booking.canManage && trip.canCancel)
           SangaButton.danger(
             label: trip.isDelivery ? 'Cancel delivery' : 'Cancel ride',
-            onPressed: () => context.push(TripRoutes.cancelOf(trip.id)),
+            onPressed: () {
+              unawaited(context.push(TripRoutes.cancelOf(trip.id)));
+            },
           ),
       ],
     );
@@ -146,7 +150,11 @@ class _Details extends StatelessWidget {
         if (!trip.isDelivery)
           Padding(
             padding: _cell,
-            child: TripTimelineLink(onPressed: () => context.push(TripRoutes.timelineOf(trip.id))),
+            child: TripTimelineLink(
+              onPressed: () {
+                unawaited(context.push(TripRoutes.timelineOf(trip.id)));
+              },
+            ),
           ),
       ],
     );
@@ -185,7 +193,9 @@ class _Details extends StatelessWidget {
               ),
               TripLinkChip(
                 label: 'Live tracking',
-                onPressed: () => context.push(DeliveryLiveRoutes.trackingOf(trip.id)),
+                onPressed: () {
+                  unawaited(context.push(DeliveryLiveRoutes.trackingOf(trip.id)));
+                },
               ),
             ],
           ),

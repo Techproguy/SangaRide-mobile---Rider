@@ -65,6 +65,10 @@ enum TipFailure {
   alreadyTipped(ServerCode.tipExists, 'You’ve already tipped on this trip'),
   connection('connection', 'We couldn’t send your tip. Check your connection and try again.'),
   rejected('rejected', 'We couldn’t send your tip. Try again in a moment.'),
+  unconfirmed(
+    'unconfirmed',
+    'We couldn’t confirm your last tip. Sending it again checks it, so you won’t be charged twice.',
+  ),
   unknown('unknown', SangaCommonCopy.serverTrouble);
 
   const TipFailure(this.code, this.message);

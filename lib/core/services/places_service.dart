@@ -123,12 +123,7 @@ class PlacesService {
   Future<List<Place>> searchPlaces(String query) async {
     query = query.trim();
     if (query.isEmpty) return [];
-    try {
-      return await _textSearch(query);
-    } catch (e) {
-      log('Error searching places: $e');
-      return [];
-    }
+    return _textSearch(query);
   }
 
   Future<List<Place>> _textSearch(String query) async {

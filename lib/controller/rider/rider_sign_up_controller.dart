@@ -45,6 +45,9 @@ class RiderSignUpController extends GetxController {
   IdempotencyKey? _homeKey;
   String? _homeSignature;
 
+  String? _unansweredPhone;
+  bool sendsToSignIn = false;
+
   SignUpDraft? draft;
   SocialPrefill? prefill;
 
@@ -73,6 +76,7 @@ class RiderSignUpController extends GetxController {
     if (_isSaving.value) return null;
     _phoneError.value = null;
     _formError.value = null;
+    sendsToSignIn = false;
     if (_isOffline) {
       _formError.value = AuthProblem.offline.message;
       return null;
@@ -80,6 +84,10 @@ class RiderSignUpController extends GetxController {
     _isSaving.value = true;
     try {
       if (await Get.find<AuthController>().isRegistered(phone)) {
+        if (phone == _unansweredPhone) {
+          sendsToSignIn = true;
+          return null;
+        }
         _phoneError.value = AccountProblem.phoneTaken.message;
         return null;
       }
@@ -98,10 +106,12 @@ class RiderSignUpController extends GetxController {
         suppressErrorToast: true,
       );
       _signUpKey = null;
+      _unansweredPhone = null;
       draft = (firstName: firstName, lastName: lastName, phone: phone);
       return OtpSession.fromData((response.data as Map)['data']);
     } catch (e) {
       log('start sign up failed: $e');
+      if (e is ApiException && e.outcomeUnknown) _unansweredPhone = phone;
       if (AccountProblem.of(e) == AccountProblem.phoneTaken) {
         _phoneError.value = AccountProblem.phoneTaken.message;
         return null;

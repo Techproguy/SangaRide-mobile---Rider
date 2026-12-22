@@ -40,12 +40,14 @@ class _Form extends StatefulWidget {
 }
 
 class _FormState extends State<_Form> {
+  late final GroupMember _base;
   final _booking = Get.find<RideRequestController>();
   Set<String>? _selected;
 
   @override
   void initState() {
     super.initState();
+    _base = widget.member;
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_booking.loadOptions()));
   }
 
@@ -71,9 +73,9 @@ class _FormState extends State<_Form> {
     saveMemberPatch(
       context: context,
       group: widget.group,
-      member: widget.member,
+      member: _base,
       patch: MemberPatch(
-        limits: widget.member.limits.copyWith(
+        limits: _base.limits.copyWith(
           rideTypes: () => isEverything
               ? null
               : [

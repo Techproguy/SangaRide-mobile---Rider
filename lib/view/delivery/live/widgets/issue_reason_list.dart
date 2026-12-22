@@ -27,21 +27,18 @@ class IssueReasonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      ignoring: !isEnabled,
-      child: Column(
-        spacing: SangaSpacing.sm,
-        children: [
-          for (final reason in reasons)
-            SangaOptionCard(
-              leading: SangaIconBadge(size: 36, child: Icon(_icons[reason.icon] ?? Icons.info_outline_rounded)),
-              title: reason.label,
-              subtitle: reason.hint.isEmpty ? null : reason.hint,
-              isSelected: reason.id == selected?.id,
-              onTap: () => onSelect(reason),
-            ),
-        ],
-      ),
+    return Column(
+      spacing: SangaSpacing.sm,
+      children: [
+        for (final reason in reasons)
+          SangaOptionCard(
+            leading: SangaIconBadge(size: 36, child: Icon(_icons[reason.icon] ?? Icons.info_outline_rounded)),
+            title: reason.label,
+            subtitle: reason.hint.isEmpty ? null : reason.hint,
+            isSelected: reason.id == selected?.id,
+            onTap: isEnabled ? () => onSelect(reason) : null,
+          ),
+      ],
     );
   }
 }

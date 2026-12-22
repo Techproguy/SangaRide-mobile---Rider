@@ -35,11 +35,19 @@ class _Form extends StatefulWidget {
 }
 
 class _FormState extends State<_Form> {
+  late final GroupMember _base;
   late String _relation = widget.member.relation;
+
+  @override
+  void initState() {
+    super.initState();
+    _base = widget.member;
+  }
 
   List<String> get _options {
     final options = GroupCopy.relations(widget.kind);
-    return options.contains(widget.member.relation) ? options : [widget.member.relation, ...options];
+    final current = widget.member.relation;
+    return current.isEmpty || options.contains(current) ? options : [current, ...options];
   }
 
   @override
@@ -52,7 +60,7 @@ class _FormState extends State<_Form> {
       onSave: () => saveMemberPatch(
         context: context,
         group: widget.group,
-        member: widget.member,
+        member: _base,
         patch: MemberPatch(relation: _relation),
       ),
       children: [

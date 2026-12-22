@@ -31,6 +31,20 @@ class _TripCompletedScreenState extends State<TripCompletedScreen> {
 
   void _home() => context.go(SangaRoutes.home);
 
+  List<Widget> _actions(TripReceipt receipt) {
+    void openReceipt() => context.push(TripWrapUpRoutes.receiptOf(widget.tripId));
+    if (receipt.isRated) return [SangaButton.primary(label: 'View receipt', onPressed: openReceipt)];
+    return [
+      SangaButton.primary(
+        label: receipt.isDelivery ? 'Rate your driver' : 'Rate your ride',
+        onPressed: () {
+          unawaited(context.push(TripWrapUpRoutes.rateOf(widget.tripId)));
+        },
+      ),
+      SangaButton.muted(label: 'View receipt', onPressed: openReceipt),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     return SangaBackScope(
@@ -91,20 +105,7 @@ class _TripCompletedScreenState extends State<TripCompletedScreen> {
                     SangaSpacing.gutter,
                     SangaSpacing.md,
                   ).withBottomInset(context),
-                  child: Column(
-                    spacing: SangaSpacing.sm,
-                    children: [
-                      SangaButton.primary(
-                        label: 'View receipt',
-                        onPressed: () => context.push(TripWrapUpRoutes.receiptOf(widget.tripId)),
-                      ),
-                      if (!receipt.isRated)
-                        SangaButton.muted(
-                          label: receipt.isDelivery ? 'Rate your driver' : 'Rate your ride',
-                          onPressed: () => context.push(TripWrapUpRoutes.rateOf(widget.tripId)),
-                        ),
-                    ],
-                  ),
+                  child: Column(spacing: SangaSpacing.sm, children: _actions(receipt)),
                 );
               }),
             ],

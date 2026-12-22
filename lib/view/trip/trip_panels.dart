@@ -14,24 +14,35 @@ extension _TripPanels on _TripScreenState {
     );
   }
 
-  Widget _recenterControl(TripState state) {
+  Widget _mapControls(TripState state) {
     if (!_isLive(state)) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(SangaSpacing.gutter, 0, SangaSpacing.gutter, SangaSpacing.md),
-      child: ListenableBuilder(
-        listenable: _camera,
-        builder: (context, _) => Align(
-          alignment: Alignment.centerRight,
-          child: AnimatedSwitcher(
-            duration: SangaMotion.quick,
-            child: !_camera.isFree
-                ? const SizedBox.shrink()
-                : SangaMapButton(
-                    icon: const Icon(Icons.navigation_rounded, color: SangaColors.primary, size: 24),
-                    tooltip: 'Recenter on your ride',
-                    onPressed: _recenter,
-                  ),
-          ),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: SangaSpacing.sm,
+          children: [
+            ListenableBuilder(
+              listenable: _camera,
+              builder: (context, _) => AnimatedSwitcher(
+                duration: SangaMotion.quick,
+                child: !_camera.isFree
+                    ? const SizedBox.shrink()
+                    : SangaMapButton(
+                        icon: const Icon(Icons.navigation_rounded, color: SangaColors.primary, size: 24),
+                        tooltip: 'Recenter on your ride',
+                        onPressed: _recenter,
+                      ),
+              ),
+            ),
+            SangaMapButton(
+              icon: const Icon(Icons.shield_outlined, color: SangaColors.primary, size: 24),
+              tooltip: 'Safety',
+              onPressed: _openSafety,
+            ),
+          ],
         ),
       ),
     );
@@ -64,17 +75,22 @@ extension _TripPanels on _TripScreenState {
   String _carLine(Trip trip) {
     final vehicle = trip.vehicle;
     final car = [vehicle.colourLabel, vehicle.make, vehicle.model].where((part) => part.isNotEmpty).join(' ');
-    return [trip.driver.name, if (car.isNotEmpty) car, if (vehicle.plate.isNotEmpty) vehicle.plateLabel].join(' · ');
+    final line = [if (car.isNotEmpty) car, if (vehicle.plate.isNotEmpty) vehicle.plateLabel].join(' · ');
+    return line.isEmpty ? trip.driver.name : line;
+  }
+
+  Widget _enRoutePeek(Trip trip) {
+    SangaSheetPeek peek(String title) =>
+        SangaSheetPeek(trailing: _peekMessages(), title: title, subtitle: _carLine(trip));
+    final etaAt = trip.etaAt;
+    if (etaAt == null) return peek('Your driver is on the way');
+    return SangaCountdown(endsAt: etaAt, builder: (context, remaining) => peek(TripEtaLine.arrivalTitleFor(remaining)));
   }
 
   Widget? _peek(TripState state) {
     if (state case TripLoaded(:final trip) when trip.delivery != null) return null;
     return switch (state) {
-      TripEnRoute(:final trip) => SangaSheetPeek(
-        trailing: _peekMessages(),
-        title: 'Your driver is on the way',
-        subtitle: _carLine(trip),
-      ),
+      TripEnRoute(:final trip) => _enRoutePeek(trip),
       TripArrived(:final trip) => SangaSheetPeek(
         trailing: _peekMessages(),
         title: 'Your driver is at the pickup',

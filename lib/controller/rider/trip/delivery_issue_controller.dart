@@ -150,6 +150,11 @@ class DeliveryIssueController extends GetxController {
     final current = state;
     _state.value = switch (issue.status) {
       DeliveryIssueStatus.resolved => IssueResolved(issue),
+      DeliveryIssueStatus.actionNeeded when current is IssueResolutionFailed => IssueResolutionFailed(
+        issue,
+        optionId: current.optionId,
+        problem: current.problem,
+      ),
       DeliveryIssueStatus.actionNeeded => IssueActionNeeded(
         issue,
         selectedId: switch (current) {

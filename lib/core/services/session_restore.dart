@@ -70,8 +70,7 @@ class SessionRestore extends GetxService {
     try {
       final state = await _fetch(bootCap);
       if (state == null) {
-        _restoreFailed.value = true;
-        _isAwaitingLateBoot = true;
+        awaitLateBoot();
         return const [SangaRoutes.home];
       }
       _loadProfileIfOnboarded(state);
@@ -79,6 +78,11 @@ class SessionRestore extends GetxService {
     } finally {
       _isRestoring.value = false;
     }
+  }
+
+  void awaitLateBoot() {
+    _restoreFailed.value = true;
+    _isAwaitingLateBoot = true;
   }
 
   Future<List<String>?> retry() async {
@@ -169,7 +173,8 @@ class SessionRestore extends GetxService {
     _isAwaitingLateBoot = false;
     _loadProfileIfOnboarded(state);
     final stack = _stackFor(state);
-    if (stack.length > 1 && SangaRouter.currentPath == SangaRoutes.home) unawaited(open(stack));
+    final isResume = stack.length > 1 || stack.first != SangaRoutes.home;
+    if (isResume && SangaRouter.currentPath == SangaRoutes.home) unawaited(open(stack));
   }
 
   void _apply(MeState state) {

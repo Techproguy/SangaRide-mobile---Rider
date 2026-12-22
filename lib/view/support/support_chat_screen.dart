@@ -189,7 +189,9 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
             SangaButton.outline(
               label: CommonCopy.reportIssue,
               size: SangaButtonSize.compact,
-              onPressed: () => context.push(SupportRoutes.reportOf()),
+              onPressed: () {
+                unawaited(context.push(SupportRoutes.reportOf()));
+              },
             ),
           ],
         ),

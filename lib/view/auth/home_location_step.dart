@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -9,6 +10,8 @@ import 'package:sanga_ride/core/services/places_service.dart';
 import 'package:sanga_ride/core/services/permission_center.dart';
 import 'package:sanga_ride/view/auth/widgets/sign_up_error_notice.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/model/ride/ride_load_problem.dart';
+import 'package:sanga_ride_core/sanga_ride_core.dart' show ConnectionMonitor;
 import 'package:sanga_ride/view/auth/sign_up_copy.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -34,6 +37,7 @@ class _HomeLocationStepState extends State<HomeLocationStep> {
   Place? _home;
   var _isHomeFromGps = false;
   var _isSearching = false;
+  RideLoadProblem? _searchProblem;
   var _isLocating = false;
   var _isFinishing = false;
 
@@ -48,6 +52,7 @@ class _HomeLocationStepState extends State<HomeLocationStep> {
     _searchTimer?.cancel();
     setState(() {
       _home = null;
+      _searchProblem = null;
       _isSearching = query.trim().isNotEmpty;
       if (!_isSearching) _results = const [];
     });
@@ -55,10 +60,20 @@ class _HomeLocationStepState extends State<HomeLocationStep> {
   }
 
   Future<void> _search(String query) async {
-    final results = await _places.searchPlaces(query);
+    List<Place>? results;
+    try {
+      results = await _places.searchPlaces(query);
+    } on Object catch (error) {
+      log('home address search failed: $error');
+    }
     if (!mounted || query != _query.text) return;
     setState(() {
-      _results = results;
+      _results = results ?? _results;
+      _searchProblem = results != null
+          ? null
+          : ConnectionMonitor.current?.isOnline == false
+          ? RideLoadProblem.connection
+          : RideLoadProblem.placesUnavailable;
       _isSearching = false;
     });
   }
@@ -136,7 +151,9 @@ class _HomeLocationStepState extends State<HomeLocationStep> {
 
   @override
   Widget build(BuildContext context) {
-    final hasNoMatches = !_isSearching && _home == null && _query.text.trim().isNotEmpty && _results.isEmpty;
+    final problem = _searchProblem;
+    final hasNoMatches =
+        !_isSearching && problem == null && _home == null && _query.text.trim().isNotEmpty && _results.isEmpty;
     return SangaStepPage(
       title: SignUpCopy.whereIsHome,
       subtitle: SignUpCopy.homeSubtitle,
@@ -170,6 +187,14 @@ class _HomeLocationStepState extends State<HomeLocationStep> {
           child: const Padding(
             padding: EdgeInsets.all(SangaSpacing.md),
             child: Center(child: SangaActivityIndicator.content(size: 24, color: SangaColors.primary)),
+          ),
+        ),
+        SangaReveal(
+          isVisible: problem != null,
+          child: SangaFailureMessage(
+            title: 'Search hit a bump',
+            message: problem?.message ?? '',
+            onRetry: () => _onQueryChanged(_query.text),
           ),
         ),
         SangaReveal(

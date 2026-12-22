@@ -13,6 +13,8 @@ import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/core/services/card_tokenizer.dart';
+import 'package:sanga_ride/core/services/session_storage.dart';
+import 'package:sanga_ride/core/storage/draft_keys.dart';
 import 'package:sanga_ride/model/groups/group_kind.dart';
 import 'package:sanga_ride/model/trip/wrapup/wrapup.dart';
 import 'package:sanga_ride/model/wallet/wallet.dart';
@@ -23,12 +25,30 @@ part 'trip_payment_cash.dart';
 part 'trip_payment_polling.dart';
 
 class _Attempt {
-  _Attempt({required this.signature, required this.method, required this.mutation, this.cardToken});
+  _Attempt({required this.signature, required this.method, required this.mutation, required this.key, this.cardToken});
 
   final String signature;
   final PaymentMethod method;
   final Mutation<TripPayment> mutation;
   final String? cardToken;
+  final IdempotencyKey key;
+}
+
+class _SentPayment {
+  const _SentPayment(this.method, this.key);
+
+  static _SentPayment? tryFromJson(Map<String, dynamic>? json) {
+    if (json == null) return null;
+    final reader = JsonReader(json);
+    final method = PaymentMethod.tryFromCode(reader.strOrNull('method'));
+    final key = reader.strOrNull('key');
+    return method == null || key == null ? null : _SentPayment(method, IdempotencyKey(key));
+  }
+
+  final PaymentMethod method;
+  final IdempotencyKey key;
+
+  Map<String, dynamic> toJson() => {'method': method.code, 'key': key.value};
 }
 
 class TripPaymentController extends GetxController {
@@ -59,6 +79,8 @@ class TripPaymentController extends GetxController {
   Mutation<TripPayment>? _cancelCashMutation;
 
   String? _tripId;
+
+  _SentPayment? _sent;
 
   final Epoch _epoch = Epoch();
 
@@ -108,6 +130,7 @@ class TripPaymentController extends GetxController {
       _isRechoosing = false;
     }
     _tripId = tripId;
+    _sent = _SentPayment.tryFromJson(SessionStorage.drafts.read(DraftKeys.tripPayment(tripId)));
     await _load();
   }
 
@@ -174,6 +197,11 @@ class TripPaymentController extends GetxController {
         if (!_epoch.isCurrent(epoch)) return;
         _watchPayerWallet();
       }
+      final sent = _sent;
+      if (sent != null && _attempt == null && payment.status == PaymentStatus.pending) {
+        _state.value = PaymentUnconfirmed(_withPayer(payment), method: sent.method);
+        return;
+      }
       _apply(_withPayer(payment), epoch);
     } catch (error) {
       log('payment load failed: ${error.runtimeType}', name: 'TripPayment');
@@ -187,6 +215,7 @@ class TripPaymentController extends GetxController {
   }
 
   void _apply(TripPayment payment, int epoch) {
+    if (payment.status != PaymentStatus.pending && payment.status != PaymentStatus.unknown) _forgetSent();
     switch (payment.status) {
       case PaymentStatus.succeeded:
         _stopPolling();
@@ -315,6 +344,10 @@ class TripPaymentController extends GetxController {
     final id = _tripId;
     if (id == null) return;
     final attempt = _attemptFor(id, request, signature);
+    final sent = _sent;
+    if (sent != null && sent.method != PaymentMethod.card) {
+      await SessionStorage.drafts.write(DraftKeys.tripPayment(id), sent.toJson());
+    }
     final result = await attempt.mutation.start();
     if (!_epoch.isCurrent(epoch)) return;
     _settle(result, attempt, payment, epoch);
@@ -322,11 +355,19 @@ class TripPaymentController extends GetxController {
 
   _Attempt _attemptFor(String id, PaymentRequest request, String signature) {
     final existing = _attempt;
-    if (existing != null && existing.signature == signature) return existing;
+    if (existing != null && existing.signature == signature) {
+      _sent = _SentPayment(request.method, existing.key);
+      return existing;
+    }
     existing?.mutation.dispose();
+    final previous = _sent;
+    final key = previous != null && previous.method == request.method
+        ? previous.key
+        : IdempotencyKey.newFor(IdempotencyIntent.tripPay);
+    _sent = _SentPayment(request.method, key);
     final mutation = Mutation<TripPayment>(
       intent: IdempotencyIntent.tripPay,
-      run: (key) async {
+      run: (_) async {
         final response = await _api.post(
           AppEndpoints.tripPaymentOf(id),
           data: request.toJson(),
@@ -342,6 +383,7 @@ class TripPaymentController extends GetxController {
       method: request.method,
       mutation: mutation,
       cardToken: request.cardToken,
+      key: key,
     );
     _attempt = attempt;
     mutation.state.addListener(() => _onAttemptState(attempt));
@@ -372,15 +414,24 @@ class TripPaymentController extends GetxController {
         _attempt = null;
         _apply(value, epoch);
       case MutationRejected<TripPayment>(:final error):
+        _forgetSent();
         _dropAttempt();
         _onRejected(error, payment, attempt.method);
       case MutationFailed<TripPayment>(:final error):
+        _forgetSent();
         _onNotSent(error, payment, attempt.method);
       case MutationUnknown<TripPayment>():
         _state.value = PaymentUnconfirmed(payment, method: attempt.method);
       default:
         break;
     }
+  }
+
+  void _forgetSent() {
+    final id = _tripId;
+    if (_sent == null || id == null) return;
+    _sent = null;
+    unawaited(SessionStorage.drafts.remove(DraftKeys.tripPayment(id)));
   }
 
   void _dropAttempt() {
@@ -412,9 +463,35 @@ class TripPaymentController extends GetxController {
         : PaymentChoosing(payment, selected: method, notice: notice);
   }
 
+  Future<void> _checkSent() async {
+    final current = state;
+    final id = _tripId;
+    final sent = _sent;
+    if (current is! PaymentUnconfirmed || id == null || sent == null) return;
+    final epoch = _invalidate();
+    _state.value = PaymentChecking(current.payment, method: current.method);
+    try {
+      final fresh = await _fetchPayment(id, profile: RequestProfile.interactive);
+      if (!_epoch.isCurrent(epoch)) return;
+      if (fresh.status != PaymentStatus.pending) return _apply(fresh, epoch);
+      _state.value = PaymentChoosing(
+        fresh,
+        selected: _isChoosable(fresh, sent.method) ? sent.method : _preferredOf(fresh),
+        notice: const PaymentNotice(
+          PaymentProblem.unknown,
+          serverMessage: 'Your last try hasn’t reached us. Paying the same way again won’t charge you twice.',
+        ),
+      );
+    } catch (error) {
+      log('payment check failed: ${error.runtimeType}', name: 'TripPayment');
+      if (_epoch.isCurrent(epoch)) _state.value = PaymentUnconfirmed(current.payment, method: current.method);
+    }
+  }
+
   Future<void> checkAgain() async {
     final current = state;
     final attempt = _attempt;
+    if (current is PaymentUnconfirmed && attempt == null) return _checkSent();
     if (current is! PaymentUnconfirmed || attempt == null) {
       await reload();
       return;

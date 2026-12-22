@@ -59,7 +59,16 @@ class _FareReviewScreenState extends State<FareReviewScreen> {
           isLoading: state is FareReviewSubmitting,
           onPressed: _review.canSubmit && detail != null ? () => unawaited(_submit(detail)) : null,
         ),
-        children: [_form(state, detail)],
+        children: [
+          if (detailState is HistoryDetailFailed)
+            SangaFailureMessage(
+              title: 'We couldn’t load this trip',
+              message: 'Check your connection and try again.',
+              onRetry: _history.reloadDetail,
+            )
+          else
+            _form(state, detail),
+        ],
       );
     });
   }
@@ -113,21 +122,18 @@ class _FareReviewScreenState extends State<FareReviewScreen> {
       children: [
         const SangaSectionHeader('Refund to'),
         for (final destination in RefundDestination.values)
-          IgnorePointer(
-            ignoring: isLocked,
-            child: SangaOptionCard(
-              leading: SangaIconBadge(
-                child: Icon(
-                  destination == RefundDestination.wallet
-                      ? Icons.account_balance_wallet_outlined
-                      : Icons.credit_card_outlined,
-                ),
+          SangaOptionCard(
+            leading: SangaIconBadge(
+              child: Icon(
+                destination == RefundDestination.wallet
+                    ? Icons.account_balance_wallet_outlined
+                    : Icons.credit_card_outlined,
               ),
-              title: destination.label,
-              subtitle: destination.timing,
-              isSelected: _review.destination == destination,
-              onTap: () => _review.selectDestination(destination),
             ),
+            title: destination.label,
+            subtitle: destination.timing,
+            isSelected: _review.destination == destination,
+            onTap: isLocked ? null : () => _review.selectDestination(destination),
           ),
       ],
     );

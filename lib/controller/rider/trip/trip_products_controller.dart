@@ -145,6 +145,7 @@ class TripProductsController extends GetxController {
           LiveProblem.toast(error);
           return false;
         default:
+          SangaToast.show(LiveProblem.checking, tone: SangaToastTone.warning);
           unawaited(_trip.pollNow());
           return false;
       }

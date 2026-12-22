@@ -10,7 +10,6 @@ class SosSheetView extends StatelessWidget {
     required this.state,
     required this.contactCount,
     required this.emergencyNumbers,
-    required this.onGraceComplete,
     required this.onCancel,
     required this.onRetry,
     required this.onCloseFailure,
@@ -22,7 +21,6 @@ class SosSheetView extends StatelessWidget {
   final SosState state;
   final int contactCount;
   final List<EmergencyNumber> emergencyNumbers;
-  final VoidCallback onGraceComplete;
   final VoidCallback onCancel;
   final VoidCallback onRetry;
   final VoidCallback onCloseFailure;
@@ -57,21 +55,30 @@ class SosSheetView extends StatelessWidget {
       message: contactCount > 0
           ? 'We’re alerting your emergency contacts and the Sanga safety team'
           : 'We’re alerting the Sanga safety team',
-      body: SangaSosProgress(
-        startedAt: startedAt,
-        duration: grace,
-        onComplete: onGraceComplete,
-        semanticLabel: 'Activating SOS',
+      body: SangaSosProgress(startedAt: startedAt, duration: grace, semanticLabel: 'Activating SOS'),
+      action: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SangaSpacing.xs,
+        children: [
+          ..._callButtons(isEnabled: true),
+          SangaButton.muted(label: 'Cancel SOS', onPressed: onCancel),
+        ],
       ),
-      action: SangaButton.muted(label: 'Cancel SOS', onPressed: onCancel),
     );
   }
 
   Widget _sending() {
-    return const SangaSosSheetContent(
+    return SangaSosSheetContent(
       title: 'Sending your SOS',
       message: 'Hang tight. We’re getting your alert out.',
-      status: SangaActivityIndicator(size: 32),
+      status: const SangaActivityIndicator(size: 32),
+      action: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SangaSpacing.xs,
+        children: _callButtons(isEnabled: true),
+      ),
     );
   }
 
@@ -95,9 +102,12 @@ class SosSheetView extends StatelessWidget {
     );
   }
 
-  List<Widget> _callButtons({required bool isEnabled}) => [
-    for (final entry in emergencyNumbers)
-      SangaButton.outline(label: entry.callLabel, onPressed: isEnabled ? () => onCallEmergency(entry) : null),
+  List<Widget> _callButtons({required bool isEnabled, bool isUrgent = false}) => [
+    for (final (index, entry) in emergencyNumbers.indexed)
+      (isUrgent && index == 0 ? SangaButton.danger : SangaButton.outline)(
+        label: entry.callLabel,
+        onPressed: isEnabled ? () => onCallEmergency(entry) : null,
+      ),
   ];
 
   String _locationSubtitle(Sos sos, {required bool hasPolled}) {
@@ -147,8 +157,8 @@ class SosSheetView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: SangaSpacing.xs,
         children: [
-          SangaButton.primary(label: 'Try again', onPressed: onRetry),
-          ..._callButtons(isEnabled: true),
+          ..._callButtons(isEnabled: true, isUrgent: true),
+          SangaButton.outline(label: 'Send SOS again', onPressed: onRetry),
           SangaButton.muted(label: 'Close', onPressed: onCloseFailure),
         ],
       ),

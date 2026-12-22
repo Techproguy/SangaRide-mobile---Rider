@@ -11,11 +11,14 @@ class ReceiptEmailController extends GetxController {
 
   final RxnBool _isOn = RxnBool();
   final RxBool _isSaving = false.obs;
+  final RxBool _hasFailed = false.obs;
   final Epoch _epoch = Epoch();
 
   bool? get isOn => _isOn.value;
 
   bool get isSaving => _isSaving.value;
+
+  bool get hasFailed => _hasFailed.value;
 
   @override
   void onClose() {
@@ -25,12 +28,14 @@ class ReceiptEmailController extends GetxController {
 
   Future<void> load() async {
     final epoch = _epoch.next();
+    _hasFailed.value = false;
     try {
       final response = await _api.get(AccountEndpoints.preferences, suppressErrorToast: true);
       if (!_epoch.isCurrent(epoch)) return;
       _isOn.value = JsonReader.of(response.dataMapOrEmpty).boolOr('receiptEmails', true);
     } catch (e) {
       log('receipt email preference failed: $e');
+      if (_epoch.isCurrent(epoch)) _hasFailed.value = _isOn.value == null;
     }
   }
 

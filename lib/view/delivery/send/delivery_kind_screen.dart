@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -31,7 +33,11 @@ class _DeliveryKindScreenState extends State<DeliveryKindScreen> {
       footer: Obx(
         () => SangaButton.primary(
           label: 'Continue',
-          onPressed: _delivery.kind == null ? null : () => context.push(DeliveryRoutes.item),
+          onPressed: _delivery.kind == null
+              ? null
+              : () {
+                  unawaited(context.push(DeliveryRoutes.item));
+                },
         ),
       ),
       children: [

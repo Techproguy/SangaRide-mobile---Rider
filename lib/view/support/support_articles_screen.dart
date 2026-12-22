@@ -101,7 +101,9 @@ class _SupportArticlesScreenState extends State<SupportArticlesScreen> {
       title: hasText ? SupportCopy.nothingFound(_text) : SupportCopy.noArticles,
       message: hasText ? SupportCopy.tryDifferentWords : SupportCopy.checkBackSoon,
       actionLabel: SupportCopy.contactSupport,
-      onAction: () => context.push(SupportRoutes.contact),
+      onAction: () {
+        unawaited(context.push(SupportRoutes.contact));
+      },
     );
   }
 

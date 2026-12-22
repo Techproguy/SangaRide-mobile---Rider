@@ -9,11 +9,11 @@ import 'package:sanga_ride/controller/rider/safety/sos_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 import 'package:sanga_ride/core/router/safety_routes.dart';
 import 'package:sanga_ride/core/router/trip_routes.dart';
-import 'package:sanga_ride/core/services/permission_center.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/safety/widgets/dial_number.dart';
 import 'package:sanga_ride/view/safety/widgets/remove_contact.dart';
 import 'package:sanga_ride/view/safety/widgets/safety_centre_body.dart';
+import 'package:sanga_ride/view/safety/widgets/safety_quick_help.dart';
 import 'package:sanga_ride/view/safety/widgets/sos_sheet.dart';
 import 'package:sanga_ride/view/trip/widgets/share_trip.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/wrapup_async_body.dart';
@@ -47,7 +47,6 @@ class _SafetyCentreScreenState extends State<SafetyCentreScreen> {
       setState(() => _isOpened = true);
       _contacts.reset();
       unawaited(_centre.open(tripId: widget.tripId));
-      unawaited(_prepareLocation());
       if (!_sos.isIdle) unawaited(SosLauncher.present(context));
     });
   }
@@ -57,13 +56,6 @@ class _SafetyCentreScreenState extends State<SafetyCentreScreen> {
     _worker.dispose();
     if (_openedTripId case final id?) _trip.close(onlyTripId: id);
     super.dispose();
-  }
-
-  Future<void> _prepareLocation() async {
-    final permissions = Get.find<PermissionCenter>();
-    final access = await permissions.check(PermissionKind.location);
-    if (!mounted || !access.canAskAgain) return;
-    await permissions.prime(PermissionKind.location, context);
   }
 
   void _onCentre(SafetyCentreState next) {
@@ -128,6 +120,12 @@ class _SafetyCentreScreenState extends State<SafetyCentreScreen> {
       return SangaPageLayout(
         title: 'Safety centre',
         children: [
+          if (state is! SafetyCentreLoaded)
+            SafetyQuickHelp(
+              numbers: _sos.emergencyNumbers,
+              onSos: _startSos,
+              onCall: (entry) => unawaited(dialNumber(entry.number)),
+            ),
           WrapUpAsyncBody(
             isLoading: !_isOpened || state is SafetyCentreLoading,
             failure: _failureOf(state),
