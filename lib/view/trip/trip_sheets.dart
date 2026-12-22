@@ -172,8 +172,13 @@ extension _TripSheets on _TripScreenState {
     if (!isReady) return SangaToast.show('We couldn’t set that up. Give it another go.', tone: SangaToastTone.error);
     _isLeaving = true;
     _closeSheet();
-    if (_ride.price == trip.fare.total) return startMatching(context);
-    SangaToast.show('Check the latest price, then book.', tone: SangaToastTone.info);
+    if (_ride.price == trip.fare.total) {
+      await startMatching(context);
+      final match = Get.find<RideMatchController>().state;
+      if (!mounted || match is! MatchFailed || match.reason != MatchFailure.quoteExpired) return;
+    } else {
+      SangaToast.show('Check the latest price, then book.', tone: SangaToastTone.info);
+    }
     context.pushReplacement(SangaRoutes.rideReview);
   }
 }

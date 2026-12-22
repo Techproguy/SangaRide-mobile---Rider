@@ -6,6 +6,7 @@ import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/delivery/send/widgets/delivery_icons.dart';
 import 'package:sanga_ride/view/delivery/send/widgets/tier_card.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
+import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class DeliveryTierScreen extends StatefulWidget {
@@ -87,6 +88,7 @@ class _DeliveryTierScreenState extends State<DeliveryTierScreen> {
         ),
       ),
       children: [
+        const OfflineNotice(padding: EdgeInsets.only(bottom: SangaSpacing.md)),
         Obx(() {
           final state = _delivery.quoteState;
           final hasFailed = state is QuoteFailed || _delivery.catalogState is DeliveryCatalogFailed;

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/safety/sos_controller.dart';
+import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_products_controller.dart';
@@ -38,6 +39,7 @@ import 'package:sanga_ride/view/trip/widgets/trip_map.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_payment_wait.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_state_panel.dart';
 import 'package:sanga_ride/view/trip/widgets/verifying_panel.dart';
+import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_maps/sanga_ride_maps.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 

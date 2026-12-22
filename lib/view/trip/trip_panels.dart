@@ -258,7 +258,9 @@ extension _TripPanels on _TripScreenState {
             if (_trip.eventMessage case final message?)
               SangaMapToast(icon: Icons.info_outline_rounded, message: message),
             if (_trip.isReconnecting)
-              const SangaMapToast(icon: Icons.sync_rounded, message: 'Reconnecting. Showing your last update.'),
+              const SangaMapToast(icon: Icons.sync_rounded, message: 'Reconnecting. Showing your last update.')
+            else
+              const OfflineNotice(padding: EdgeInsets.zero),
           ],
         ),
       ),

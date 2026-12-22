@@ -9,6 +9,7 @@ import 'package:sanga_ride/core/router/wallet_routes.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/matching/approval_sheet.dart';
+import 'package:sanga_ride/view/ride/matching/existing_ride_sheet.dart';
 import 'package:sanga_ride/view/ride/matching/searching_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride/view/ride/widgets/scheduled_success.dart';
@@ -89,18 +90,9 @@ Future<void> _present(BuildContext context, {required bool replacingOffers}) asy
 }
 
 Future<void> _openExisting(BuildContext context, MatchFailure reason) async {
-  await showSangaStatusSheet(
-    isFrosted: true,
-    context: context,
-    status: SangaStatus.caution,
-    title: reason.title,
-    message: reason.message,
-    actionLabel: 'Show me',
-  );
-  final restore = Get.find<SessionRestore>();
-  final stack = await restore.retry();
-  if (stack != null) return restore.open(stack);
-  if (context.mounted) context.go(SangaRoutes.home);
+  final stack = await showExistingRideSheet(context, reason);
+  if (stack == null || !context.mounted) return;
+  await Get.find<SessionRestore>().open(stack);
 }
 
 void _announceCancelled(RideMatchController match) {
@@ -162,7 +154,7 @@ Future<void> _showWalletTooLow(BuildContext context) async {
 }
 
 Future<void> _showQuoteChanged(BuildContext context, RideRequestController trip) async {
-  await trip.refreshQuote();
+  if (!trip.priceChanged) await trip.refreshQuote();
   if (!context.mounted) return;
   await showSangaStatusSheet(
     isFrosted: true,

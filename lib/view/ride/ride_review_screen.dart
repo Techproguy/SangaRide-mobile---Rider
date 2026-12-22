@@ -26,6 +26,7 @@ import 'package:sanga_ride/view/ride/widgets/scheduled_success.dart';
 import 'package:sanga_ride/view/ride/who_for/widgets/business_paid_by_row.dart';
 import 'package:sanga_ride/view/ride/who_for/widgets/ride_for_summary_row.dart';
 import 'package:sanga_ride/view/ride/widgets/trip_type_icon.dart';
+import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RideReviewScreen extends StatefulWidget {
@@ -72,7 +73,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
     if (!mounted || outcome == null) return;
     switch (outcome) {
       case ScheduleRejected(:final problem):
-        if (problem == BookingProblem.quoteExpired) unawaited(ride.refreshQuote());
+        if (problem == BookingProblem.quoteExpired && !ride.priceChanged) unawaited(ride.refreshQuote());
         SangaToast.show(problem.message, tone: SangaToastTone.error);
       case ScheduleUnconfirmed():
         await _askAboutUnconfirmed(ride);
@@ -118,6 +119,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
       title: 'Review your ride',
       footer: Obx(() => _footer(ride)),
       children: [
+        const OfflineNotice(padding: EdgeInsets.only(bottom: SangaSpacing.md)),
         Obx(() {
           final pricing = ride.pricing;
           final price = ride.price;

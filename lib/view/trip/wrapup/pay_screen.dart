@@ -66,7 +66,12 @@ class _PayScreenState extends State<PayScreen> {
         _showWaiting();
       case PaymentProcessing() || PaymentChecking():
         _closeSheetsExcept(_checkingSheet);
-        _showChecking(state is PaymentChecking);
+        _showChecking(switch (state) {
+          PaymentChecking(:final method) when method == PaymentMethod.card =>
+            'Hang tight while we confirm it with your bank.',
+          PaymentChecking() => 'Hang tight while we confirm it.',
+          _ => CommonCopy.processing,
+        }, isChecking: state is PaymentChecking);
       case PaymentUnconfirmed():
         _closeSheetsExcept(_unconfirmedSheet);
         _showUnconfirmed();
@@ -99,12 +104,12 @@ class _PayScreenState extends State<PayScreen> {
     await _payment.cancelCash();
   }
 
-  Future<void> _showChecking(bool isChecking) async {
+  Future<void> _showChecking(String message, {required bool isChecking}) async {
     final left = await _checkingSheet.show(
       () => showPaymentPendingSheet(
         context: context,
         title: isChecking ? 'Checking your payment' : 'Payment in progress',
-        message: isChecking ? 'Hang tight while we confirm it with your bank.' : CommonCopy.processing,
+        message: message,
         offersEscape: true,
       ),
     );
