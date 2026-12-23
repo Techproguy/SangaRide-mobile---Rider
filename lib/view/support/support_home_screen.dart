@@ -8,6 +8,7 @@ import 'package:sanga_ride/core/router/support_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/support/support_copy.dart';
 import 'package:sanga_ride/view/support/widgets/article_row.dart';
+import 'package:sanga_ride/view/support/widgets/last_trip_card.dart';
 import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
 import 'package:sanga_ride/view/widgets/feedback/refresh_feedback.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -69,6 +70,7 @@ class _SupportHomeScreenState extends State<SupportHomeScreen> {
             hint: SupportCopy.searchArticles,
             onTap: () => context.push(SupportRoutes.articlesOf(focusSearch: true)),
           ),
+        const LastTripCard(),
         if (home.topics.isNotEmpty)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

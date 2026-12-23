@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/core/router/history_routes.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_receipt_controller.dart';
 import 'package:sanga_ride/core/services/receipt_share.dart';
 import 'package:sanga_ride/model/trip/wrapup/wrapup.dart';
@@ -115,8 +117,9 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                 ReceiptLoading() || ReceiptLoaded() => null,
               },
               skeletonHeights: const [150, 160, 80],
-              builder: (context) =>
-                  state is ReceiptLoaded ? _ReceiptBody(receipt: state.receipt) : const SizedBox.shrink(),
+              builder: (context) => state is ReceiptLoaded
+                  ? _ReceiptBody(tripId: widget.tripId, receipt: state.receipt)
+                  : const SizedBox.shrink(),
             ),
           ],
         ),
@@ -126,8 +129,9 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
 }
 
 class _ReceiptBody extends StatelessWidget {
-  const _ReceiptBody({required this.receipt});
+  const _ReceiptBody({required this.tripId, required this.receipt});
 
+  final String tripId;
   final TripReceipt receipt;
 
   @override
@@ -150,6 +154,16 @@ class _ReceiptBody extends StatelessWidget {
         if (receipt.creditNotes.isNotEmpty) ReceiptRefundsCard(notes: receipt.creditNotes),
         if (receipt.vat case final vat?) ReceiptVatCard(vat: vat),
         ReceiptPaidWith(paidWith: receipt.paidWith, paidAt: receipt.paidAt),
+        SangaListGroup(
+          children: [
+            SangaListRow.action(
+              icon: Icons.headset_mic_outlined,
+              title: receipt.isDelivery ? 'Help with this delivery' : 'Help with this trip',
+              trailing: SangaListRow.chevron,
+              onTap: () => context.push(HistoryRoutes.detailOf(tripId)),
+            ),
+          ],
+        ),
       ],
     );
   }

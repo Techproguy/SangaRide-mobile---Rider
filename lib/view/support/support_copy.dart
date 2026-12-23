@@ -77,6 +77,7 @@ abstract final class SupportCopy {
   static const String contactSubtitle = 'Chat, call or report an issue';
   static const String myReports = 'My reports';
   static const String followUp = 'See where each one stands';
+  static const String lastTrip = 'Your last trip';
   static const String commonTopics = 'Common topics';
   static const String popularArticles = 'Popular articles';
   static const String support = 'Support';
