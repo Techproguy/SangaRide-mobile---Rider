@@ -217,7 +217,9 @@ class HistoryDetail {
           if (HistoryEventType.ofTrip(event.type, isDelivery: kind.isDelivery) case final type?)
             HistoryEvent(type: type, at: event.at),
       ],
-      ratedStars: reader.objectOrNull('rating')?.intOrNull('stars'),
+      ratedStars:
+          reader.objectOrNull('rating')?.intOrNull('stars') ??
+          receiptReader?.objectOrNull('rating')?.intOrNull('stars'),
       cancellation: status == HistoryStatus.cancelled
           ? HistoryCancellation(
               by: trip.cancellationReason == TripCancelReason.riderNoShow
@@ -289,6 +291,8 @@ class HistoryDetail {
   bool get isCompleted => status == HistoryStatus.completed;
 
   bool get canRebook => kind == HistoryKind.ride;
+
+  bool get canRate => isCompleted && driver != null && ratedStars == null;
 
   bool get hasReceipt => isCompleted && paidWith != null;
 

@@ -74,7 +74,9 @@ class TripRatingController extends GetxController {
   Future<bool> submit() async {
     final id = _tripId;
     final rating = state.rating;
-    if (id == null || isSubmitting || state is RatingSubmitted || !rating.hasStars) return false;
+    if (id == null || isSubmitting || state is RatingSubmitted || state is RatingClosed || !rating.hasStars) {
+      return false;
+    }
     final epoch = _epoch.next();
     _state.value = RatingSubmitting(rating);
     final body = rating.toJson();
@@ -84,7 +86,12 @@ class TripRatingController extends GetxController {
       log('rating failed: ${e is ApiException ? e.code : e.runtimeType}');
       final isDone = e is ApiException && e.statusCode == 409 && e.code == ServerCode.alreadyRated;
       if (!_epoch.isCurrent(epoch)) return false;
-      _state.value = isDone ? RatingSubmitted(rating) : RatingFailed(rating);
+      final isClosed = e is ApiException && e.code == ServerCode.ratingWindowClosed;
+      _state.value = isDone
+          ? RatingSubmitted(rating)
+          : isClosed
+          ? RatingClosed(rating)
+          : RatingFailed(rating);
       return isDone;
     }
     if (!_epoch.isCurrent(epoch)) return false;

@@ -23,7 +23,12 @@ abstract final class TripWrapUpRoutes {
 
   static String receiptOf(String id) => fillPath(receipt, {'id': id});
 
+  static const String _fromKey = 'from';
+  static const String _fromHistory = 'history';
+
   static String rateOf(String id) => fillPath(rate, {'id': id});
+
+  static String rateFromHistoryOf(String id) => '${rateOf(id)}?$_fromKey=$_fromHistory';
 
   static String tipOf(String id) => fillPath(tip, {'id': id});
 
@@ -46,7 +51,10 @@ abstract final class TripWrapUpRoutes {
     ),
     GoRoute(
       path: rate,
-      builder: (context, state) => RateScreen(tripId: state.pathParameters['id']!),
+      builder: (context, state) => RateScreen(
+        tripId: state.pathParameters['id']!,
+        returnsBack: state.uri.queryParameters[_fromKey] == _fromHistory,
+      ),
     ),
     GoRoute(
       path: tip,

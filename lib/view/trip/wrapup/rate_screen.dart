@@ -18,9 +18,10 @@ import 'package:sanga_ride_core/sanga_ride_core.dart' show SkippedRatings;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RateScreen extends StatefulWidget {
-  const RateScreen({super.key, required this.tripId});
+  const RateScreen({super.key, required this.tripId, this.returnsBack = false});
 
   final String tripId;
+  final bool returnsBack;
 
   @override
   State<RateScreen> createState() => _RateScreenState();
@@ -50,7 +51,7 @@ class _RateScreenState extends State<RateScreen> {
     super.dispose();
   }
 
-  void _home() => context.go(SangaRoutes.home);
+  void _leave() => widget.returnsBack ? context.pop() : context.go(SangaRoutes.home);
 
   Future<void> _submit(OfferDriver driver) async {
     if (!_isRated) {
@@ -65,7 +66,7 @@ class _RateScreenState extends State<RateScreen> {
       tip == null ? 'Thanks for rating ${driver.firstName}' : 'Thanks. Your tip is on its way to ${driver.firstName}.',
       tone: SangaToastTone.success,
     );
-    _home();
+    _leave();
   }
 
   String _sendLabel(Money? tip) {
@@ -81,6 +82,7 @@ class _RateScreenState extends State<RateScreen> {
       final tags = _rating.tags;
       final driver = receiptState is ReceiptLoaded ? receiptState.receipt.driver : null;
       final isSubmitting = ratingState is RatingSubmitting || _tips.isSending;
+      final isClosed = ratingState is RatingClosed;
       final receipt = _receipt.receipt;
       final canTip = driver != null && _tips.canOffer(receipt);
       final tip = canTip ? _tips.amount : null;
@@ -90,12 +92,16 @@ class _RateScreenState extends State<RateScreen> {
         footer: Column(
           spacing: SangaSpacing.xs,
           children: [
-            SangaButton.primary(
-              label: _sendLabel(tip),
-              isLoading: isSubmitting,
-              onPressed: driver != null && ratingState.rating.hasStars && !isOverLimit ? () => _submit(driver) : null,
-            ),
-            SangaTextAction(label: 'Skip', onPressed: isSubmitting ? null : _home, isMuted: true),
+            if (isClosed)
+              SangaButton.primary(label: 'Done', onPressed: _leave)
+            else ...[
+              SangaButton.primary(
+                label: _sendLabel(tip),
+                isLoading: isSubmitting,
+                onPressed: driver != null && ratingState.rating.hasStars && !isOverLimit ? () => _submit(driver) : null,
+              ),
+              SangaTextAction(label: 'Skip', onPressed: isSubmitting ? null : _leave, isMuted: true),
+            ],
           ],
         ),
         children: [
@@ -164,7 +170,7 @@ class _RateBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rating = state.rating;
-    final isLocked = isSent || state is RatingSubmitting;
+    final isLocked = isSent || state is RatingSubmitting || state is RatingClosed;
     final tipReceipt = this.tipReceipt;
     return Column(
       spacing: SangaSpacing.lg,
@@ -209,6 +215,13 @@ class _RateBody extends StatelessWidget {
           ),
           TipPicker(receipt: tipReceipt),
         ],
+        if (state is RatingClosed)
+          const SangaInlineMessage(
+            icon: Icons.event_busy_rounded,
+            tone: SangaMessageTone.warning,
+            title: RatingClosed.title,
+            message: RatingClosed.message,
+          ),
         if (state is RatingFailed)
           SangaInlineMessage(
             icon: Icons.cloud_off_rounded,

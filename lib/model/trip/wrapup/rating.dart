@@ -5,17 +5,10 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 class RatingTag {
   const RatingTag({required this.code, required this.label});
 
-  factory RatingTag.fromReader(JsonReader reader) =>
-      RatingTag(code: reader.str('code'), label: reader.str('label'));
+  factory RatingTag.fromReader(JsonReader reader) => RatingTag(code: reader.str('code'), label: reader.str('label'));
 
   // TODO(board #270): drop these code lists when GET /ratings/tags returns isPositive, appliesTo and minStars
-  static const Set<String> _negativeCodes = {
-    'LATE_ARRIVAL',
-    'UNSAFE_DRIVING',
-    'RUDE',
-    'DIRTY_CAR',
-    'WRONG_ROUTE',
-  };
+  static const Set<String> _negativeCodes = {'LATE_ARRIVAL', 'UNSAFE_DRIVING', 'RUDE', 'DIRTY_CAR', 'WRONG_ROUTE'};
   static const Set<String> _positiveCodes = {
     'FAST_AND_POLITE',
     'CLEAN_CAR',
@@ -39,9 +32,7 @@ class RatingTag {
 
   bool isOfferedFor(int stars) {
     if (stars <= 0) return false;
-    return stars >= 4
-        ? !_negativeCodes.contains(code)
-        : !_positiveCodes.contains(code);
+    return stars >= 4 ? !_negativeCodes.contains(code) : !_positiveCodes.contains(code);
   }
 
   @override
@@ -79,8 +70,7 @@ class DriverRating {
     return DriverRating(stars: stars, tags: next, comment: comment);
   }
 
-  DriverRating withComment(String value) =>
-      DriverRating(stars: stars, tags: tags, comment: value);
+  DriverRating withComment(String value) => DriverRating(stars: stars, tags: tags, comment: value);
 
   Map<String, dynamic> toJson() {
     final review = comment.trim();
@@ -114,6 +104,12 @@ final class RatingFailed extends RatingState {
   const RatingFailed(super.rating);
 
   static const String title = 'We couldn’t send your rating';
-  static const String message =
-      '${SangaCommonCopy.connectionAnotherGo} Your review is still here.';
+  static const String message = '${SangaCommonCopy.connectionAnotherGo} Your review is still here.';
+}
+
+final class RatingClosed extends RatingState {
+  const RatingClosed(super.rating);
+
+  static const String title = 'Rating has closed';
+  static const String message = 'This trip is too far back.';
 }

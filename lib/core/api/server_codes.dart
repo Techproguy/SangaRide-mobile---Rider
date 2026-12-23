@@ -17,6 +17,7 @@ abstract final class ServerCode {
   static const String alreadyNotified = 'already_notified';
   static const String alreadyPaid = 'already_paid';
   static const String alreadyRated = 'already_rated';
+  static const String ratingWindowClosed = 'rating_window_closed';
   static const String articleNotFound = 'article_not_found';
   static const String cardDeclined = 'card_declined';
   static const String cardExpired = 'card_expired';
