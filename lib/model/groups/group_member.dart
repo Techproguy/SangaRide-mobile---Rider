@@ -110,16 +110,22 @@ class ApprovedPlace {
   const ApprovedPlace({required this.id, required this.label, required this.place});
 
   factory ApprovedPlace.fromReader(JsonReader reader) => ApprovedPlace(
-    id: reader.str('id'),
+    id: reader.strOr('id', ''),
     label: reader.strOr('label', ''),
     place: Place.fromJson(reader.object('place').raw),
   );
+
+  factory ApprovedPlace.of(Place place) {
+    final spot = place.coordinates;
+    final id = place.placeId.isEmpty && spot != null ? 'pin_${spot.latitude}_${spot.longitude}' : place.placeId;
+    return ApprovedPlace(id: id, label: place.name, place: place);
+  }
 
   final String id;
   final String label;
   final Place place;
 
-  Map<String, dynamic> toJson() => {if (id.isNotEmpty) 'id': id, 'label': label, 'place': place.toJson()};
+  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'place': place.toJson()};
 }
 
 class MemberLimits {

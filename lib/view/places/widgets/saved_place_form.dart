@@ -26,7 +26,7 @@ class SavedPlaceForm extends StatefulWidget {
   final String submitLabel;
   final String locationPlaceholder;
   final String? locationHint;
-  final Future<Place?> Function() onPickLocation;
+  final Future<Place?> Function(Place? current) onPickLocation;
   final Future<void> Function(String label, Place place) onSubmit;
 
   @override
@@ -63,7 +63,7 @@ class _SavedPlaceFormState extends State<SavedPlaceForm> {
 
   Future<void> _pick() async {
     FocusScope.of(context).unfocus();
-    final picked = await widget.onPickLocation();
+    final picked = await widget.onPickLocation(_place);
     if (picked != null && mounted) setState(() => _place = picked);
   }
 

@@ -55,7 +55,7 @@ class _FormState extends State<_Form> {
       onPick: _validate,
     );
     if (place == null || !mounted) return;
-    setState(() => _places = [..._places, ApprovedPlace(id: place.placeId, label: place.name, place: place)]);
+    setState(() => _places = [..._places, ApprovedPlace.of(place)]);
   }
 
   void _remove(ApprovedPlace entry) => setState(() => _places = [..._places]..remove(entry));

@@ -7,6 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sanga_ride/controller/rider/rider_home_controller.dart';
 import 'package:sanga_ride/controller/shared/map_controller.dart';
 import 'package:sanga_ride/core/constants.dart';
+import 'package:sanga_ride/core/extensions/lat_lng.dart';
 import 'package:sanga_ride/core/services/places_service.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/widgets/map_pick_panel.dart';
@@ -34,7 +35,7 @@ class _MapPickScreenState extends State<MapPickScreen> {
   late final LatLng? _known =
       widget.args.start ?? _home.currentPlace?.coordinates ?? Get.find<MapController>().currentLocation;
   late final LatLng? _start = _known ?? SangaConstants.defaultMapCenter;
-  late LatLng? _target = _start;
+  late LatLng? _target = _known;
   LatLng? _asked;
   Place? _place;
   int _request = 0;
@@ -46,10 +47,12 @@ class _MapPickScreenState extends State<MapPickScreen> {
   }
 
   void _onMove(CameraPosition position) {
+    if (_target == null && position.target.metersTo(_start ?? const LatLng(0, 0)) < 1) return;
+    final isFirst = _target == null;
     _target = position.target;
     _request++;
     _asked = null;
-    if (_place != null) setState(() => _place = null);
+    if (_place != null || isFirst) setState(() => _place = null);
   }
 
   Future<void> _resolve() async {

@@ -107,10 +107,10 @@ class _SavedPlaceEditScreenState extends State<SavedPlaceEditScreen> {
       submitLabel: _isNew ? 'Add' : (isSlot ? 'Save location' : 'Save changes'),
       locationPlaceholder: isSlot ? 'Choose your $name location' : 'Choose location',
       locationHint: isSlot ? 'Search for an address or landmark' : null,
-      onPickLocation: () => pickSavedPlaceLocation(
+      onPickLocation: (current) => pickSavedPlaceLocation(
         context,
         hint: isSlot ? 'Search for your $name' : 'Search for this place',
-        start: existing?.place.coordinates,
+        start: current?.coordinates,
       ),
       onSubmit: (label, place) => _save(existing, label, place),
     );

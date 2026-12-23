@@ -13,6 +13,7 @@ Paths are under `lib/` unless they say otherwise. Checked against code and read-
 | #303 | No update button beside the App Check message. `/config` serves `app.storeUrls` (iOS is null for rider) | `core/api/send_codes.dart` | Ready to act for Android; iOS store link |
 | #324 | **Card trip payment is not available**: the tokenizer is unbound, so the pay screen shows card as not available yet while `/config` offers it (US serves card only). No add card or card on file | `initialize.dart`, `view/trip/wrapup/pay_screen.dart` | Backend: a checkout URL in the `POST /rides/{id}/payment` reply (as wallet top up does), or a provider public key for a card SDK. The API docs list only `method` in the body |
 | #637 | Rider rating shows New until the first completed trip, because `/auth/me` has no rating count | `model/user_model.dart`, `model/account/account.dart` | Backend: `ratingCount` on `/auth/me` |
+| #637 | Moving a custom saved place to a pin on the map keeps the old `placeId` on the server. Home and Work are saved again instead | `controller/rider/saved_places_controller.dart` | How PATCH clears `placeId` |
 | #632 | Card top up code length: the app guesses the field name `otpLength` and falls back to a free text field | `model/wallet/top_up.dart` | Backend: the real name of the bank code length |
 | #327 | Airport built with manual flight entry. Per-trip pickup instructions and an outside meet point are left | `model/ride/airport_booking.dart` | Every ride view sending pickup instructions; pickups are off |
 | #328 | Animal rebook and wait fee waiver terms missing. Help needs, issue categories, extra minutes and languages still built in | `view/account/profile_screen.dart`, `controller/rider/ride_request_payload.dart`, `core/services/issue_categories_service.dart`, `view/ride/assist_help_screen.dart`, `view/ride/ride_preferences_screen.dart` | Owner policy text; `/config` now serves `driverLanguages` and `assistNeeds`, so check those two now |
@@ -50,7 +51,6 @@ These may be unblocked. Each needs the served value checked live, then the TODO 
 |---|---|
 | #62 | Notification category labels (`model/notifications/notification_preferences.dart`). The server sends `categoryOptions`. Delivery to devices still needs the push service account and APNs key. |
 | #270 | grep `TODO(board #270)` (about 34 lines, plus shared `account_copy.dart`, `money.dart`, `region.dart`). Ready now: grace days, region table values, `fare.total` precedence, home services, ride class icon, airport caps. |
-| #637 | Moving a custom saved place to a pin on the map keeps the old `placeId` on the server. Home and Work are saved again instead | `controller/rider/saved_places_controller.dart` | How PATCH clears `placeId` |
 | #289 | grep `TODO(board #289)`. Ready: withdraw approval through `DELETE /approvals/{id}` (`controller/rider/ride_match_controller.dart`). VAT is off. |
 | #290 | grep `TODO(board #290)`. The restriction object, funds codes and QA restriction route are live; confirm shapes and remove. |
 | #348 | `model/verification/verification.dart` provider per item. The shared `didit_check.dart` fallback is ready: `/kyc/session` is live. |
