@@ -292,7 +292,7 @@ class HistoryDetail {
 
   bool get canRebook => kind == HistoryKind.ride;
 
-  // TODO(board #391): also hide rating after the window closes when the ride sends rateUntil
+  // TODO(board #637): also hide rating after the window closes when the ride sends rateUntil
   bool get canRate => isCompleted && driver != null && ratedStars == null;
 
   bool get hasReceipt => isCompleted && paidWith != null;
