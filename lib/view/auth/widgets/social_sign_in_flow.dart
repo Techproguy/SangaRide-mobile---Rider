@@ -19,7 +19,9 @@ abstract final class SocialSignInFlow {
       case SocialSignedIn():
         await _land(context);
       case SocialNeedsSignUp(:final prefill):
-        Get.find<RiderSignUpController>().prefill = prefill;
+        Get.find<RiderSignUpController>()
+          ..draft = null
+          ..prefill = prefill;
         context.push(SangaRoutes.signUp);
       case SocialStopped():
         break;

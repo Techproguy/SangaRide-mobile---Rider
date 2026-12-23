@@ -83,7 +83,7 @@ class _AboutYouStepState extends State<AboutYouStep> {
   }
 
   void _signInInstead() {
-    final phone = _signUp.draft?.phone ?? Get.find<UserController>().user?.phone;
+    final phone = Get.find<UserController>().user?.phone ?? _signUp.draft?.phone;
     unawaited(confirmLeaveSignUp(context, phone: phone));
   }
 
