@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:sanga_ride/core/storage_keys.dart';
 import 'package:sanga_ride/controller/rider/wallet_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
@@ -70,7 +72,7 @@ class TopUpController extends GetxController {
     _disposeMutations();
     _epoch.next();
     _state.value = const TopUpEditing();
-    _draft.value = TopUpDraft(amount: amount);
+    _draft.value = TopUpDraft(amount: amount, method: _lastMethod ?? TopUpMethod.card);
   }
 
   void keepWatching() {
@@ -87,7 +89,12 @@ class TopUpController extends GetxController {
 
   void setAmount(Money? amount) => _draft.value = draft.copyWith(amount: () => amount);
 
-  void chooseMethod(TopUpMethod method) => _draft.value = draft.copyWith(method: method);
+  TopUpMethod? get _lastMethod => TopUpMethod.tryFromCode(GetStorage().read<String>(SangaStorageKeys.lastTopUpMethod));
+
+  void chooseMethod(TopUpMethod method) {
+    _draft.value = draft.copyWith(method: method);
+    unawaited(GetStorage().write(SangaStorageKeys.lastTopUpMethod, method.code));
+  }
 
   void checkoutOpened() {
     final current = state;
