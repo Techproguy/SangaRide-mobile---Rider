@@ -14,14 +14,12 @@ class VerifyOtpStep extends StatefulWidget {
     required this.session,
     required this.purpose,
     required this.onVerified,
-    required this.onEditNumber,
   });
 
   final String phone;
   final OtpSession session;
   final OtpPurpose purpose;
   final VoidCallback onVerified;
-  final VoidCallback onEditNumber;
 
   @override
   State<VerifyOtpStep> createState() => _VerifyOtpStepState();
@@ -74,8 +72,6 @@ class _VerifyOtpStepState extends State<VerifyOtpStep> {
       title: SangaAuthCopy.enterCode,
       subtitle: SangaAuthCopy.enterCodeSentTo(AuthController.otpLength, SangaPhoneNumber.masked(widget.phone)),
       children: [
-        SangaTextLink(label: SignUpCopy.editNumber, onPressed: widget.onEditNumber),
-        const SizedBox(height: SangaSpacing.md),
         Obx(
           () => SangaCodeEntry(
             length: AuthController.otpLength,

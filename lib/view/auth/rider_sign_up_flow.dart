@@ -77,7 +77,6 @@ class _RiderSignUpFlowState extends State<RiderSignUpFlow> {
         session: session,
         purpose: OtpPurpose.registration,
         onVerified: () => _goTo(RiderSignUpStep.aboutYou),
-        onEditNumber: () => _goTo(RiderSignUpStep.details),
       ),
       RiderSignUpStep.verify => SignUpDetailsStep(onStarted: _startVerification),
       RiderSignUpStep.aboutYou => AboutYouStep(

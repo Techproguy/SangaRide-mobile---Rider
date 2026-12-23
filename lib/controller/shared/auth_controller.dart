@@ -17,6 +17,7 @@ import 'package:sanga_ride/model/auth/social_outcome.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart'
     show
+        AppleNameKeeper,
         ConnectionMonitor,
         OtpNotSent,
         OtpPurpose,
@@ -211,6 +212,7 @@ class AuthController extends GetxController {
       switch (SocialReply.fromData(response.dataMap)) {
         case SocialSession(:final data):
           await _startSession(data);
+          await AppleNameKeeper.forget(credential);
           return const SocialSignedIn();
         case final SocialSignupRequired reply:
           return SocialNeedsSignUp(SocialPrefill.of(credential, reply));

@@ -17,8 +17,13 @@ abstract final class SessionLifecycle {
     hub.register(SessionNames.tokens, (_) => SessionStorage.tokens.clear());
     hub.register(SessionNames.user, (_) => Get.find<UserController>().clear());
     hub.register(SessionNames.drafts, _clearDrafts);
-    hub.register(SessionNames.localCache, (_) => GetStorage().remove(SangaStorageKeys.lastCity));
+    hub.register(SessionNames.localCache, (_) => _clearLocalCache());
     hub.register(SessionNames.controllers, (_) => _scheduleControllerReset());
+  }
+
+  static Future<void> _clearLocalCache() async {
+    await GetStorage().remove(SangaStorageKeys.lastCity);
+    await GetStorage().remove(SangaStorageKeys.lastTopUpMethod);
   }
 
   static Future<void> _clearDrafts(SessionEndReason reason) async {
