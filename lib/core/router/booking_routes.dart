@@ -10,6 +10,7 @@ import 'package:sanga_ride/view/airport/flight_tracking_screen.dart';
 import 'package:sanga_ride/view/ride/assist_help_screen.dart';
 import 'package:sanga_ride/view/ride/hourly_hours_screen.dart';
 import 'package:sanga_ride/view/ride/intercity_screen.dart';
+import 'package:sanga_ride/view/ride/map_pick_screen.dart';
 import 'package:sanga_ride/view/ride/repeat_setup_screen.dart';
 import 'package:sanga_ride/view/ride/round_trip_wait_screen.dart';
 import 'package:sanga_ride/view/rides/manage_repeat_screen.dart';
@@ -19,6 +20,7 @@ import 'package:sanga_ride_core/sanga_ride_core.dart';
 
 abstract final class BookingRoutes {
   static const String intercity = '/ride/intercity';
+  static const String mapPick = '/ride/map';
   static const String hourlyHours = '/ride/hours';
   static const String assistHelp = '/ride/assist-help';
   static const String repeatSetup = '/ride/repeat';
@@ -76,6 +78,14 @@ abstract final class BookingRoutes {
   };
 
   static final List<RouteBase> all = [
+    GoRoute(
+      path: mapPick,
+      builder: (context, state) => MapPickScreen(
+        args: state.extra is MapPickArgs
+            ? state.extra! as MapPickArgs
+            : const MapPickArgs(purpose: MapPickPurpose.place),
+      ),
+    ),
     GoRoute(path: intercity, builder: (context, state) => const IntercityScreen()),
     GoRoute(path: hourlyHours, builder: (context, state) => const HourlyHoursScreen()),
     GoRoute(path: assistHelp, builder: (context, state) => const AssistHelpScreen()),

@@ -160,6 +160,19 @@ class PlacesService {
     );
   }
 
+  Future<Place> pinnedPlaceAt(LatLng coordinates) async {
+    final address = (await reverseGeocode(coordinates))?.formattedAddress;
+    if (address != null && address.isNotEmpty) {
+      return Place(placeId: '', name: address, address: address, coordinates: coordinates);
+    }
+    return Place(
+      placeId: '',
+      name: CommonCopy.pinnedOnMap,
+      address: '${coordinates.latitude.toStringAsFixed(5)}, ${coordinates.longitude.toStringAsFixed(5)}',
+      coordinates: coordinates,
+    );
+  }
+
   Future<GeocodedLocation?> reverseGeocode(LatLng coordinates) async {
     final results = await _geocode(coordinates, resultType: 'street_address|premise|subpremise|route|locality');
     return results.isEmpty ? null : results.first;

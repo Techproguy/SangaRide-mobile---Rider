@@ -189,6 +189,7 @@ class RiderHomeController extends GetxController {
     final index = _recent.indexOf(place);
     if (index < 0) return;
     _recent.removeAt(index);
+    if (place.placeId.isEmpty) return;
     try {
       await _api.delete(AppEndpoints.recentPlaceOf(place.placeId), suppressErrorToast: true);
     } catch (e) {

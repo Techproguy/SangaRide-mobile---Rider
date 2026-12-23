@@ -10,14 +10,23 @@ import 'package:sanga_ride/core/copy/common_copy.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/widgets/place_search_results.dart';
 import 'package:sanga_ride/view/ride/widgets/place_suggestions.dart';
+import 'package:sanga_ride/view/ride/widgets/set_on_map_row.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class PlaceSearchSheet extends StatefulWidget {
-  const PlaceSearchSheet({super.key, required this.kind, required this.hintText, required this.onPick, this.origin});
+  const PlaceSearchSheet({
+    super.key,
+    required this.kind,
+    required this.hintText,
+    required this.onPick,
+    this.origin,
+    this.mapPurpose,
+  });
 
   final SangaStopKind kind;
   final String hintText;
   final LatLng? origin;
+  final MapPickPurpose? mapPurpose;
   final String? Function(Place place) onPick;
 
   static Future<Place?> show(
@@ -26,13 +35,15 @@ class PlaceSearchSheet extends StatefulWidget {
     required String hintText,
     required String? Function(Place place) onPick,
     LatLng? origin,
+    MapPickPurpose? mapPurpose,
   }) {
     return showSangaSheet<Place>(
       isFrosted: true,
       context: context,
       padding: const EdgeInsets.fromLTRB(SangaSpacing.md, SangaSpacing.md, SangaSpacing.md, 0),
       scrolls: true,
-      builder: (context) => PlaceSearchSheet(kind: kind, hintText: hintText, origin: origin, onPick: onPick),
+      builder: (context) =>
+          PlaceSearchSheet(kind: kind, hintText: hintText, origin: origin, mapPurpose: mapPurpose, onPick: onPick),
     );
   }
 
@@ -76,6 +87,9 @@ class _PlaceSearchSheetState extends State<PlaceSearchSheet> {
     Navigator.of(context).pop(place);
   }
 
+  MapPickArgs? get _mapArgs =>
+      widget.mapPurpose == null ? null : MapPickArgs(purpose: widget.mapPurpose!, origin: widget.origin);
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
@@ -107,9 +121,17 @@ class _PlaceSearchSheetState extends State<PlaceSearchSheet> {
                       onPick: _pick,
                       origin: widget.origin,
                       showsCurrentLocation: widget.kind == SangaStopKind.pickup,
+                      mapArgs: _mapArgs,
                     )
-                  else
+                  else ...[
+                    if (_mapArgs case final args?) ...[
+                      SangaListGroup(
+                        children: [SetOnMapRow(args: args, onPick: _pick)],
+                      ),
+                      const SizedBox(height: SangaSpacing.md),
+                    ],
                     PlaceSearchResults(search: _search, onPick: _open),
+                  ],
                 ],
               ),
             ),

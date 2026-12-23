@@ -10,6 +10,7 @@ import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/widgets/place_search_results.dart';
 import 'package:sanga_ride/view/ride/widgets/place_suggestions.dart';
+import 'package:sanga_ride/view/ride/widgets/set_on_map_row.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RideSearchScreen extends StatefulWidget {
@@ -139,6 +140,11 @@ class _RideSearchScreenState extends State<RideSearchScreen> {
     );
   }
 
+  MapPickArgs get _mapArgs => MapPickArgs(
+    purpose: _target == RoutePoint.pickup ? MapPickPurpose.pickup : MapPickPurpose.dropoff,
+    origin: _target == RoutePoint.pickup ? _origin : _ride.dropoff?.coordinates ?? _origin,
+  );
+
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion(
@@ -183,9 +189,15 @@ class _RideSearchScreenState extends State<RideSearchScreen> {
                                 onPick: _pick,
                                 origin: _search.origin,
                                 showsCurrentLocation: _target == RoutePoint.pickup,
+                                mapArgs: _mapArgs,
                               )
-                            else
+                            else ...[
+                              SangaListGroup(
+                                children: [SetOnMapRow(args: _mapArgs, onPick: _pick)],
+                              ),
+                              const SizedBox(height: SangaSpacing.md),
                               PlaceSearchResults(search: _search, onPick: _open),
+                            ],
                           ],
                         ),
                       ),

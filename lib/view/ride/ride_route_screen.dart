@@ -151,6 +151,11 @@ class _RideRouteScreenState extends State<RideRouteScreen> {
       kind: kind,
       hintText: hint,
       origin: _ride.pickup?.coordinates ?? _home.currentPlace?.coordinates,
+      mapPurpose: switch (edit.point) {
+        RoutePoint.pickup => MapPickPurpose.pickup,
+        RoutePoint.stop => MapPickPurpose.stop,
+        RoutePoint.dropoff => MapPickPurpose.dropoff,
+      },
       onPick: (place) => _ride.applyRouteEdit(edit, place),
     );
     if (place == null || !mounted) return;

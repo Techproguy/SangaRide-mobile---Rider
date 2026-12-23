@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/rider_home_controller.dart';
 import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
+import 'package:sanga_ride/model/location/map_pick.dart';
 import 'package:sanga_ride/model/location/place.dart';
 import 'package:sanga_ride/model/places/saved_place.dart';
 import 'package:sanga_ride/view/ride/widgets/place_search_sheet.dart';
@@ -14,6 +15,7 @@ Future<Place?> pickSavedPlaceLocation(BuildContext context, {required String hin
     hintText: hint,
     origin: Get.find<RiderHomeController>().currentPlace?.coordinates,
     onPick: (_) => null,
+    mapPurpose: MapPickPurpose.place,
   );
 }
 

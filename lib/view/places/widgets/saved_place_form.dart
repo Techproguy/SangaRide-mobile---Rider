@@ -53,7 +53,9 @@ class _SavedPlaceFormState extends State<SavedPlaceForm> {
   bool get _hasChanged {
     final editing = widget.editing;
     if (editing == null) return true;
-    return editing.label != _label || editing.place.placeId != _place?.placeId;
+    return editing.label != _label ||
+        editing.place.placeId != _place?.placeId ||
+        editing.place.coordinates != _place?.coordinates;
   }
 
   bool get _canSubmit =>

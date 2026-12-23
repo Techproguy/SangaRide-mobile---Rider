@@ -86,6 +86,7 @@ class _AddStopScreenState extends State<AddStopScreen> {
       kind: _isDestination ? SangaStopKind.dropoff : SangaStopKind.stop,
       hintText: _isDestination ? 'Where to instead?' : 'Where should we stop?',
       origin: trip.driverPosition?.position ?? trip.pickup.position,
+      mapPurpose: _isDestination ? MapPickPurpose.dropoff : MapPickPurpose.stop,
       onPick: (place) => _route.validate(place, trip),
     );
     if (place == null || !mounted) return;

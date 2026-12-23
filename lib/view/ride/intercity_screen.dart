@@ -36,6 +36,7 @@ class _IntercityScreenState extends State<IntercityScreen> {
       kind: isPickup ? SangaStopKind.pickup : SangaStopKind.dropoff,
       hintText: isPickup ? 'Where should we pick you up?' : 'Which city are you going to?',
       origin: _ride.pickup?.coordinates,
+      mapPurpose: isPickup ? MapPickPurpose.pickup : null,
       onPick: (place) => _ride.applyRouteEdit(edit, place),
     );
   }

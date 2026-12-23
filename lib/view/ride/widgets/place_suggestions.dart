@@ -7,15 +7,23 @@ import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
 import 'package:sanga_ride/core/extensions/lat_lng.dart';
 import 'package:sanga_ride/core/services/location_service.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/view/ride/widgets/set_on_map_row.dart';
 import 'package:sanga_ride/view/widgets/feedback/location_permission_prompt.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class PlaceSuggestions extends StatelessWidget {
-  const PlaceSuggestions({super.key, required this.onPick, this.origin, this.showsCurrentLocation = false});
+  const PlaceSuggestions({
+    super.key,
+    required this.onPick,
+    this.origin,
+    this.showsCurrentLocation = false,
+    this.mapArgs,
+  });
 
   final ValueChanged<Place> onPick;
   final LatLng? origin;
   final bool showsCurrentLocation;
+  final MapPickArgs? mapArgs;
 
   static const double _sameSpotMeters = 50;
 
@@ -63,7 +71,13 @@ class PlaceSuggestions extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: SangaSpacing.xl,
         children: [
-          if (showsCurrentLocation) SangaListGroup(children: [CurrentLocationRow(onPick: onPick)]),
+          if (showsCurrentLocation || mapArgs != null)
+            SangaListGroup(
+              children: [
+                if (showsCurrentLocation) CurrentLocationRow(onPick: onPick),
+                if (mapArgs case final args?) SetOnMapRow(args: args, onPick: onPick),
+              ],
+            ),
           if (recent.isNotEmpty)
             SangaListSection(
               title: 'Recent',
@@ -71,7 +85,7 @@ class PlaceSuggestions extends StatelessWidget {
               children: [
                 for (final place in recent)
                   Dismissible(
-                    key: ValueKey(place.placeId),
+                    key: ObjectKey(place),
                     direction: DismissDirection.endToStart,
                     background: const _RemoveBackground(),
                     onDismissed: (_) => home.forgetPlace(place),
