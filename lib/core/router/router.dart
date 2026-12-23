@@ -31,6 +31,9 @@ class SangaRouter {
 
   static String get currentPath => router.routerDelegate.currentConfiguration.lastOrNull?.matchedLocation ?? '';
 
+  static bool isStacked(String path) =>
+      router.routerDelegate.currentConfiguration.matches.any((match) => match.matchedLocation == path);
+
   static void switchTo(BuildContext context, String path, {Object? extra}) {
     final matches = router.routerDelegate.currentConfiguration.matches;
     final below = matches.length > 1 ? matches[matches.length - 2].matchedLocation : null;

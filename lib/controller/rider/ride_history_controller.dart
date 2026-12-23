@@ -66,6 +66,14 @@ class RideHistoryController extends GetxController {
     }
   }
 
+  Future<HistoryItem?> fetchLatest(HistoryStatus status) async {
+    try {
+      return (await _fetch(status, 1)).items.firstOrNull;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<void> loadMore(HistoryStatus status) async {
     final current = _feeds[status];
     if (current is! HistoryFeedLoaded || !current.hasMore || current.more == HistoryMore.loading) return;

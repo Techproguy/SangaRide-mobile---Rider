@@ -18,6 +18,7 @@ import 'package:sanga_ride/view/history/widgets/history_trip_card.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show RefreshMoments;
+import 'package:sanga_ride/core/router/router.dart';
 import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
 import 'package:sanga_ride/core/services/receipt_share.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -112,6 +113,9 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
   }
 
   Future<void> _rate(HistoryDetail detail) async {
+    if (SangaRouter.isStacked(TripWrapUpRoutes.rateOf(detail.id))) {
+      return Navigator.of(context).popUntil((route) => route.isFirst || route.settings.name == TripWrapUpRoutes.rate);
+    }
     await context.push(TripWrapUpRoutes.rateFromHistoryOf(detail.id));
     if (mounted) unawaited(_history.refreshDetail());
   }

@@ -21,32 +21,36 @@ class LastTripCard extends StatefulWidget {
 class _LastTripCardState extends State<LastTripCard> {
   final _history = Get.find<RideHistoryController>();
 
+  HistoryItem? _trip;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_history.open(HistoryStatus.completed));
-    });
+    final feed = _history.feed(HistoryStatus.completed);
+    _trip = feed is HistoryFeedLoaded ? feed.items.firstOrNull : null;
+    unawaited(_refresh());
+  }
+
+  Future<void> _refresh() async {
+    final latest = await _history.fetchLatest(HistoryStatus.completed);
+    if (mounted && latest != null) setState(() => _trip = latest);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final feed = _history.feed(HistoryStatus.completed);
-      final trip = feed is HistoryFeedLoaded ? feed.items.firstOrNull : null;
-      if (trip == null) return const SizedBox.shrink();
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: SangaSpacing.sm,
-        children: [
-          const SangaSectionHeader(SupportCopy.lastTrip),
-          HistoryCard(
-            item: trip,
-            whenLabel: formatHistoryWhen(context, trip.occurredAt),
-            onTap: () => context.push(HistoryRoutes.detailOf(trip.id, kind: trip.kind)),
-          ),
-        ],
-      );
-    });
+    final trip = _trip;
+    if (trip == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SangaSpacing.sm,
+      children: [
+        const SangaSectionHeader(SupportCopy.lastTrip),
+        HistoryCard(
+          item: trip,
+          whenLabel: formatHistoryWhen(context, trip.occurredAt),
+          onTap: () => context.push(HistoryRoutes.detailOf(trip.id, kind: trip.kind)),
+        ),
+      ],
+    );
   }
 }
