@@ -22,14 +22,33 @@ class _DeliveryRecipientScreenState extends State<DeliveryRecipientScreen> {
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final _delivery = Get.find<SendDeliveryController>();
-  late final _name = TextEditingController(text: _delivery.draft.recipient?.name);
-  late final _email = TextEditingController(text: _delivery.draft.recipient?.email);
-  late final _phone = SangaPhoneController.fromE164(_delivery.draft.recipient?.phone);
-  late PassengerGender? _gender = _delivery.draft.recipient?.gender;
+  late final _kept = widget.isEditing ? null : _delivery.recipientInput;
+  late final _name = TextEditingController(text: _kept?.name ?? _delivery.draft.recipient?.name);
+  late final _email = TextEditingController(text: _kept?.email ?? _delivery.draft.recipient?.email);
+  late final _phone = _phoneController();
+  late PassengerGender? _gender = _kept == null ? _delivery.draft.recipient?.gender : _kept.gender;
   var _errors = <_Field, String>{};
+
+  SangaPhoneController _phoneController() {
+    final kept = _kept;
+    if (kept == null) return SangaPhoneController.fromE164(_delivery.draft.recipient?.phone);
+    return SangaPhoneController(region: kept.region)..text = kept.phone;
+  }
+
+  void _keepInput() {
+    if (widget.isEditing) return;
+    _delivery.recipientInput = (
+      name: _name.text,
+      email: _email.text,
+      phone: _phone.text,
+      region: _phone.region,
+      gender: _gender,
+    );
+  }
 
   @override
   void dispose() {
+    _keepInput();
     for (final controller in [_name, _email, _phone]) {
       controller.dispose();
     }

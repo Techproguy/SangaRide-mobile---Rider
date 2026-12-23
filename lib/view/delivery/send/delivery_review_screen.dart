@@ -145,6 +145,14 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
       mainAxisSize: MainAxisSize.min,
       spacing: SangaSpacing.sm,
       children: [
+        if (tier != null)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Total', style: SangaTextStyles.cardTitle),
+              Text(tier.fare.format(), style: SangaTextStyles.cardValue),
+            ],
+          ),
         if (tier != null) RidePaymentRow(fare: () => tier.fare, isEnabled: !isBusy && !_match.isLive),
         SangaButton.primary(
           label: 'Find a driver',

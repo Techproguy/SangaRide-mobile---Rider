@@ -19,6 +19,8 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 enum SubmitCheck { ready, priceRefreshed, priceUnavailable, incomplete }
 
+typedef RecipientInput = ({String name, String email, String phone, SangaRegion region, PassengerGender? gender});
+
 class SendDeliveryController extends GetxController {
   static const Duration draftLifetime = Duration(hours: 12);
   static const Duration persistDelay = Duration(milliseconds: 400);
@@ -49,6 +51,8 @@ class SendDeliveryController extends GetxController {
   PackagePhotoState get photo => _photo.value;
 
   DeliveryQuoteState get quoteState => _quote.value;
+
+  RecipientInput? recipientInput;
 
   DeliveryFailure? get recipientFailure => _recipientFailure.value;
 
@@ -96,6 +100,7 @@ class SendDeliveryController extends GetxController {
     _photo.value = const PhotoNone();
     _quote.value = const QuoteIdle();
     _recipientFailure.value = null;
+    recipientInput = null;
     _quoteSignature = null;
     _lastRecommendedTier = null;
     _restoreSavedDraft();
