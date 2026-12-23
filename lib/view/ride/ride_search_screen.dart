@@ -142,7 +142,7 @@ class _RideSearchScreenState extends State<RideSearchScreen> {
 
   MapPickArgs get _mapArgs => MapPickArgs(
     purpose: _target == RoutePoint.pickup ? MapPickPurpose.pickup : MapPickPurpose.dropoff,
-    origin: _target == RoutePoint.pickup ? _origin : _ride.dropoff?.coordinates ?? _origin,
+    start: _target == RoutePoint.pickup ? _ride.pickup?.coordinates ?? _origin : _ride.dropoff?.coordinates ?? _origin,
   );
 
   @override

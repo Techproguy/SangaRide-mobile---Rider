@@ -13,8 +13,8 @@ enum MapPickPurpose {
 }
 
 class MapPickArgs {
-  const MapPickArgs({required this.purpose, this.origin});
+  const MapPickArgs({required this.purpose, this.start});
 
   final MapPickPurpose purpose;
-  final LatLng? origin;
+  final LatLng? start;
 }

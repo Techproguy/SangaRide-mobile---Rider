@@ -50,6 +50,7 @@ These may be unblocked. Each needs the served value checked live, then the TODO 
 |---|---|
 | #62 | Notification category labels (`model/notifications/notification_preferences.dart`). The server sends `categoryOptions`. Delivery to devices still needs the push service account and APNs key. |
 | #270 | grep `TODO(board #270)` (about 34 lines, plus shared `account_copy.dart`, `money.dart`, `region.dart`). Ready now: grace days, region table values, `fare.total` precedence, home services, ride class icon, airport caps. |
+| #270 | Moving a custom saved place to a pin on the map keeps the old `placeId` on the server. Home and Work are saved again instead | `controller/rider/saved_places_controller.dart` | How PATCH clears `placeId` |
 | #289 | grep `TODO(board #289)`. Ready: withdraw approval through `DELETE /approvals/{id}` (`controller/rider/ride_match_controller.dart`). VAT is off. |
 | #290 | grep `TODO(board #290)`. The restriction object, funds codes and QA restriction route are live; confirm shapes and remove. |
 | #348 | `model/verification/verification.dart` provider per item. The shared `didit_check.dart` fallback is ready: `/kyc/session` is live. |

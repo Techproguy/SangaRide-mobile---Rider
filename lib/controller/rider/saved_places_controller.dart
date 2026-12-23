@@ -69,7 +69,9 @@ class SavedPlacesController extends GetxController {
     final key = id ?? (kind.isSlot ? kind.code : SavedPlacesLoaded.newPlaceKey);
     return _mutate(key, () async {
       final body = SavedPlace.requestBody(kind: kind, label: label, place: place);
-      final response = id == null
+      final replacesSlot = kind.isSlot && place.placeId.isEmpty;
+      // TODO(board #270): clear placeId on PATCH when a pinned spot replaces a searched place, once the server says how
+      final response = id == null || replacesSlot
           ? await _api.post(PlacesEndpoints.saved, data: body, key: _keyFor(body), suppressErrorToast: true)
           : await _api.patch(PlacesEndpoints.savedOf(id), data: body, suppressErrorToast: true);
       final saved = SavedPlace.fromJson(JsonReader.of((response.data as Map)['data']));

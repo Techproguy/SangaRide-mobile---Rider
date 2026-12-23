@@ -21,12 +21,14 @@ class PlaceSearchSheet extends StatefulWidget {
     required this.onPick,
     this.origin,
     this.mapPurpose,
+    this.mapStart,
   });
 
   final SangaStopKind kind;
   final String hintText;
   final LatLng? origin;
   final MapPickPurpose? mapPurpose;
+  final LatLng? mapStart;
   final String? Function(Place place) onPick;
 
   static Future<Place?> show(
@@ -36,14 +38,21 @@ class PlaceSearchSheet extends StatefulWidget {
     required String? Function(Place place) onPick,
     LatLng? origin,
     MapPickPurpose? mapPurpose,
+    LatLng? mapStart,
   }) {
     return showSangaSheet<Place>(
       isFrosted: true,
       context: context,
       padding: const EdgeInsets.fromLTRB(SangaSpacing.md, SangaSpacing.md, SangaSpacing.md, 0),
       scrolls: true,
-      builder: (context) =>
-          PlaceSearchSheet(kind: kind, hintText: hintText, origin: origin, mapPurpose: mapPurpose, onPick: onPick),
+      builder: (context) => PlaceSearchSheet(
+        kind: kind,
+        hintText: hintText,
+        origin: origin,
+        mapPurpose: mapPurpose,
+        mapStart: mapStart,
+        onPick: onPick,
+      ),
     );
   }
 
@@ -87,8 +96,9 @@ class _PlaceSearchSheetState extends State<PlaceSearchSheet> {
     Navigator.of(context).pop(place);
   }
 
-  MapPickArgs? get _mapArgs =>
-      widget.mapPurpose == null ? null : MapPickArgs(purpose: widget.mapPurpose!, origin: widget.origin);
+  MapPickArgs? get _mapArgs => widget.mapPurpose == null
+      ? null
+      : MapPickArgs(purpose: widget.mapPurpose!, start: widget.mapStart ?? widget.origin);
 
   @override
   Widget build(BuildContext context) {

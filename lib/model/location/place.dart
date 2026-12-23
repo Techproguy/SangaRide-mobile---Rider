@@ -56,7 +56,7 @@ class Place {
   }
 
   Map<String, dynamic> toJson() => {
-    'place_id': placeId,
+    if (placeId.isNotEmpty) 'place_id': placeId,
     'name': name,
     'address': address,
     'coordinates': coordinates == null ? null : {'lat': coordinates!.latitude, 'lng': coordinates!.longitude},

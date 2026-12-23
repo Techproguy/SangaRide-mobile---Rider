@@ -54,6 +54,8 @@ class SendDeliveryController extends GetxController {
 
   RecipientInput? recipientInput;
 
+  Stream<BookingRecipient?> get recipientChanges => _draft.stream.map((draft) => draft.recipient).distinct();
+
   DeliveryFailure? get recipientFailure => _recipientFailure.value;
 
   DeliveryKindOption? get kind => catalog?.kindOf(draft.kindId);
@@ -233,6 +235,7 @@ class SendDeliveryController extends GetxController {
   }
 
   void setRecipient(BookingRecipient recipient) {
+    recipientInput = null;
     _draft.value = draft.copyWith(recipient: recipient);
     _recipientFailure.value = null;
     _persist();

@@ -37,6 +37,7 @@ class _ArrivalDetailsScreenState extends State<ArrivalDetailsScreen> {
       hintText: 'Where are you going?',
       origin: _ride.pickup?.coordinates,
       mapPurpose: MapPickPurpose.dropoff,
+      mapStart: _ride.dropoff?.coordinates,
       onPick: (place) => _ride.applyRouteEdit(const RouteEdit.dropoff(), place),
     );
     if (place != null) Get.find<RiderHomeController>().rememberPlace(place);

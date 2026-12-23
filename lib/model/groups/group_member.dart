@@ -119,7 +119,7 @@ class ApprovedPlace {
   final String label;
   final Place place;
 
-  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'place': place.toJson()};
+  Map<String, dynamic> toJson() => {if (id.isNotEmpty) 'id': id, 'label': label, 'place': place.toJson()};
 }
 
 class MemberLimits {
@@ -147,7 +147,8 @@ class MemberLimits {
   // TODO(board #270): drop the minimum monthly spend when the group returns limits.minMonthlySpend
   static const Map<SangaRegion, int> _minimumSpendByRegion = {SangaRegion.ng: 1000, SangaRegion.us: 5};
 
-  static Money get minimumMonthlySpend => Money.major(_minimumSpendByRegion[SangaRegion.ofCurrency(SangaMoney.currency)] ?? 1);
+  static Money get minimumMonthlySpend =>
+      Money.major(_minimumSpendByRegion[SangaRegion.ofCurrency(SangaMoney.currency)] ?? 1);
 
   final Money? monthlySpend;
   final OverLimitAction overLimit;

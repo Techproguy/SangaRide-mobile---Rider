@@ -103,12 +103,15 @@ class _SavedPlaceEditScreenState extends State<SavedPlaceEditScreen> {
       kind: widget.kind,
       book: book,
       editing: existing,
-      isSaving: busy.contains(existing?.id ?? widget.kind.code),
+      isSaving: busy.contains(existing?.id ?? (isSlot ? widget.kind.code : SavedPlacesLoaded.newPlaceKey)),
       submitLabel: _isNew ? 'Add' : (isSlot ? 'Save location' : 'Save changes'),
       locationPlaceholder: isSlot ? 'Choose your $name location' : 'Choose location',
       locationHint: isSlot ? 'Search for an address or landmark' : null,
-      onPickLocation: () =>
-          pickSavedPlaceLocation(context, hint: isSlot ? 'Search for your $name' : 'Search for this place'),
+      onPickLocation: () => pickSavedPlaceLocation(
+        context,
+        hint: isSlot ? 'Search for your $name' : 'Search for this place',
+        start: existing?.place.coordinates,
+      ),
       onSubmit: (label, place) => _save(existing, label, place),
     );
     if (existing == null) return form;

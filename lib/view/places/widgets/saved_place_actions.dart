@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import 'package:sanga_ride/controller/rider/rider_home_controller.dart';
 import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
 import 'package:sanga_ride/model/location/map_pick.dart';
@@ -8,7 +9,7 @@ import 'package:sanga_ride/model/places/saved_place.dart';
 import 'package:sanga_ride/view/ride/widgets/place_search_sheet.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
-Future<Place?> pickSavedPlaceLocation(BuildContext context, {required String hint}) {
+Future<Place?> pickSavedPlaceLocation(BuildContext context, {required String hint, LatLng? start}) {
   return PlaceSearchSheet.show(
     context,
     kind: SangaStopKind.dropoff,
@@ -16,6 +17,7 @@ Future<Place?> pickSavedPlaceLocation(BuildContext context, {required String hin
     origin: Get.find<RiderHomeController>().currentPlace?.coordinates,
     onPick: (_) => null,
     mapPurpose: MapPickPurpose.place,
+    mapStart: start,
   );
 }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -27,7 +29,31 @@ class _DeliveryRecipientScreenState extends State<DeliveryRecipientScreen> {
   late final _email = TextEditingController(text: _kept?.email ?? _delivery.draft.recipient?.email);
   late final _phone = _phoneController();
   late PassengerGender? _gender = _kept == null ? _delivery.draft.recipient?.gender : _kept.gender;
+  late final StreamSubscription<BookingRecipient?> _changes;
   var _errors = <_Field, String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    for (final controller in [_name, _email, _phone]) {
+      controller.addListener(_keepInput);
+    }
+    _changes = _delivery.recipientChanges.listen(_showSaved);
+  }
+
+  void _showSaved(BookingRecipient? saved) {
+    if (saved == null || widget.isEditing) return;
+    _name.text = saved.name;
+    _email.text = saved.email ?? '';
+    _phone.setE164(saved.phone);
+    setState(() => _gender = saved.gender);
+    _delivery.recipientInput = null;
+  }
+
+  void _pickGender(PassengerGender? gender) {
+    setState(() => _gender = gender);
+    _keepInput();
+  }
 
   SangaPhoneController _phoneController() {
     final kept = _kept;
@@ -48,7 +74,7 @@ class _DeliveryRecipientScreenState extends State<DeliveryRecipientScreen> {
 
   @override
   void dispose() {
-    _keepInput();
+    unawaited(_changes.cancel());
     for (final controller in [_name, _email, _phone]) {
       controller.dispose();
     }
@@ -115,7 +141,7 @@ class _DeliveryRecipientScreenState extends State<DeliveryRecipientScreen> {
               keyboardType: TextInputType.emailAddress,
               onChanged: (_) => _clearError(_Field.email),
             ),
-            PassengerGenderPicker(selected: _gender, onChanged: (gender) => setState(() => _gender = gender)),
+            PassengerGenderPicker(selected: _gender, onChanged: _pickGender),
             Obx(
               () => SangaPhoneField(
                 controller: _phone,

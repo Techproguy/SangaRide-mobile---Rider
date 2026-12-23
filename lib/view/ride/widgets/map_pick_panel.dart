@@ -3,10 +3,17 @@ import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class MapPickPanel extends StatelessWidget {
-  const MapPickPanel({super.key, required this.purpose, required this.place, required this.onConfirm});
+  const MapPickPanel({
+    super.key,
+    required this.purpose,
+    required this.place,
+    required this.isFinding,
+    required this.onConfirm,
+  });
 
   final MapPickPurpose purpose;
   final Place? place;
+  final bool isFinding;
   final VoidCallback? onConfirm;
 
   @override
@@ -22,9 +29,9 @@ class MapPickPanel extends StatelessWidget {
         SangaListGroup(
           children: [
             SangaListRow.place(
-              title: chosen?.title ?? 'Finding the address…',
+              title: chosen?.title ?? (isFinding ? 'Finding the address…' : 'No spot chosen yet'),
               subtitle: chosen == null || chosen.subtitle.isEmpty ? null : chosen.subtitle,
-              trailing: chosen == null ? SangaListRow.spinner : null,
+              trailing: chosen == null && isFinding ? SangaListRow.spinner : null,
               onTap: null,
             ),
           ],

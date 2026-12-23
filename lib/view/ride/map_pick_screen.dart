@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sanga_ride/controller/rider/rider_home_controller.dart';
+import 'package:sanga_ride/controller/shared/map_controller.dart';
+import 'package:sanga_ride/core/constants.dart';
 import 'package:sanga_ride/core/services/places_service.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/widgets/map_pick_panel.dart';
@@ -23,13 +25,17 @@ class MapPickScreen extends StatefulWidget {
 
 class _MapPickScreenState extends State<MapPickScreen> {
   static const double _zoom = 17;
+  static const double _cityZoom = 12;
   static const double _pinSize = 44;
 
   final _home = Get.find<RiderHomeController>();
   final _places = PlacesService();
   final _camera = MapCameraDirector();
-  late final LatLng? _start = widget.args.origin ?? _home.currentPlace?.coordinates;
+  late final LatLng? _known =
+      widget.args.start ?? _home.currentPlace?.coordinates ?? Get.find<MapController>().currentLocation;
+  late final LatLng? _start = _known ?? SangaConstants.defaultMapCenter;
   late LatLng? _target = _start;
+  LatLng? _asked;
   Place? _place;
   int _request = 0;
 
@@ -42,12 +48,14 @@ class _MapPickScreenState extends State<MapPickScreen> {
   void _onMove(CameraPosition position) {
     _target = position.target;
     _request++;
+    _asked = null;
     if (_place != null) setState(() => _place = null);
   }
 
   Future<void> _resolve() async {
     final target = _target;
-    if (target == null) return;
+    if (target == null || target == _asked) return;
+    _asked = target;
     final request = ++_request;
     final place = await _places.pinnedPlaceAt(target);
     if (mounted && request == _request) setState(() => _place = place);
@@ -89,7 +97,10 @@ class _MapPickScreenState extends State<MapPickScreen> {
                       camera: _camera,
                       followsUser: false,
                       myLocationEnabled: _home.currentPlace != null,
-                      initialCameraPosition: _start == null ? null : CameraPosition(target: _start, zoom: _zoom),
+                      initialCameraPosition: _start == null
+                          ? null
+                          : CameraPosition(target: _start, zoom: _known == null ? _cityZoom : _zoom),
+                      onMapCreated: _resolve,
                       onCameraMove: _onMove,
                       onCameraIdle: _resolve,
                     ),
@@ -123,6 +134,7 @@ class _MapPickScreenState extends State<MapPickScreen> {
             MapPickPanel(
               purpose: widget.args.purpose,
               place: _place,
+              isFinding: _target != null,
               onConfirm: _place == null ? null : () => context.pop(_place),
             ),
           ],

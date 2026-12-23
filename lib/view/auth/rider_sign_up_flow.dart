@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +8,7 @@ import 'package:sanga_ride/controller/shared/user_controller.dart';
 import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
-import 'package:sanga_ride_core/sanga_ride_core.dart' show OtpPurpose, OtpSession;
+import 'package:sanga_ride_core/sanga_ride_core.dart' show AppleNameKeeper, OtpPurpose, OtpSession;
 import 'package:sanga_ride/view/auth/about_you_step.dart';
 import 'package:sanga_ride/view/auth/details_step.dart';
 import 'package:sanga_ride/view/auth/home_location_step.dart';
@@ -35,7 +37,10 @@ class _RiderSignUpFlowState extends State<RiderSignUpFlow> {
 
   @override
   void dispose() {
-    if (SessionStorage.tokens.hasSession) _signUp.draft = null;
+    if (SessionStorage.tokens.hasSession) {
+      _signUp.draft = null;
+      if (_signUp.prefill?.credential case final credential?) unawaited(AppleNameKeeper.forget(credential));
+    }
     _signUp.prefill = null;
     super.dispose();
   }
