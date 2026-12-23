@@ -38,6 +38,7 @@ class VerifyOtpScreen extends StatelessWidget {
         session: args.session,
         purpose: OtpPurpose.login,
         onVerified: () => _land(context),
+        onEditNumber: context.pop,
       ),
     );
   }

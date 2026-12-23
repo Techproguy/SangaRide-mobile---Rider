@@ -35,7 +35,7 @@ class _RiderSignUpFlowState extends State<RiderSignUpFlow> {
 
   @override
   void dispose() {
-    _signUp.draft = null;
+    if (SessionStorage.tokens.hasSession) _signUp.draft = null;
     _signUp.prefill = null;
     super.dispose();
   }
@@ -77,6 +77,7 @@ class _RiderSignUpFlowState extends State<RiderSignUpFlow> {
         session: session,
         purpose: OtpPurpose.registration,
         onVerified: () => _goTo(RiderSignUpStep.aboutYou),
+        onEditNumber: () => _goTo(RiderSignUpStep.details),
       ),
       RiderSignUpStep.verify => SignUpDetailsStep(onStarted: _startVerification),
       RiderSignUpStep.aboutYou => AboutYouStep(

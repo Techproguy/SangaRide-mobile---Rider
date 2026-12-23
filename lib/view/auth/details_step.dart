@@ -51,8 +51,18 @@ class _SignUpDetailsStepState extends State<SignUpDetailsStep> {
     _phone.setE164(draft.phone);
   }
 
+  void _keepDraft() {
+    if (_signUp.prefill != null) return;
+    final firstName = _firstName.text.trim();
+    final lastName = _lastName.text.trim();
+    final phone = _phone.isValid ? _phone.e164 : '';
+    if (firstName.isEmpty && lastName.isEmpty && phone.isEmpty) return;
+    _signUp.draft = (firstName: firstName, lastName: lastName, phone: phone);
+  }
+
   @override
   void dispose() {
+    _keepDraft();
     _signUp.clearPhoneError();
     for (final controller in [_firstName, _lastName, _phone]) {
       controller.dispose();
