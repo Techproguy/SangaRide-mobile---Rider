@@ -53,7 +53,7 @@ extension RideMatchOffers on RideMatchController {
 
   bool _canMergeOffers(RideMatchState current) => switch (current) {
     MatchOffersListed(:final acceptingOfferId) => acceptingOfferId == null,
-    MatchHolding(:final isConfirming) => !isConfirming,
+    MatchHolding(:final isConfirming) => !isConfirming && !isConfirmUnclear,
     _ => false,
   };
 
@@ -107,6 +107,8 @@ extension RideMatchOffers on RideMatchController {
     }
     final epoch = _epoch.current;
     _state.value = MatchOffersListed(current.rows, acceptingOfferId: offer.id);
+    await _holdRelease;
+    if (!_epoch.isCurrent(epoch)) return false;
     try {
       final response = await _api.post(
         AppEndpoints.rideOfferHoldOf(id, offer.id),
@@ -131,12 +133,19 @@ extension RideMatchOffers on RideMatchController {
     final current = state;
     if (id == null || current is! MatchHolding || current.isConfirming) return;
     _state.value = MatchOffersListed(current.rows);
+    final release = _sendHoldRelease(id);
+    _holdRelease = release;
+    await release;
+    if (_holdRelease == release) _holdRelease = null;
+  }
+
+  Future<void> _sendHoldRelease(String id) async {
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
         await _api.delete(AppEndpoints.rideRequestHoldOf(id), suppressErrorToast: true);
         return;
-      } on ApiException catch (e) {
-        if (e.kind == ApiFailureKind.rejected) return;
+      } catch (e) {
+        if (e is ApiException && e.kind == ApiFailureKind.rejected) return;
         log('releaseHold failed: $e');
       }
       await Future<void>.delayed(RideMatchController.retryDelay);

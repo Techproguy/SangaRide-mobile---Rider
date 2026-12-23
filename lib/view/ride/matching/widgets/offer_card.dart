@@ -117,7 +117,8 @@ class OfferCard extends StatelessWidget {
     final counter = offer.counterOffer;
     final heldFare = hold?.fare;
     final shownFare = counter ?? offer.fare;
-    if (heldFare != null && shownFare != null && heldFare != shownFare) return 'New price: ${heldFare.format()}';
+    if (heldFare != null && shownFare == null) return 'Price: ${heldFare.format()}';
+    if (heldFare != null && heldFare != shownFare) return 'New price: ${heldFare.format()}';
     if (counter != null) return 'Counter offer: ${counter.format()}';
     final fare = offer.fare;
     return fare == null ? 'Accepts your fare' : 'Accepts your fare of ${fare.format()}';

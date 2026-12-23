@@ -9,7 +9,6 @@ class CancelCopy {
   static const String whyCancelling = 'Why are you cancelling?';
   static const String tellUsWhatHappened = 'Tell us what happened';
   static const String fewWordsIsPlenty = 'A few words is plenty';
-  static const String getHelpFirst = 'If you feel unsafe right now, get help first';
   static const String fareBreakdown = 'Cancellation summary';
   static const String cancellationFee = 'Cancellation fee';
   static const String free = 'Free';

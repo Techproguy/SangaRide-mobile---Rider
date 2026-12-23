@@ -335,7 +335,8 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
     return switch (ride.timing) {
       RideTiming.repeat when rule != null => formatRepeatRule(context, rule),
       RideTiming.later when scheduledAt != null => formatRideSchedule(context, scheduledAt),
-      _ => RideTiming.now.label,
+      RideTiming.repeat || RideTiming.later => 'Pick a time',
+      RideTiming.now => RideTiming.now.label,
     };
   }
 

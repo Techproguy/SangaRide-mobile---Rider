@@ -51,6 +51,7 @@ class RideMatchController extends GetxController {
   String? _unclearSignature;
 
   bool _leftWhileConfirming = false;
+  Future<void>? _holdRelease;
   String? _confirmSignature;
   String? _requestId;
   String? _approvalId;

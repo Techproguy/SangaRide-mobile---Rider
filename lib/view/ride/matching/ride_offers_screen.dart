@@ -70,6 +70,10 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
   Future<void> _leave() async {
     if (!_match.isLive) return _close();
     if (_match.isConfirming) return _leaveWhileConfirming();
+    if (_match.isConfirmUnclear) {
+      _match.leaveUnclear();
+      return context.go(SangaRoutes.home);
+    }
     _isAskingToLeave = true;
     final shouldStop = await showSangaPromptSheet(
       isFrosted: true,
@@ -91,7 +95,7 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
     final held = _match.holding;
     if (held?.offerId == offer.id) return _confirm();
     if (_match.isConfirmUnclear) return _askToFinishFirstDriver();
-    if (held != null) await _match.releaseHold();
+    if (held != null) unawaited(_match.releaseHold());
     final shownFare = offer.counterOffer ?? offer.fare ?? Get.find<RideRequestController>().price;
     if (!await _match.hold(offer) || !mounted || _isAskingToLeave) return;
     final fare = _match.holding?.fare;

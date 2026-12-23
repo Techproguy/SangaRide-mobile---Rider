@@ -86,6 +86,11 @@ extension RideMatchConfirm on RideMatchController {
 
   void leaveWhileConfirming() => _leftWhileConfirming = true;
 
+  void leaveUnclear() {
+    _forgetLocally();
+    SangaToast.show('We’re still checking. Your trip shows on Home if it booked.', tone: SangaToastTone.warning);
+  }
+
   void _forgetLocally() {
     _invalidate();
     _requestId = null;
