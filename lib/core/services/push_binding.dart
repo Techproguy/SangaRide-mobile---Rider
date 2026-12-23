@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/account/notifications_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
@@ -24,10 +25,8 @@ abstract final class PushBinding {
         devicesPath: DeviceEndpoints.devices,
         devicePath: DeviceEndpoints.device,
         canRoute: _canRoute,
-        canAskPermission: _canAskPermission,
         onTap: _open,
         onForeground: (_) => _refreshNotifications(),
-        onPermissionAnswered: _refreshPermission,
       ),
     );
     if (SessionStorage.tokens.hasSession) unawaited(PushService.instance.signedIn());
@@ -39,10 +38,13 @@ abstract final class PushBinding {
     return Get.find<SessionRestore>().meState?.onboardingStep == null;
   }
 
-  static bool _canAskPermission() =>
-      _canRoute() &&
-      SangaRouter.currentPath == SangaRoutes.home &&
-      !(Get.isRegistered<PermissionCenter>() && Get.find<PermissionCenter>().isAsking);
+  static Future<void> offerTripAlerts(BuildContext context) async {
+    final permissions = Get.find<PermissionCenter>();
+    final before = await permissions.check(PermissionKind.notifications);
+    if (!context.mounted) return;
+    final after = await permissions.offer(PermissionKind.notifications, context);
+    if (after.isUsable != before.isUsable) unawaited(PushService.instance.permissionChanged());
+  }
 
   static void _open(PushTap tap) {
     _refreshNotifications();
@@ -72,9 +74,5 @@ abstract final class PushBinding {
 
   static void _refreshNotifications() {
     if (Get.isRegistered<NotificationsController>()) unawaited(Get.find<NotificationsController>().reload());
-  }
-
-  static Future<void> _refreshPermission() async {
-    if (Get.isRegistered<PermissionCenter>()) await Get.find<PermissionCenter>().check(PermissionKind.notifications);
   }
 }

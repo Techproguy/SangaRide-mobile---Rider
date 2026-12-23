@@ -76,6 +76,8 @@ class _SafetyCentreScreenState extends State<SafetyCentreScreen> {
 
   void _startSos() => unawaited(SosLauncher.start(context, tripId: _centre.centre?.trip?.id ?? widget.tripId));
 
+  void _callEmergency(EmergencyNumber entry) => unawaited(dialNumber(entry.number));
+
   void _openContacts() => unawaited(context.push(SafetyRoutes.contacts));
 
   void _openReport(SafetyCentre centre) => unawaited(context.push(SafetyRoutes.reportOf(tripId: centre.trip?.id)));
@@ -91,12 +93,14 @@ class _SafetyCentreScreenState extends State<SafetyCentreScreen> {
     SafetyCentreLoading() || SafetyCentreLoaded() => null,
   };
 
-  Widget _body(SafetyCentreState state, ContactsState contactsState) {
+  Widget _body(SafetyCentreState state, ContactsState contactsState, List<EmergencyNumber> emergencyNumbers) {
     if (state is! SafetyCentreLoaded) return const SizedBox.shrink();
     final centre = state.centre;
     final trip = centre.trip;
     return SafetyCentreBody(
       centre: centre,
+      emergencyNumbers: emergencyNumbers,
+      onCallEmergency: _callEmergency,
       onSos: _startSos,
       removingContactId: contactsState is ContactsRemoving ? contactsState.id : null,
       onAddContact: _openContacts,
@@ -117,20 +121,17 @@ class _SafetyCentreScreenState extends State<SafetyCentreScreen> {
     return Obx(() {
       final state = _centre.state;
       final contactsState = _contacts.state;
+      final emergencyNumbers = _sos.emergencyNumbers;
       return SangaPageLayout(
         title: 'Safety centre',
         children: [
           if (state is! SafetyCentreLoaded)
-            SafetyQuickHelp(
-              numbers: _sos.emergencyNumbers,
-              onSos: _startSos,
-              onCall: (entry) => unawaited(dialNumber(entry.number)),
-            ),
+            SafetyQuickHelp(numbers: emergencyNumbers, onSos: _startSos, onCall: _callEmergency),
           WrapUpAsyncBody(
             isLoading: !_isOpened || state is SafetyCentreLoading,
             failure: _failureOf(state),
             skeletonHeights: const [90, 150, 210],
-            builder: (_) => _body(state, contactsState),
+            builder: (_) => _body(state, contactsState, emergencyNumbers),
           ),
         ],
       );

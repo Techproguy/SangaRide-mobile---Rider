@@ -47,6 +47,9 @@ class Account {
   final DateTime? memberSince;
   final bool waitFeeWaiver;
 
+  // TODO(board #637): decide New from ratingCount instead of the trip count when /auth/me serves it
+  double? get shownRating => ridesCount > 0 ? rating : null;
+
   String get fullName => [firstName, lastName].where((part) => part.isNotEmpty).join(' ');
 
   UserModel toUserModel() => UserModel(

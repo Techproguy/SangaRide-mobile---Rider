@@ -69,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _header(AccountLoaded state) {
     final account = state.account;
-    final rating = account.rating;
+    final rating = account.shownRating;
     return Column(
       spacing: SangaSpacing.xs,
       children: [
@@ -86,7 +86,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           spacing: SangaSpacing.sm,
           children: [
             if (rating != null) SangaStarRating(rating: rating, size: 15),
-            Flexible(child: Text(AccountCopy.tripsLine(account), style: SangaTextStyles.body)),
+            Flexible(
+              child: Text(
+                [if (rating == null) 'New', AccountCopy.tripsLine(account)].join(' · '),
+                style: SangaTextStyles.body,
+              ),
+            ),
           ],
         ),
       ],

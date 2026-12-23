@@ -139,12 +139,16 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
         name: option.name,
         description: option.isAvailable ? option.description : RideClassCopy.unavailable,
         seats: option.seats,
-        price: option.isAvailable ? _ride.priceLabel(option) : '',
-        isPriceLoading: option.isAvailable && _ride.isPricing(option),
+        price: _cardPrice(option),
         isSelected: _ride.option?.id == option.id,
         onTap: isSelectable ? () => _ride.selectOption(option) : null,
       ),
     );
+  }
+
+  String _cardPrice(RideOption option) {
+    if (!option.isAvailable) return '';
+    return _ride.isPricing(option) ? 'Pricing…' : _ride.priceLabel(option);
   }
 
   bool _shouldHintFamily() {

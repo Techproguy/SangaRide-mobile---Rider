@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/account/notifications_controller.dart';
 import 'package:sanga_ride/core/router/notification_routes.dart';
-import 'package:sanga_ride/core/services/permission_center.dart';
+import 'package:sanga_ride/core/services/push_binding.dart';
 import 'package:sanga_ride/view/account/account_copy.dart';
 import 'package:sanga_ride/view/notifications/notification_copy.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -14,7 +14,7 @@ class NotificationBell extends StatelessWidget {
   const NotificationBell({super.key});
 
   Future<void> _open(BuildContext context) async {
-    await Get.find<PermissionCenter>().offer(PermissionKind.notifications, context);
+    await PushBinding.offerTripAlerts(context);
     if (context.mounted) unawaited(context.push(NotificationRoutes.list));
   }
 

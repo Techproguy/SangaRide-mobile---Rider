@@ -9,6 +9,7 @@ import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/controller/rider/wallet_controller.dart';
 import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/core/router/routes.dart';
+import 'package:sanga_ride/core/services/push_binding.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/matching/approval_sheet.dart';
@@ -72,6 +73,8 @@ Future<void> _present(BuildContext context, {required bool replacingOffers}) asy
     default:
       return;
   }
+  await PushBinding.offerTripAlerts(context);
+  if (!context.mounted) return;
   final outcome = await showSearchingSheet(context);
   if (!context.mounted) return;
   switch (outcome) {

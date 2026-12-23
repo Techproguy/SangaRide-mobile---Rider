@@ -59,6 +59,9 @@ class UserModel {
     outstandingBalance: standing.outstandingBalance,
   );
 
+  // TODO(board #637): decide New from ratingCount instead of the trip count when /auth/me serves it
+  double? get shownRating => tripCount > 0 ? rating : null;
+
   bool get isRestricted => restriction != null;
 
   bool get isProfileComplete => (firstName ?? '').isNotEmpty && (lastName ?? '').isNotEmpty;

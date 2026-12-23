@@ -17,7 +17,7 @@ class MenuProfile extends StatelessWidget {
     final trips = rider.tripCount;
     return [
       if (trips > 0) SangaPlural.count(trips, 'trip'),
-      if (rider.rating case final rating?) '${rating.toStringAsFixed(1)} rating',
+      if (rider.shownRating case final rating?) '${rating.toStringAsFixed(1)} rating' else 'New',
     ].join(' · ');
   }
 
