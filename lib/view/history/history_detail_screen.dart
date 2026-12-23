@@ -5,19 +5,16 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/controller/rider/ride_history_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_tip_controller.dart';
-import 'package:sanga_ride/core/router/history_routes.dart';
 import 'package:sanga_ride/model/history/history_action.dart';
 import 'package:sanga_ride/model/history/history_detail.dart';
 import 'package:sanga_ride/model/history/history_item.dart';
-import 'package:sanga_ride/model/history/lost_item.dart';
-import 'package:sanga_ride/view/history/lost_item_copy.dart';
 import 'package:sanga_ride/view/history/widgets/history_cancellation_card.dart';
 import 'package:sanga_ride/view/history/widgets/history_delivery_cards.dart';
+import 'package:sanga_ride/view/history/widgets/history_help_card.dart';
 import 'package:sanga_ride/view/history/widgets/history_payment_cards.dart';
 import 'package:sanga_ride/view/history/widgets/history_rating_card.dart';
 import 'package:sanga_ride/view/history/widgets/history_rebook.dart';
 import 'package:sanga_ride/view/history/widgets/history_trip_card.dart';
-import 'package:sanga_ride/view/history/widgets/lost_item_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
 import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show RefreshMoments;
@@ -99,12 +96,12 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
                 retryLabel: 'Go back',
                 onRetry: context.pop,
               ),
-              HistoryDetailLoaded(:final detail, :final isStale) => Column(
+              HistoryDetailLoaded(:final detail, :final isStale, :final driverAction) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: SangaSpacing.md,
                 children: [
                   if (isStale) SangaStaleNotice(onRetry: _history.refreshDetail),
-                  _body(context, detail),
+                  _body(context, detail, driverAction),
                 ],
               ),
             },
@@ -114,16 +111,18 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
     });
   }
 
-  Widget _body(BuildContext context, HistoryDetail detail) {
+  Future<void> _rate(HistoryDetail detail) async {
+    await context.push(TripWrapUpRoutes.rateFromHistoryOf(detail.id));
+    if (mounted) unawaited(_history.refreshDetail());
+  }
+
+  Widget _body(BuildContext context, HistoryDetail detail, HistoryDriverAction? driverAction) {
     final vehicle = detail.vehicle;
     final cancellation = detail.cancellation;
     final delivery = detail.delivery;
     final actions = HistoryAction.availableFor(detail, tips: _tips.config);
     final canShare = actions.contains(HistoryAction.shareReceipt);
     final canTip = actions.contains(HistoryAction.addTip);
-    final others = actions
-        .where((action) => action != HistoryAction.shareReceipt && action != HistoryAction.addTip)
-        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SangaSpacing.md,
@@ -149,25 +148,13 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
               'REG NO: ${vehicle.plateLabel}',
             ],
           ),
-        if (detail.ratedStars != null || canTip)
+        if (detail.ratedStars != null || detail.canRate || canTip)
           HistoryRatingCard(
             stars: detail.ratedStars,
+            onRate: detail.canRate ? () => unawaited(_rate(detail)) : null,
             onAddTip: canTip ? () => unawaited(context.push(TripWrapUpRoutes.tipOf(detail.id))) : null,
           ),
-        if (LostItemRules.isEligible(detail, DateTime.now()))
-          SangaSafetyChannelRow(
-            icon: Icons.work_outline_rounded,
-            title: LostItemCopy.rowTitle,
-            subtitle: LostItemCopy.rowSubtitle,
-            onTap: () => showLostItemSheet(context, rideId: detail.id),
-          ),
-        if (others.isNotEmpty)
-          SangaSafetyChannelRow(
-            icon: Icons.more_horiz_rounded,
-            title: 'More actions',
-            subtitle: others.map((action) => action.label).join(', '),
-            onTap: () => context.push(HistoryRoutes.actionsOf(detail.id)),
-          ),
+        HistoryHelpCard(detail: detail, actions: actions, driverAction: driverAction),
       ],
     );
   }

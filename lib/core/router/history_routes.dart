@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:sanga_ride/model/history/history_item.dart';
 import 'package:sanga_ride/model/history/history_tab.dart';
 import 'package:sanga_ride/view/history/fare_review_screen.dart';
-import 'package:sanga_ride/view/history/history_actions_screen.dart';
 import 'package:sanga_ride/view/history/history_detail_screen.dart';
 import 'package:sanga_ride/view/history/history_screen.dart';
 import 'package:sanga_ride/view/history/lost_item_screen.dart';
@@ -11,7 +10,6 @@ import 'package:sanga_ride_core/sanga_ride_core.dart';
 abstract final class HistoryRoutes {
   static const String history = '/rides/history';
   static const String detail = '/rides/history/:id';
-  static const String actions = '/rides/history/:id/actions';
   static const String fareReview = '/rides/history/:id/fare-review';
   static const String lostItem = '/rides/history/:id/lost-item';
 
@@ -22,8 +20,6 @@ abstract final class HistoryRoutes {
     final path = fillPath(detail, {'id': id});
     return kind == null ? path : '$path?$_kindKey=${kind.code}';
   }
-
-  static String actionsOf(String id) => fillPath(actions, {'id': id});
 
   static String fareReviewOf(String id) => fillPath(fareReview, {'id': id});
 
@@ -42,10 +38,6 @@ abstract final class HistoryRoutes {
         id: state.pathParameters['id']!,
         kind: HistoryKind.fromCode(state.uri.queryParameters[_kindKey]),
       ),
-    ),
-    GoRoute(
-      path: actions,
-      builder: (context, state) => HistoryActionsScreen(id: state.pathParameters['id']!),
     ),
     GoRoute(
       path: fareReview,
