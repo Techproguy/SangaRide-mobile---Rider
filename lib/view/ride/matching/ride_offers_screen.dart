@@ -10,7 +10,6 @@ import 'package:sanga_ride/core/router/trip_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
 import 'package:sanga_ride/view/ride/matching/searching_sheet.dart';
-import 'package:sanga_ride/view/ride/matching/widgets/confirm_driver_sheet.dart';
 import 'package:sanga_ride/view/ride/matching/widgets/offer_card.dart';
 import 'package:sanga_ride/view/ride/matching/widgets/searching_sheet_content.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -26,7 +25,7 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
   final _match = Get.find<RideMatchController>();
   Worker? _worker;
   bool _isCancelling = false;
-  BuildContext? _confirmSheet;
+  bool _isAskingToLeave = false;
 
   @override
   void initState() {
@@ -47,7 +46,6 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
     if (!mounted) return;
     _worker = ever(_match.stateRx, _onState);
     _onState(_match.state);
-    if (_match.holding != null && !_match.isConfirming) unawaited(_showHold());
   }
 
   void _onState(RideMatchState state) {
@@ -71,6 +69,8 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
 
   Future<void> _leave() async {
     if (!_match.isLive) return _close();
+    if (_match.isConfirming) return _leaveWhileConfirming();
+    _isAskingToLeave = true;
     final shouldStop = await showSangaPromptSheet(
       isFrosted: true,
       context: context,
@@ -80,6 +80,7 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
       actionLabel: 'Yes, go back',
       dismissLabel: 'Stay here',
     );
+    _isAskingToLeave = false;
     if (!shouldStop || !mounted) return;
     _match.abandon();
     _close();
@@ -87,46 +88,36 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
 
   Future<void> _accept(DriverOffer offer) async {
     if (_match.isConfirming) return;
-    final isHeld = await _match.hold(offer);
-    if (isHeld && mounted) unawaited(_showHold());
-  }
-
-  Future<void> _showHold() async {
-    final hold = _match.holding;
-    if (hold == null) return;
-    await showSangaSheet<void>(
-      isFrosted: true,
-      scrolls: true,
-      context: context,
-      builder: (sheet) {
-        _confirmSheet = sheet;
-        return ConfirmDriverSheet(
-          hold: hold,
-          onConfirm: _confirm,
-          onExpired: () => unawaited(_expireHold()),
-          onCloseWhileConfirming: _leaveWhileConfirming,
-        );
-      },
-    );
-    _confirmSheet = null;
-    if (!mounted) return;
-    if (_match.isConfirming) {
-      SangaToast.show('We’re still confirming your driver.', tone: SangaToastTone.info);
-    } else if (_match.state is MatchHolding) {
-      unawaited(_match.releaseHold());
+    final held = _match.holding;
+    if (held?.offerId == offer.id) return _confirm();
+    if (_match.isConfirmUnclear) return _askToFinishFirstDriver();
+    if (held != null) await _match.releaseHold();
+    final shownFare = offer.counterOffer ?? offer.fare ?? Get.find<RideRequestController>().price;
+    if (!await _match.hold(offer) || !mounted || _isAskingToLeave) return;
+    final fare = _match.holding?.fare;
+    if (fare == null) return;
+    if (shownFare != null && fare != shownFare) {
+      SangaToast.show('The price changed. Check it before you accept.', tone: SangaToastTone.warning);
+      return;
     }
+    await _confirm();
   }
 
-  void _closeHold() {
-    final sheet = _confirmSheet;
-    _confirmSheet = null;
-    if (sheet != null && sheet.mounted) Navigator.of(sheet).pop();
+  void _askToFinishFirstDriver() => SangaToast.show(
+    'Your first driver may already be booked. Tap Accept on them again to check.',
+    tone: SangaToastTone.warning,
+  );
+
+  void _ignore(DriverOffer offer) {
+    if (_match.isConfirming) return;
+    if (_match.isConfirmUnclear) return _askToFinishFirstDriver();
+    if (_match.holding != null) unawaited(_match.releaseHold());
+    unawaited(_match.ignore(offer));
   }
 
   Future<void> _expireHold() async {
     if (_match.isConfirming || _match.isConfirmUnclear || _match.state is! MatchHolding) return;
     await _match.expireHold();
-    if (mounted) _closeHold();
   }
 
   void _leaveWhileConfirming() {
@@ -139,13 +130,11 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
     final isConfirmed = await _match.confirm();
     final state = _match.state;
     if (!isConfirmed) {
-      if (!mounted) return;
-      if (state is! MatchHolding) {
-        _closeHold();
-      } else if (!_match.isConfirmUnclear && !state.hold.holdExpiresAt.isAfter(DateTime.now())) {
+      if (mounted &&
+          state is MatchHolding &&
+          !_match.isConfirmUnclear &&
+          !state.hold.holdExpiresAt.isAfter(DateTime.now())) {
         unawaited(_expireHold());
-      } else if (_confirmSheet == null) {
-        unawaited(_showHold());
       }
       return;
     }
@@ -240,6 +229,8 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
       );
     }
     final acceptingId = state is MatchOffersListed ? state.acceptingOfferId : null;
+    final held = state is MatchHolding ? state.hold : null;
+    final isConfirming = _match.isConfirming;
     return Column(
       children: [
         for (final row in state.rows)
@@ -247,11 +238,14 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
             key: ValueKey(row.offer.id),
             offer: row.offer,
             isLeaving: row.isLeaving,
-            isAccepting: acceptingId == row.offer.id,
-            isBusy: acceptingId != null,
-            onIgnore: () => _match.ignore(row.offer),
-            onAccept: () => _accept(row.offer),
+            isAccepting: acceptingId == row.offer.id || (isConfirming && held?.offerId == row.offer.id),
+            isBusy: acceptingId != null || isConfirming,
+            hold: held?.offerId == row.offer.id ? held : null,
+            onExpired: () => unawaited(_expireHold()),
+            onIgnore: () => _ignore(row.offer),
+            onAccept: () => unawaited(_accept(row.offer)),
           ),
+        if (isConfirming) SangaBusyEscape(onClose: _leaveWhileConfirming),
       ],
     );
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride/controller/rider/account/notifications_controller.dart';
 import 'package:sanga_ride/core/copy/common_copy.dart';
 import 'package:sanga_ride/core/services/permission_center.dart';
@@ -158,7 +157,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         body: Column(
           children: [
             _permissionNotice(),
-            const OfflineNotice(),
             Expanded(
               child: Obx(() {
                 final state = _controller.state;

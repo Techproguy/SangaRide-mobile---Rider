@@ -17,7 +17,6 @@ import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
 import 'package:sanga_ride/view/ride/widgets/pricing_notice_banner.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_not_serviceable.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_image.dart';
-import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RideOptionsScreen extends StatefulWidget {
@@ -55,18 +54,8 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
   Widget build(BuildContext context) {
     return SangaPageLayout(
       title: 'Choose a ride',
-      footer: Obx(
-        () => SangaButton.primary(
-          label: _ride.option == null ? 'Choose a ride' : 'Choose ${_ride.option!.name}',
-          onPressed: _ride.notServiceableMessage != null || _ride.option == null || !_ride.fitsGroup(_ride.option!)
-              ? null
-              : () {
-                  unawaited(context.push(BookingRoutes.afterOptions(_ride.tripType, isAssist: _ride.option!.isAssist)));
-                },
-        ),
-      ),
+      footer: Obx(() => _footer(context)),
       children: [
-        const OfflineNotice(padding: EdgeInsets.only(bottom: SangaSpacing.md)),
         Obx(
           () => RideOptionAsyncState(
             isLoading: _ride.isLoadingOptions,
@@ -79,6 +68,25 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
             builder: _buildOptions,
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _footer(BuildContext context) {
+    final button = SangaButton.primary(
+      label: _ride.option == null ? 'Choose a ride' : 'Choose ${_ride.option!.name}',
+      onPressed: _ride.notServiceableMessage != null || _ride.option == null || !_ride.fitsGroup(_ride.option!)
+          ? null
+          : () {
+              unawaited(context.push(BookingRoutes.afterOptions(_ride.tripType, isAssist: _ride.option!.isAssist)));
+            },
+    );
+    if (_ride.tripType == TripType.delivery || (_ride.option?.isAssist ?? false)) return button;
+    return Row(
+      spacing: SangaSpacing.sm,
+      children: [
+        Expanded(child: button),
+        _preferencesButton(),
       ],
     );
   }
@@ -109,19 +117,24 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
             icon: Icons.info_outline_rounded,
           ),
         for (final option in _ride.options) _vehicleCard(option),
-        if (_ride.hasMissingFares) SangaTextLink(label: 'Get the missing prices', onPressed: _ride.loadOptionFares),
-        if (_ride.tripType != TripType.delivery && !(_ride.option?.isAssist ?? false)) _preferencesRow(),
+        if (_ride.hasMissingFares)
+          SangaFailureMessage(
+            title: 'Some prices are missing',
+            message: (_ride.optionFaresProblem ?? RideLoadProblem.unknown).message,
+            onRetry: _ride.loadOptionFares,
+          ),
       ],
     );
   }
 
-  Widget _preferencesRow() {
+  Widget _preferencesButton() {
     final labels = _ride.preferences.activeLabels;
-    return SangaSafetyChannelRow(
+    return SangaHeaderAction(
       icon: Icons.tune_rounded,
-      title: 'Ride preferences',
-      subtitle: labels.isEmpty ? 'None' : labels.join(', '),
-      onTap: () => unawaited(_editPreferences()),
+      tooltip: 'Ride preferences',
+      semanticLabel: 'Ride preferences, ${labels.isEmpty ? 'None' : labels.join(', ')}',
+      badgeCount: labels.length,
+      onPressed: () => unawaited(_editPreferences()),
     );
   }
 
@@ -139,16 +152,12 @@ class _RideOptionsScreenState extends State<RideOptionsScreen> {
         name: option.name,
         description: option.isAvailable ? option.description : RideClassCopy.unavailable,
         seats: option.seats,
-        price: _cardPrice(option),
+        price: option.isAvailable ? _ride.priceLabel(option) : '',
+        isPriceLoading: option.isAvailable && _ride.isPricing(option),
         isSelected: _ride.option?.id == option.id,
         onTap: isSelectable ? () => _ride.selectOption(option) : null,
       ),
     );
-  }
-
-  String _cardPrice(RideOption option) {
-    if (!option.isAvailable) return '';
-    return _ride.isPricing(option) ? 'Pricing…' : _ride.priceLabel(option);
   }
 
   bool _shouldHintFamily() {

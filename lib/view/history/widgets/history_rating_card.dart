@@ -1,20 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:sanga_ride/model/history/history_action.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class HistoryRatingCard extends StatelessWidget {
-  const HistoryRatingCard({super.key, required this.stars});
+  const HistoryRatingCard({super.key, required this.stars, this.onAddTip});
 
-  final int stars;
+  final int? stars;
+  final VoidCallback? onAddTip;
 
   @override
   Widget build(BuildContext context) {
     return SangaSectionCard(
-      title: 'Your rating',
+      title: stars == null ? 'After your trip' : 'Your rating',
       children: [
-        Padding(
-          padding: const EdgeInsets.all(SangaSpacing.md),
-          child: Center(child: SangaStarRating(rating: stars.toDouble(), size: 26)),
-        ),
+        if (stars case final stars?)
+          Padding(
+            padding: const EdgeInsets.all(SangaSpacing.md),
+            child: Center(child: SangaStarRating(rating: stars.toDouble(), size: 26)),
+          ),
+        if (onAddTip != null)
+          SangaListRow.action(
+            icon: HistoryAction.addTip.icon,
+            title: HistoryAction.addTip.label,
+            subtitle: HistoryAction.addTip.subtitle,
+            trailing: SangaListRow.chevron,
+            onTap: onAddTip,
+          ),
       ],
     );
   }

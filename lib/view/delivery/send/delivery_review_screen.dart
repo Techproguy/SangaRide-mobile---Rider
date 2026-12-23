@@ -13,7 +13,6 @@ import 'package:sanga_ride/view/delivery/send/widgets/package_summary.dart';
 import 'package:sanga_ride/view/delivery/send/widgets/review_edit_button.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_payment_row.dart';
-import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class DeliveryReviewScreen extends StatefulWidget {
@@ -128,7 +127,6 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
           title: 'Confirm delivery details',
           footer: _footer(),
           children: [
-            const OfflineNotice(padding: EdgeInsets.only(bottom: SangaSpacing.md)),
             Column(
               spacing: SangaSpacing.md,
               children: [_routeCard(), _tierCard(), ..._priceDetails(), _packageCard(), _recipientCard()],

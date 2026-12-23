@@ -4,10 +4,9 @@ import 'package:sanga_ride/view/trip/cancel/widgets/cancel_copy.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class CancelFeeNotice extends StatelessWidget {
-  const CancelFeeNotice({super.key, required this.review, this.isBeforeReason = false});
+  const CancelFeeNotice({super.key, required this.review});
 
   final CancellationReview review;
-  final bool isBeforeReason;
 
   @override
   Widget build(BuildContext context) {
@@ -23,16 +22,9 @@ class CancelFeeNotice extends StatelessWidget {
       );
     }
     if (review.isFree) {
-      return SangaNotice(
-        message: isBeforeReason ? CancelCopy.freeUntilReason : CancelCopy.freeToCancel,
-        tone: SangaTone.success,
-      );
+      return const SangaNotice(message: CancelCopy.freeToCancel, tone: SangaTone.success);
     }
     if (!review.hasFee) return const SizedBox.shrink();
-    final fee = review.fee.format();
-    return SangaNotice(
-      message: isBeforeReason ? CancelCopy.feeMayApply(fee) : CancelCopy.feeGoesToDriver(fee),
-      tone: SangaTone.warning,
-    );
+    return SangaNotice(message: CancelCopy.feeGoesToDriver(review.fee.format()), tone: SangaTone.warning);
   }
 }

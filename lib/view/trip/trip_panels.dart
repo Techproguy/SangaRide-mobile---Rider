@@ -254,7 +254,6 @@ extension _TripPanels on _TripScreenState {
 
   Widget _overlays(TripState state) {
     final isHandedOver = state is TripLoaded && state.trip.deliveryPhase == DeliveryPhase.handedOver;
-    final hasToast = state is TripArrived || isHandedOver || _trip.notice != null || _trip.eventMessage != null;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(SangaSpacing.gutter, SangaSpacing.sm, SangaSpacing.gutter, 0),
@@ -275,9 +274,7 @@ extension _TripPanels on _TripScreenState {
             if (_trip.eventMessage case final message?)
               SangaMapToast(icon: Icons.info_outline_rounded, message: message),
             if (_trip.isReconnecting)
-              const SangaMapToast(icon: Icons.sync_rounded, message: 'Reconnecting. Showing your last update.')
-            else if (!hasToast)
-              const OfflineNotice(padding: EdgeInsets.zero),
+              const SangaMapToast(icon: Icons.sync_rounded, message: 'Reconnecting. Showing your last update.'),
           ],
         ),
       ),

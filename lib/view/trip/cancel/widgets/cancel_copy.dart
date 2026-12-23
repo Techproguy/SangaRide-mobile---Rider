@@ -10,7 +10,6 @@ class CancelCopy {
   static const String tellUsWhatHappened = 'Tell us what happened';
   static const String fewWordsIsPlenty = 'A few words is plenty';
   static const String getHelpFirst = 'If you feel unsafe right now, get help first';
-  static const String openSafety = 'Open safety';
   static const String fareBreakdown = 'Cancellation summary';
   static const String cancellationFee = 'Cancellation fee';
   static const String free = 'Free';
@@ -21,7 +20,6 @@ class CancelCopy {
   static const String reason = 'Reason';
   static const String notApplicable = 'Nothing to refund';
   static const String freeToCancel = 'Free to cancel';
-  static const String freeUntilReason = 'Free to cancel right now. We’ll confirm once you pick a reason.';
   static const String freeWindowEnded = 'The free window just ended. The fee may change.';
   static const String cannotUndo = 'You can’t undo this.';
   static const String gotIt = 'Got it';
@@ -33,8 +31,6 @@ class CancelCopy {
     final seconds = remaining.inSeconds % Duration.secondsPerMinute;
     return 'Free for another ${remaining.inMinutes}:${seconds.toString().padLeft(2, '0')}';
   }
-
-  static String feeMayApply(String fee) => 'Cancelling may cost $fee, depending on your reason.';
 
   static String feeGoesToDriver(String fee) => 'Cancelling now costs $fee. This goes to your driver for their time.';
 

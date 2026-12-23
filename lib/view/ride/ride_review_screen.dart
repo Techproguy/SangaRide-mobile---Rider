@@ -26,7 +26,6 @@ import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride/view/ride/widgets/scheduled_success.dart';
 import 'package:sanga_ride/view/ride/who_for/widgets/ride_for_summary_row.dart';
 import 'package:sanga_ride/view/ride/widgets/trip_type_icon.dart';
-import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RideReviewScreen extends StatefulWidget {
@@ -119,7 +118,6 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
       title: 'Review your ride',
       footer: Obx(() => _footer(ride)),
       children: [
-        const OfflineNotice(padding: EdgeInsets.only(bottom: SangaSpacing.md)),
         Obx(() {
           final pricing = ride.pricing;
           final price = ride.price;
@@ -133,7 +131,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
                 pickup: ride.pickup,
                 stops: ride.stops.toList(),
                 dropoff: ride.dropoff,
-                tags: _tags(ride),
+                tags: _tags(context, ride),
               ),
               if (ride.estimate != null && price == null) ..._priceNeeded(ride),
               if (ride.option case final option?) _vehicleCard(ride, option),
@@ -169,20 +167,8 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
                     (false, _) => 'TOTAL ESTIMATE',
                   },
                   total: price.format(),
-                ),
-              if (_picksTime(ride.tripType))
-                SangaSafetyChannelRow(
-                  icon: Icons.schedule_rounded,
-                  title: 'When',
-                  subtitle: _whenLabel(context, ride),
-                  onTap: () => unawaited(context.push(SangaRoutes.rideTiming)),
-                ),
-              if (pricing != null && price != null && !pricing.isNegotiated)
-                SangaSafetyChannelRow(
-                  icon: Icons.receipt_long_rounded,
-                  title: 'Fare breakdown',
-                  subtitle: 'See how your price adds up',
-                  onTap: () => unawaited(showFareBreakdownSheet(context)),
+                  onTotalInfo: pricing.isNegotiated ? null : () => unawaited(showFareBreakdownSheet(context)),
+                  totalInfoLabel: 'Fare breakdown',
                 ),
               if (ride.estimate == null && !ride.isEstimating && ride.estimateProblem != null)
                 SangaFailureMessage(
@@ -219,19 +205,23 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
               isEnabled: !isBusy && !_match.isLive && !ride.hasUnconfirmedSchedule,
             ),
           ),
-        SangaButton.primary(
-          label: _submitLabel(ride),
-          isLoading: isBusy,
-          onPressed:
-              ride.estimate == null ||
-                  ride.price == null ||
-                  _match.isLive ||
-                  !ride.isReadyToReview ||
-                  ride.paymentFor(ride.payableFare).isChecking ||
-                  isBusy ||
-                  (ride.estimate?.policy?.blocksBooking ?? false)
-              ? null
-              : () => _submit(ride),
+        _withTimeButton(
+          ride,
+          isBusy: isBusy,
+          child: SangaButton.primary(
+            label: _submitLabel(ride),
+            isLoading: isBusy,
+            onPressed:
+                ride.estimate == null ||
+                    ride.price == null ||
+                    _match.isLive ||
+                    !ride.isReadyToReview ||
+                    ride.paymentFor(ride.payableFare).isChecking ||
+                    isBusy ||
+                    (ride.estimate?.policy?.blocksBooking ?? false)
+                ? null
+                : () => _submit(ride),
+          ),
         ),
         if (isChecking)
           const Padding(
@@ -243,6 +233,22 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
             ),
           ),
         if (isBusy) SangaBusyEscape(onClose: () => context.go(SangaRoutes.home)),
+      ],
+    );
+  }
+
+  Widget _withTimeButton(RideRequestController ride, {required bool isBusy, required Widget child}) {
+    if (!_picksTime(ride.tripType)) return child;
+    return Row(
+      spacing: SangaSpacing.sm,
+      children: [
+        Expanded(child: child),
+        SangaHeaderAction(
+          icon: Icons.schedule_rounded,
+          tooltip: 'When',
+          semanticLabel: 'When, ${_whenLabel(context, ride)}',
+          onPressed: isBusy || _match.isLive ? null : () => unawaited(context.push(SangaRoutes.rideTiming)),
+        ),
       ],
     );
   }
@@ -276,11 +282,11 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
     RideTiming.now => ride.tripType.isAlwaysScheduled ? 'Schedule ride' : 'Find a driver',
   };
 
-  List<({String label, IconData icon})> _tags(RideRequestController ride) => [
+  List<({String label, IconData icon})> _tags(BuildContext context, RideRequestController ride) => [
     if (ride.tripType != TripType.oneWay) (label: ride.tripType.label, icon: ride.tripType.icon),
-    if (ride.timing == RideTiming.repeat) (label: 'Repeat', icon: Icons.event_repeat_rounded),
+    if (ride.timing == RideTiming.repeat) (label: _whenLabel(context, ride), icon: Icons.event_repeat_rounded),
     if (ride.timing == RideTiming.later && !ride.tripType.isAlwaysScheduled)
-      (label: 'Scheduled', icon: Icons.event_rounded),
+      (label: _whenLabel(context, ride), icon: Icons.event_rounded),
   ];
 
   Widget _vehicleCard(RideRequestController ride, RideOption option) => SangaVehicleCard(

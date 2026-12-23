@@ -1,8 +1,4 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:sanga_ride/core/router/safety_routes.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/trip/cancel/widgets/cancel_breakdown_rows.dart';
 import 'package:sanga_ride/view/trip/cancel/widgets/cancel_copy.dart';
@@ -89,13 +85,7 @@ class CancelReviewView extends StatelessWidget {
                 tone: SangaTone.warning,
               ),
             if (reason.isSafety)
-              SangaNotice(
-                message: CancelCopy.getHelpFirst,
-                tone: SangaTone.neutral,
-                icon: Icons.shield_outlined,
-                actionLabel: CancelCopy.openSafety,
-                onAction: () => unawaited(context.push(SafetyRoutes.centreOf(tripId: trip.id))),
-              ),
+              SangaNotice(message: CancelCopy.getHelpFirst, tone: SangaTone.neutral, icon: Icons.shield_outlined),
             if (review.isFree || review.message == null) CancelFeeNotice(review: review),
             if (review.hasFee && review.message != null) SangaNotice(message: review.message!),
             if (review.hasFee && review.leavesBalanceOwed)

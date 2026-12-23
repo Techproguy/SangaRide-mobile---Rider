@@ -31,6 +31,13 @@ class RoutePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return SangaMapPanel(
       children: [
+        if (tripType case final type?) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _TripTypeChip(type: type, onTap: onPickTripType!),
+          ),
+          const SizedBox(height: SangaSpacing.sm),
+        ],
         SangaLocationRow(
           kind: SangaStopKind.pickup,
           title: pickup?.title ?? 'Pickup location',
@@ -62,13 +69,46 @@ class RoutePanel extends StatelessWidget {
           onTap: () => onEdit(const RouteEdit.dropoff()),
         ),
         if (canAddStop) SangaTextLink(label: '+ Add a stop', onPressed: () => onEdit(const RouteEdit.stop())),
-        if (tripType case final type?) ...[
-          const SizedBox(height: SangaSpacing.sm),
-          SangaSafetyChannelRow(icon: type.icon, title: 'Trip type', subtitle: type.label, onTap: onPickTripType!),
-        ],
         const SizedBox(height: SangaSpacing.lg),
         SangaButton.primary(label: 'Confirm', onPressed: onConfirm),
       ],
+    );
+  }
+}
+
+class _TripTypeChip extends StatelessWidget {
+  const _TripTypeChip({required this.type, required this.onTap});
+
+  final TripType type;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Trip type, ${type.label}',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: SangaColors.fill,
+        shape: const RoundedRectangleBorder(borderRadius: SangaRadii.pill),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SangaSpacing.md, vertical: SangaSpacing.sm),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: SangaSpacing.xs,
+              children: [
+                Icon(type.icon, size: 16, color: SangaColors.textPrimary),
+                Text(type.label, style: SangaTextStyles.chip),
+                const SangaIcon(SangaAssets.chevronDown, size: 10),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -60,6 +60,7 @@ class RideRequestController extends GetxController {
   final Rxn<FareEstimate> _estimate = Rxn<FareEstimate>();
   final RxMap<String, Money> _optionFares = <String, Money>{}.obs;
   final RxBool _isLoadingOptionFares = false.obs;
+  RideLoadProblem? _optionFaresProblem;
   String? _optionFaresKey;
   final Rx<RideTiming> _timing = RideTiming.now.obs;
   final Rxn<DateTime> _scheduledAt = Rxn<DateTime>();
@@ -259,6 +260,15 @@ class RideRequestController extends GetxController {
     final missing = availableOptions.where((option) => !_optionFares.containsKey(option.id)).toList();
     _isLoadingOptionFares.value = missing.isNotEmpty;
     if (missing.isEmpty) return;
+    await _fetchOptionFares(missing, key, pickup, dropoff);
+    final unpriced = missing.where((option) => !_optionFares.containsKey(option.id)).toList();
+    if (unpriced.isNotEmpty && _optionFaresKey == key && notServiceableMessage == null) {
+      await _fetchOptionFares(unpriced, key, pickup, dropoff);
+    }
+    if (_optionFaresKey == key) _isLoadingOptionFares.value = false;
+  }
+
+  Future<void> _fetchOptionFares(List<RideOption> missing, String key, Place pickup, Place dropoff) async {
     await Future.wait([
       for (final option in missing)
         _api
@@ -281,11 +291,14 @@ class RideRequestController extends GetxController {
             })
             .catchError((Object e) {
               log('option fare failed: $e');
-              if (_optionFaresKey == key) _noteServiceability(e);
+              if (_optionFaresKey != key) return;
+              _optionFaresProblem = RideLoadProblem.of(e);
+              _noteServiceability(e);
             }),
     ]);
-    if (_optionFaresKey == key) _isLoadingOptionFares.value = false;
   }
+
+  RideLoadProblem? get optionFaresProblem => _optionFaresProblem;
 
   bool get hasMissingFares =>
       !_isLoadingOptionFares.value &&

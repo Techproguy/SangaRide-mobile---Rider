@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride/model/history/history_tab.dart';
 import 'package:sanga_ride/view/history/widgets/history_feed.dart';
 import 'package:sanga_ride/view/history/widgets/history_tab_bar.dart';
@@ -44,7 +43,6 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
           children: [
             const SizedBox(height: SangaSpacing.sm),
             HistoryTabBar(controller: _tabs, labels: [for (final tab in HistoryTab.values) tab.label]),
-            const OfflineNotice(),
             Expanded(
               child: ListenableBuilder(
                 listenable: _tabs,

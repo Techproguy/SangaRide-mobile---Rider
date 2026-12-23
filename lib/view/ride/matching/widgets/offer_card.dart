@@ -13,6 +13,8 @@ class OfferCard extends StatelessWidget {
     required this.isBusy,
     required this.onIgnore,
     required this.onAccept,
+    required this.onExpired,
+    this.hold,
   });
 
   final DriverOffer offer;
@@ -21,6 +23,8 @@ class OfferCard extends StatelessWidget {
   final bool isBusy;
   final VoidCallback onIgnore;
   final VoidCallback onAccept;
+  final VoidCallback onExpired;
+  final DriverHold? hold;
 
   @override
   Widget build(BuildContext context) {
@@ -57,14 +61,7 @@ class OfferCard extends StatelessWidget {
                         onPressed: isBusy ? null : onIgnore,
                       ),
                     ),
-                    Expanded(
-                      child: SangaButton.primary(
-                        label: 'Accept',
-                        size: SangaButtonSize.compact,
-                        isLoading: isAccepting,
-                        onPressed: isBusy || !isAvailable ? null : onAccept,
-                      ),
-                    ),
+                    Expanded(child: _acceptButton(isAvailable)),
                   ],
                 ),
               ],
@@ -98,9 +95,29 @@ class OfferCard extends StatelessWidget {
     );
   }
 
+  Widget _acceptButton(bool isAvailable) {
+    Widget button(String label) => SangaButton.primary(
+      label: label,
+      size: SangaButtonSize.compact,
+      isLoading: isAccepting,
+      onPressed: (isBusy && !isAccepting) || !isAvailable ? null : onAccept,
+    );
+    final held = hold;
+    if (held == null) return button('Accept');
+    return SangaCountdown(
+      endsAt: held.holdExpiresAt,
+      onFinished: onExpired,
+      builder: (context, remaining) =>
+          button(remaining > Duration.zero ? 'Accept (${remaining.minutesAndSeconds})' : 'Accept'),
+    );
+  }
+
   String get _offerLine {
     if (!offer.isAvailable) return 'No longer available';
     final counter = offer.counterOffer;
+    final heldFare = hold?.fare;
+    final shownFare = counter ?? offer.fare;
+    if (heldFare != null && shownFare != null && heldFare != shownFare) return 'New price: ${heldFare.format()}';
     if (counter != null) return 'Counter offer: ${counter.format()}';
     final fare = offer.fare;
     return fare == null ? 'Accepts your fare' : 'Accepts your fare of ${fare.format()}';

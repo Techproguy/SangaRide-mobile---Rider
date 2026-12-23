@@ -44,7 +44,6 @@ import 'package:sanga_ride/view/trip/widgets/trip_map.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_payment_wait.dart';
 import 'package:sanga_ride/view/trip/widgets/trip_state_panel.dart';
 import 'package:sanga_ride/view/trip/widgets/verifying_panel.dart';
-import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_maps/sanga_ride_maps.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 

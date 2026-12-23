@@ -23,7 +23,6 @@ import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show RefreshMoments;
 import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
 import 'package:sanga_ride/core/services/receipt_share.dart';
-import 'package:sanga_ride/view/history/widgets/history_action_row.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class HistoryDetailScreen extends StatefulWidget {
@@ -120,8 +119,11 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
     final cancellation = detail.cancellation;
     final delivery = detail.delivery;
     final actions = HistoryAction.availableFor(detail, tips: _tips.config);
-    const promoted = [HistoryAction.shareReceipt, HistoryAction.addTip];
-    final others = actions.where((action) => !promoted.contains(action)).toList();
+    final canShare = actions.contains(HistoryAction.shareReceipt);
+    final canTip = actions.contains(HistoryAction.addTip);
+    final others = actions
+        .where((action) => action != HistoryAction.shareReceipt && action != HistoryAction.addTip)
+        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SangaSpacing.md,
@@ -132,7 +134,12 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
         ),
         if (cancellation != null) HistoryCancellationCard(detail: detail, cancellation: cancellation),
         if (delivery != null) HistoryDeliveryCards(delivery: delivery, returnFee: detail.returnFee),
-        if (detail.isCompleted) HistoryPaymentCards(detail: detail),
+        if (detail.isCompleted)
+          HistoryPaymentCards(
+            detail: detail,
+            isSharing: _isSharing,
+            onShare: canShare ? () => unawaited(_share(detail)) : null,
+          ),
         if (vehicle != null)
           SangaVehicleInfo(
             image: detail.category.image,
@@ -142,26 +149,17 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
               'REG NO: ${vehicle.plateLabel}',
             ],
           ),
-        if (detail.ratedStars case final stars?) HistoryRatingCard(stars: stars),
+        if (detail.ratedStars != null || canTip)
+          HistoryRatingCard(
+            stars: detail.ratedStars,
+            onAddTip: canTip ? () => unawaited(context.push(TripWrapUpRoutes.tipOf(detail.id))) : null,
+          ),
         if (LostItemRules.isEligible(detail, DateTime.now()))
           SangaSafetyChannelRow(
             icon: Icons.work_outline_rounded,
             title: LostItemCopy.rowTitle,
             subtitle: LostItemCopy.rowSubtitle,
             onTap: () => showLostItemSheet(context, rideId: detail.id),
-          ),
-        for (final action in actions.where(promoted.contains))
-          HistoryActionRow(
-            action: action,
-            subtitle: action.subtitleFor(detail),
-            isBusy: action == HistoryAction.shareReceipt && _isSharing,
-            onTap: () {
-              if (action == HistoryAction.shareReceipt) {
-                unawaited(_share(detail));
-              } else {
-                unawaited(context.push(TripWrapUpRoutes.tipOf(detail.id)));
-              }
-            },
           ),
         if (others.isNotEmpty)
           SangaSafetyChannelRow(

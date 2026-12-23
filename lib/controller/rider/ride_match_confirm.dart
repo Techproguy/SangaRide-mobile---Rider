@@ -76,7 +76,7 @@ extension RideMatchConfirm on RideMatchController {
           MutationChecking<ConfirmedTrip>():
         _state.value = MatchHolding(current.rows, hold: current.hold);
         SangaToast.show(
-          'We couldn’t confirm that. Tap confirm again. We won’t book it twice.',
+          'We couldn’t confirm that. Tap accept again. We won’t book it twice.',
           tone: SangaToastTone.warning,
         );
         _refreshRestore();

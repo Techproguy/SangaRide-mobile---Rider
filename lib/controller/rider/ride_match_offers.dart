@@ -116,13 +116,7 @@ extension RideMatchOffers on RideMatchController {
       if (!_epoch.isCurrent(epoch)) return false;
       _state.value = MatchHolding(
         current.rows,
-        hold: DriverHold.fromJson(
-          (response.data as Map)['data'],
-          offer: offer,
-          fare: _trip.price ?? Money.zero(),
-          pickupTitle: _trip.pickup?.title ?? '',
-          dropoffTitle: _trip.dropoff?.title ?? '',
-        ),
+        hold: DriverHold.fromJson((response.data as Map)['data'], offer: offer, fare: _trip.price ?? Money.zero()),
       );
       return true;
     } catch (e) {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/trip/cancel/widgets/cancel_copy.dart';
-import 'package:sanga_ride/view/trip/cancel/widgets/cancel_fee_notice.dart';
 import 'package:sanga_ride/view/trip/cancel/widgets/cancel_reason_row.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -19,7 +18,6 @@ class CancelReasonsView extends StatefulWidget {
     required this.onNote,
     required this.onContinue,
     required this.onKeep,
-    this.preview,
   });
 
   final CancelCopy copy;
@@ -32,7 +30,6 @@ class CancelReasonsView extends StatefulWidget {
   final ValueChanged<String> onNote;
   final VoidCallback onContinue;
   final VoidCallback onKeep;
-  final CancellationReview? preview;
 
   @override
   State<CancelReasonsView> createState() => _CancelReasonsViewState();
@@ -65,10 +62,6 @@ class _CancelReasonsViewState extends State<CancelReasonsView> {
         ],
       ),
       children: [
-        if (widget.preview case final preview?) ...[
-          CancelFeeNotice(review: preview, isBeforeReason: true),
-          const SizedBox(height: SangaSpacing.md),
-        ],
         const SangaSectionHeader(CancelCopy.whyCancelling),
         const SizedBox(height: SangaSpacing.sm),
         SangaListGroup(

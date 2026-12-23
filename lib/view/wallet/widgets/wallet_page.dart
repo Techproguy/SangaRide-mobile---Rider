@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart' show ConnectionMonitor;
-import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class WalletPage extends StatelessWidget {
@@ -39,7 +38,6 @@ class WalletPage extends StatelessWidget {
           body: Column(
             children: [
               ?tabs,
-              const OfflineNotice(),
               Expanded(child: body),
               if (footer != null) SangaPinnedFooter(showDivider: edges.isScrollable, child: footer),
             ],

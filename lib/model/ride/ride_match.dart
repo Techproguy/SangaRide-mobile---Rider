@@ -1,6 +1,5 @@
 import 'package:sanga_ride/core/copy/common_copy.dart';
 import 'package:sanga_ride/core/format/money_json.dart';
-import 'package:sanga_ride/model/location/place.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
 import 'package:sanga_ride/model/ride/server_deadline.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
@@ -329,24 +328,11 @@ class DriverHold {
     required this.offerId,
     required this.holdExpiresAt,
     required this.fare,
-    required this.counterOffer,
-    required this.riderOffer,
-    required this.matchLabel,
-    required this.distanceAwayKm,
     required this.driver,
-    required this.vehicle,
-    this.pickup = '',
-    this.dropoff = '',
     this.etaMinutes,
   });
 
-  factory DriverHold.fromJson(
-    Object? body, {
-    required DriverOffer offer,
-    required Money fare,
-    String pickupTitle = '',
-    String dropoffTitle = '',
-  }) {
+  factory DriverHold.fromJson(Object? body, {required DriverOffer offer, required Money fare}) {
     final json = JsonReader.of(body);
     final card = json.objectOrNull('driver');
     final expiresAt = serverInstantOf(json, 'confirmExpiresAt');
@@ -354,41 +340,15 @@ class DriverHold {
       offerId: json.strOr('offerId', offer.id),
       holdExpiresAt: deviceDeadlineAt(expiresAt),
       fare: json.moneyOr('fee', offer.counterOffer ?? fare),
-      counterOffer: json.moneyOrNull('counterOfferAmount') ?? offer.counterOffer,
-      riderOffer: json.moneyOrNull('riderFare') ?? offer.riderFare ?? fare,
-      pickup: _placeTitleOf(json.raw['pickup'], pickupTitle),
-      dropoff: _placeTitleOf(json.raw['dropoff'], dropoffTitle),
-      matchLabel: _matchLabelOf(json.strOrNull('matchLabel')),
-      distanceAwayKm: json.doubleOrNull('distanceKm') ?? offer.distanceKm,
       driver: card == null ? offer.driver : OfferDriver.fromJson(card.raw),
-      vehicle: DriverVehicle.fromJson(json.raw['vehicle']),
       etaMinutes: json.intOrNull('etaMin') ?? offer.etaMinutes,
     );
-  }
-
-  static String _placeTitleOf(Object? place, String bookedTitle) {
-    if (place is! Map) return bookedTitle;
-    final parsed = Place.fromJson(Map<String, dynamic>.from(place));
-    return parsed.name.trim().isEmpty && bookedTitle.isNotEmpty ? bookedTitle : parsed.title.trim();
-  }
-
-  static String? _matchLabelOf(String? code) {
-    if (code == null || code.isEmpty) return null;
-    final words = code.replaceAll('_', ' ');
-    return '${words[0].toUpperCase()}${words.substring(1)}';
   }
 
   final String offerId;
   final DateTime holdExpiresAt;
   final Money fare;
-  final Money riderOffer;
-  final Money? counterOffer;
-  final String? matchLabel;
-  final double? distanceAwayKm;
   final OfferDriver driver;
-  final DriverVehicle vehicle;
-  final String pickup;
-  final String dropoff;
   final int? etaMinutes;
 }
 

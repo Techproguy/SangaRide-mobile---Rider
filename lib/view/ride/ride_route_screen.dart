@@ -14,7 +14,6 @@ import 'package:sanga_ride/view/ride/widgets/place_search_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/route_panel.dart';
 import 'package:sanga_ride/view/widgets/map/place_marker.dart';
 import 'package:sanga_ride/view/widgets/map/sanga_map.dart';
-import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_maps/sanga_ride_maps.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -212,15 +211,7 @@ class _RideRouteScreenState extends State<RideRouteScreen> {
                   padding: const EdgeInsets.fromLTRB(SangaSpacing.gutter, SangaSpacing.sm, SangaSpacing.gutter, 0),
                   child: Align(
                     alignment: Alignment.topLeft,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: SangaSpacing.sm,
-                      children: [
-                        SangaMapButton.back(onPressed: context.pop),
-                        const OfflineNotice(padding: EdgeInsets.zero),
-                      ],
-                    ),
+                    child: SangaMapButton.back(onPressed: context.pop),
                   ),
                 ),
               ),

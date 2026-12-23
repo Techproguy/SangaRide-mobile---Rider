@@ -7,7 +7,6 @@ import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_not_serviceable.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_quote.dart';
-import 'package:sanga_ride/view/widgets/feedback/offline_notice.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RidePricingScreen extends StatefulWidget {
@@ -75,7 +74,6 @@ class _RidePricingScreenState extends State<RidePricingScreen> {
         ),
       ),
       children: [
-        const OfflineNotice(padding: EdgeInsets.only(bottom: SangaSpacing.md)),
         Obx(() {
           final unavailable = _ride.notServiceableMessage;
           if (unavailable != null) return RideNotServiceable(message: unavailable);

@@ -71,7 +71,7 @@ extension _TripSheets on _TripScreenState {
             isReporting: _trip.isReporting.value,
             onReport: _trip.reportIssue,
             onDismiss: _closeSheet,
-            onUnsafe: _openSafety,
+            onSafety: _openSafety,
           ),
         ),
       ),

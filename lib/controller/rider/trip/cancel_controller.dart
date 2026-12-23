@@ -20,15 +20,11 @@ class CancelController extends GetxController {
   Mutation<CancelOutcome>? _mutation;
   String? _signature;
   String? _tripId;
-  final Rxn<CancellationReview> _preview = Rxn<CancellationReview>();
-  Timer? _previewTimer;
   final Epoch _epoch = Epoch();
 
   Rx<CancelState> get stateRx => _state;
 
   CancelState get state => _state.value;
-
-  CancellationReview? get preview => _preview.value;
 
   bool get isBusy => switch (state) {
     CancelLoadingReview() => true,
@@ -38,45 +34,18 @@ class CancelController extends GetxController {
 
   @override
   void onClose() {
-    _previewTimer?.cancel();
     _releaseMutation();
     super.onClose();
   }
 
   void open(String tripId) {
-    _previewTimer?.cancel();
     _tripId = tripId;
     _epoch.next();
     _releaseMutation();
-    _preview.value = null;
     _state.value = const CancelChoosing();
-    unawaited(_loadPreview(tripId));
-  }
-
-  // TODO(board #632): ask for the fee with no reason when GET cancellation accepts that
-  Future<void> _loadPreview(String id) async {
-    try {
-      final review = await _fetchReview(id, CancelReason.noLongerNeeded);
-      if (_tripId != id) return;
-      _preview.value = review;
-      _refreshPreviewWhenFreeEnds(id, review);
-    } catch (e) {
-      log('cancellation preview failed: $e');
-    }
-  }
-
-  void _refreshPreviewWhenFreeEnds(String id, CancellationReview review) {
-    final endsAt = review.freeUntil;
-    if (!review.isFree || endsAt == null) return;
-    final left = ServerClock.instance.remaining(endsAt);
-    if (left == Duration.zero) return;
-    _previewTimer?.cancel();
-    _previewTimer = Timer(left + const Duration(seconds: 1), () => unawaited(_loadPreview(id)));
   }
 
   void reset() {
-    _previewTimer?.cancel();
-    _preview.value = null;
     _tripId = null;
     _epoch.next();
     _releaseMutation();
