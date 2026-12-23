@@ -10,17 +10,16 @@ class SavedPlacesList extends StatelessWidget {
     required this.busy,
     required this.onSet,
     required this.onEdit,
-    required this.onRemove,
+    required this.onAdd,
   });
 
   static const double _busyOpacity = 0.4;
-  static const double _target = 44;
 
   final SavedPlaceBook book;
   final Set<String> busy;
   final ValueChanged<SavedPlaceKind> onSet;
   final ValueChanged<SavedPlace> onEdit;
-  final ValueChanged<SavedPlace> onRemove;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +28,13 @@ class SavedPlacesList extends StatelessWidget {
       children: [
         for (final kind in SavedPlaceKind.values.where((kind) => kind.isSlot)) _slot(kind),
         for (final saved in book.others) _saved(saved, onTap: () => onEdit(saved)),
+        if (book.canAddOther)
+          SangaListRow.saved(
+            icon: SavedPlaceKind.other.icon,
+            title: 'Add a new place',
+            trailing: const Icon(Icons.add_rounded, size: 22, color: SangaColors.primary),
+            onTap: onAdd,
+          ),
       ],
     );
   }
@@ -55,13 +61,7 @@ class SavedPlacesList extends StatelessWidget {
         icon: saved.kind.icon,
         title: saved.label,
         subtitle: saved.place.address,
-        trailing: IconButton(
-          tooltip: 'Remove ${saved.label}',
-          onPressed: isBusy ? null : () => onRemove(saved),
-          constraints: const BoxConstraints.tightFor(width: _target, height: _target),
-          padding: EdgeInsets.zero,
-          icon: const Icon(Icons.remove_circle_outline_rounded, size: 22, color: SangaColors.primary),
-        ),
+        trailing: SangaListRow.chevron,
         onTap: isBusy ? null : onTap,
       ),
     );

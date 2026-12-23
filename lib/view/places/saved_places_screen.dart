@@ -5,8 +5,6 @@ import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
 import 'package:sanga_ride/core/router/places_routes.dart';
 import 'package:sanga_ride/model/location/place.dart';
 import 'package:sanga_ride/model/places/saved_place.dart';
-import 'package:sanga_ride/view/places/widgets/saved_place_actions.dart';
-import 'package:sanga_ride/view/places/widgets/saved_place_form.dart';
 import 'package:sanga_ride/view/places/widgets/saved_places_list.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_async_state.dart';
 import 'package:sanga_ride/view/wallet/widgets/wallet_page.dart';
@@ -27,17 +25,6 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _places.load());
-  }
-
-  Future<bool> _add(String label, Place place) async {
-    final problem = await _places.save(kind: SavedPlaceKind.other, label: label, place: place);
-    if (!mounted) return false;
-    if (problem != null) {
-      SangaToast.show(problem.message, tone: SangaToastTone.error);
-      return false;
-    }
-    SangaToast.show('$label is saved', tone: SangaToastTone.success);
-    return true;
   }
 
   @override
@@ -78,29 +65,9 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
           busy: busy,
           onSet: (kind) => context.push<Place>(PlacesRoutes.editOf(kind)),
           onEdit: (saved) => context.push<Place>(PlacesRoutes.editOf(saved.kind, id: saved.id)),
-          onRemove: (saved) => confirmRemoveSavedPlace(context, saved),
+          onAdd: () => context.push<Place>(PlacesRoutes.editOf(SavedPlaceKind.other)),
         ),
-        if (book.canAddOther) _addNew(context, book, busy) else _limitNotice(book),
-      ],
-    );
-  }
-
-  Widget _addNew(BuildContext context, SavedPlaceBook book, Set<String> busy) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: SangaSpacing.md,
-      children: [
-        const SangaSectionHeader('Add new'),
-        SavedPlaceForm(
-          kind: SavedPlaceKind.other,
-          book: book,
-          isSaving: busy.contains(SavedPlacesLoaded.newPlaceKey),
-          submitLabel: 'Add',
-          locationPlaceholder: 'Choose location',
-          locationHint: 'Search for an address or landmark',
-          onPickLocation: () => pickSavedPlaceLocation(context, hint: 'Search for this place'),
-          onSubmit: _add,
-        ),
+        if (!book.canAddOther) _limitNotice(book),
       ],
     );
   }

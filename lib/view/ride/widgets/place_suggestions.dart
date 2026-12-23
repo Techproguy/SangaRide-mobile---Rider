@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sanga_ride/controller/rider/ride_for_controller.dart';
 import 'package:sanga_ride/controller/rider/rider_home_controller.dart';
 import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
 import 'package:sanga_ride/core/extensions/lat_lng.dart';
+import 'package:sanga_ride/core/router/places_routes.dart';
 import 'package:sanga_ride/core/services/location_service.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/model/places/saved_place.dart';
+import 'package:sanga_ride/view/places/widgets/saved_place_icon.dart';
 import 'package:sanga_ride/view/ride/widgets/set_on_map_row.dart';
 import 'package:sanga_ride/view/widgets/feedback/location_permission_prompt.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
@@ -42,6 +46,13 @@ class PlaceSuggestions extends StatelessWidget {
     });
   }
 
+  bool get _offersSaving => mapArgs != null && mapArgs!.purpose != MapPickPurpose.place;
+
+  Future<void> _addSaved(BuildContext context, SavedPlaceKind kind) async {
+    final place = await context.push<Place>(PlacesRoutes.editOf(kind));
+    if (place != null && context.mounted) onPick(place);
+  }
+
   String _subtitleOf(Place place) {
     final from = origin;
     final to = place.coordinates;
@@ -63,6 +74,12 @@ class PlaceSuggestions extends StatelessWidget {
         for (final other in places.others) (SangaAssets.placeSaved, other.label, other.place),
       ];
       final savedPlaces = [for (final (_, _, place) in saved) place];
+      final unset = [
+        if (_offersSaving && places.book != null) ...[
+          if (home.home == null) SavedPlaceKind.home,
+          if (home.work == null) SavedPlaceKind.work,
+        ],
+      ];
       final recent = [
         for (final place in home.recent)
           if (!_isAtOrigin(place) && !_isSavedPlace(place, savedPlaces)) place,
@@ -110,7 +127,7 @@ class PlaceSuggestions extends StatelessWidget {
                   ),
               ],
             ),
-          if (saved.isNotEmpty)
+          if (saved.isNotEmpty || unset.isNotEmpty)
             SangaListSection(
               title: 'Saved',
               children: [
@@ -120,6 +137,12 @@ class PlaceSuggestions extends StatelessWidget {
                     title: label,
                     subtitle: _subtitleOf(place),
                     onTap: () => onPick(place),
+                  ),
+                for (final kind in unset)
+                  SangaListRow.saved(
+                    icon: kind.icon,
+                    title: 'Add ${kind.label.toLowerCase()}',
+                    onTap: () => _addSaved(context, kind),
                   ),
               ],
             ),

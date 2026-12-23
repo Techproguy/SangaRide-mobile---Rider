@@ -21,6 +21,9 @@ class SavedPlaceEditScreen extends StatefulWidget {
 
 class _SavedPlaceEditScreenState extends State<SavedPlaceEditScreen> {
   final _places = Get.find<SavedPlacesController>();
+  SavedPlace? _removing;
+
+  bool get _isNew => !widget.kind.isSlot && widget.placeId == null;
 
   @override
   void initState() {
@@ -29,25 +32,31 @@ class _SavedPlaceEditScreenState extends State<SavedPlaceEditScreen> {
   }
 
   SavedPlace? _existing(SavedPlaceBook book) {
-    if (widget.kind.isSlot) return book.of(widget.kind);
-    return book.others.where((saved) => saved.id == widget.placeId).firstOrNull;
+    if (widget.kind.isSlot) return book.of(widget.kind) ?? _removing;
+    return book.others.where((saved) => saved.id == widget.placeId).firstOrNull ?? _removing;
   }
 
   String _title(SavedPlace? existing) {
     final name = widget.kind.label.toLowerCase();
+    if (_isNew) return 'Add place';
     if (!widget.kind.isSlot) return 'Edit place';
     return existing == null ? 'Add $name' : 'Change $name';
   }
 
-  Future<bool> _save(SavedPlace? existing, String label, Place place) async {
+  Future<void> _save(SavedPlace? existing, String label, Place place) async {
     final problem = await _places.save(kind: widget.kind, label: label, place: place, id: existing?.id);
-    if (!mounted) return false;
-    if (problem != null) {
-      SangaToast.show(problem.message, tone: SangaToastTone.error);
-      return false;
-    }
+    if (!mounted) return;
+    if (problem != null) return SangaToast.show(problem.message, tone: SangaToastTone.error);
+    if (_isNew) SangaToast.show('$label is saved', tone: SangaToastTone.success);
     context.pop(place);
-    return true;
+  }
+
+  Future<void> _remove(SavedPlace saved) async {
+    setState(() => _removing = saved);
+    final isRemoved = await confirmRemoveSavedPlace(context, saved);
+    if (!mounted) return;
+    if (isRemoved) return context.pop();
+    setState(() => _removing = null);
   }
 
   @override
@@ -79,7 +88,7 @@ class _SavedPlaceEditScreenState extends State<SavedPlaceEditScreen> {
 
   Widget _form(BuildContext context, SavedPlaceBook book, Set<String> busy) {
     final existing = _existing(book);
-    if (!widget.kind.isSlot && existing == null) {
+    if (!_isNew && !widget.kind.isSlot && existing == null) {
       return SangaEmptyMessage(
         title: 'We can’t find that place',
         message: 'It may already be gone.',
@@ -89,17 +98,37 @@ class _SavedPlaceEditScreenState extends State<SavedPlaceEditScreen> {
     }
     final name = widget.kind.label.toLowerCase();
     final isSlot = widget.kind.isSlot;
-    return SavedPlaceForm(
+    final form = SavedPlaceForm(
+      key: ValueKey(existing?.id),
       kind: widget.kind,
       book: book,
       editing: existing,
       isSaving: busy.contains(existing?.id ?? widget.kind.code),
-      submitLabel: isSlot ? 'Save location' : 'Save changes',
+      submitLabel: _isNew ? 'Add' : (isSlot ? 'Save location' : 'Save changes'),
       locationPlaceholder: isSlot ? 'Choose your $name location' : 'Choose location',
       locationHint: isSlot ? 'Search for an address or landmark' : null,
       onPickLocation: () =>
           pickSavedPlaceLocation(context, hint: isSlot ? 'Search for your $name' : 'Search for this place'),
       onSubmit: (label, place) => _save(existing, label, place),
+    );
+    if (existing == null) return form;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SangaSpacing.xl,
+      children: [
+        form,
+        SangaListGroup(
+          children: [
+            SangaListRow(
+              leading: const SangaIconBadge(size: SangaListRow.badgeSize, child: Icon(Icons.delete_outline_rounded)),
+              title: 'Remove this place',
+              titleColor: SangaColors.danger,
+              trailing: null,
+              onTap: busy.contains(existing.id) ? null : () => _remove(existing),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
