@@ -7,6 +7,7 @@ import 'package:sanga_ride/controller/rider/trip/trip_rating_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_receipt_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_tip_controller.dart';
 import 'package:sanga_ride/core/router/routes.dart';
+import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
 import 'package:sanga_ride/model/ride/ride_match.dart';
 import 'package:sanga_ride/model/trip/wrapup/wrapup.dart';
 import 'package:sanga_ride/view/trip/wrapup/widgets/rating_comment_field.dart';
@@ -124,6 +125,8 @@ class _RateScreenState extends State<RateScreen> {
                     state: ratingState,
                     isSent: _isRated,
                     tipReceipt: canTip ? receipt : null,
+                    receipt: receipt,
+                    onViewReceipt: () => context.push(TripWrapUpRoutes.receiptOf(widget.tripId)),
                     tags: tags,
                     comment: _comment,
                     onStars: _rating.setStars,
@@ -145,6 +148,8 @@ class _RateBody extends StatelessWidget {
     required this.state,
     required this.isSent,
     required this.tipReceipt,
+    required this.receipt,
+    required this.onViewReceipt,
     required this.tags,
     required this.comment,
     required this.onStars,
@@ -158,6 +163,8 @@ class _RateBody extends StatelessWidget {
   final RatingState state;
   final bool isSent;
   final TripReceipt? tipReceipt;
+  final TripReceipt? receipt;
+  final VoidCallback onViewReceipt;
   final List<RatingTag> tags;
   final TextEditingController comment;
   final ValueChanged<int> onStars;
@@ -172,6 +179,7 @@ class _RateBody extends StatelessWidget {
     final rating = state.rating;
     final isLocked = isSent || state is RatingSubmitting || state is RatingClosed;
     final tipReceipt = this.tipReceipt;
+    final receipt = this.receipt;
     return Column(
       spacing: SangaSpacing.lg,
       children: [
@@ -215,6 +223,18 @@ class _RateBody extends StatelessWidget {
           ),
           TipPicker(receipt: tipReceipt),
         ],
+        if (receipt != null)
+          SangaListGroup(
+            children: [
+              SangaListRow.action(
+                icon: Icons.receipt_long_outlined,
+                title: receipt.paidWith.isOwed ? 'Total owed' : 'Total paid',
+                subtitle: 'View receipt',
+                trailing: Text(receipt.total.format(), style: SangaTextStyles.cardValue),
+                onTap: onViewReceipt,
+              ),
+            ],
+          ),
         if (state is RatingClosed)
           const SangaInlineMessage(
             icon: Icons.event_busy_rounded,
