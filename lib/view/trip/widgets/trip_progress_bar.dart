@@ -3,14 +3,14 @@ import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class TripProgressBar extends StatelessWidget {
-  const TripProgressBar({super.key, required this.status, this.nextStop, this.legProgress = 0});
+  const TripProgressBar({super.key, required this.trip});
 
-  static List<SangaTripStage> stagesFor(int? nextStop) => [
+  static List<SangaTripStage> stagesFor(Trip trip) => [
+    SangaTripStage(Icons.directions_car_rounded, trip.leg.line),
     SangaTripStage(
-      Icons.directions_car_rounded,
-      nextStop == null ? 'On the way to drop off' : 'On the way to stop $nextStop',
+      Icons.location_on_rounded,
+      trip.dropoff == null ? 'Your ride has ended' : 'You’ve arrived at your drop off',
     ),
-    const SangaTripStage(Icons.location_on_rounded, 'You’ve arrived at your drop off'),
     const SangaTripStage(Icons.payments_rounded, 'Payment'),
     const SangaTripStage(Icons.check_rounded, 'Trip completed'),
   ];
@@ -24,11 +24,9 @@ class TripProgressBar extends StatelessWidget {
     _ => 0,
   };
 
-  final TripStatus status;
-  final int? nextStop;
-  final double legProgress;
+  final Trip trip;
 
   @override
   Widget build(BuildContext context) =>
-      SangaTripProgress(stages: stagesFor(nextStop), current: stageOf(status), legProgress: legProgress);
+      SangaTripProgress(stages: stagesFor(trip), current: stageOf(trip.status), legProgress: trip.legProgress);
 }

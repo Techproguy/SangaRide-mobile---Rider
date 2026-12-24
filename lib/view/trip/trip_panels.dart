@@ -105,8 +105,8 @@ extension _TripPanels on _TripScreenState {
       ),
       TripInProgress(:final trip) => SangaSheetPeek(
         trailing: _peekMessages(),
-        title: 'On the way to drop off',
-        subtitle: trip.dropoff?.title,
+        title: trip.leg.line,
+        subtitle: trip.leg.place?.title,
       ),
       TripAtDropoff(:final trip) when trip.isPaymentSettled => SangaSheetPeek(
         trailing: _peekMessages(),

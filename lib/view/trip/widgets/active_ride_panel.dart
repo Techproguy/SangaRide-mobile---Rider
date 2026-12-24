@@ -72,7 +72,7 @@ class ActiveRidePanel extends StatelessWidget {
         if (trip.roundTrip != null && onEndHere != null) RoundTripPanel(trip: trip, onEndHere: onEndHere!),
         if (trip.hourly != null && onEndHourly != null)
           HourlyPanel(trip: trip, onEndNow: onEndHourly!, isEnding: isEndingHourly),
-        TripProgressBar(status: trip.status, nextStop: trip.nextStopNumber, legProgress: trip.legProgress),
+        TripProgressBar(trip: trip),
         const TripPanelDivider(),
         TripActionTiles(
           onShare: onShare,

@@ -145,7 +145,7 @@ class _Details extends StatelessWidget {
         else if (!trip.isDelivery && TripProgressBar.isShownFor(trip.status))
           Padding(
             padding: _cell,
-            child: TripProgressBar(status: trip.status, nextStop: trip.nextStopNumber, legProgress: trip.legProgress),
+            child: TripProgressBar(trip: trip),
           ),
         if (!trip.isDelivery)
           Padding(

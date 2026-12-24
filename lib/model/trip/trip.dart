@@ -178,6 +178,7 @@ class TripPlace {
     required this.address,
     required this.position,
     this.isReached = false,
+    this.isDriverThere = false,
     this.id,
     this.freeWaitEndsAt,
   });
@@ -185,15 +186,16 @@ class TripPlace {
   factory TripPlace.fromJson(Map<String, dynamic> json) {
     final reader = JsonReader.of(json);
     final address = reader.strOr('address', '');
+    final status = StopStatus.fromCode(reader.strOrNull('status'));
     return TripPlace(
       id: reader.strOrNull('id'),
       name: reader.strOr('name', address),
       address: address,
       position: _positionOf(reader),
-      isReached:
-          StopStatus.fromCode(reader.strOrNull('status')).isVisited ||
-          reader.has('reachedAt') ||
-          reader.has('arrivedAt'),
+      isDriverThere:
+          status == StopStatus.reached ||
+          status == StopStatus.unknown && reader.has('arrivedAt') && !reader.has('departedAt'),
+      isReached: status.isVisited || reader.has('reachedAt') || reader.has('arrivedAt'),
       freeWaitEndsAt: reader.timeOrNull('freeWaitEndsAt')?.toUtc(),
     );
   }
@@ -203,6 +205,7 @@ class TripPlace {
   final String address;
   final LatLng position;
   final bool isReached;
+  final bool isDriverThere;
   final DateTime? freeWaitEndsAt;
 
   Place toPlace() => Place(placeId: '', name: name, address: address, coordinates: position);
@@ -562,20 +565,30 @@ class Trip {
   static const double _minLegProgress = 0.1;
   static const double _maxLegProgress = 0.9;
 
+  ({String line, TripPlace? place}) get leg {
+    final phase = roundTrip?.phase;
+    if (phase == RoundTripPhase.waitingAtDestination) return (line: 'Your driver is waiting for you', place: dropoff);
+    if (phase == RoundTripPhase.returning) return (line: 'Heading back to pickup', place: pickup);
+    final here = stops.indexWhere((stop) => stop.isDriverThere);
+    if (here >= 0) return (line: 'Your driver is at stop ${here + 1}', place: stops[here]);
+    final next = stops.indexWhere((stop) => !stop.isReached);
+    if (next >= 0) return (line: 'On the way to stop ${next + 1}', place: stops[next]);
+    if (dropoff == null) return (line: 'Your driver is with you', place: null);
+    return (line: 'On the way to drop off', place: dropoff);
+  }
+
   double get legProgress {
     if (status != TripStatus.inProgress) return 0;
+    final phase = roundTrip?.phase;
+    if (phase == RoundTripPhase.waitingAtDestination) return _maxLegProgress;
+    final isReturning = phase == RoundTripPhase.returning;
     final remaining = distanceRemainingKm;
-    final legStart = stops.lastWhere((stop) => stop.isReached, orElse: () => pickup);
-    final legEnd = stops.where((stop) => !stop.isReached).firstOrNull ?? dropoff;
+    final legStart = isReturning ? dropoff ?? pickup : stops.lastWhere((stop) => stop.isReached, orElse: () => pickup);
+    final legEnd = isReturning ? pickup : stops.where((stop) => !stop.isReached).firstOrNull ?? dropoff;
     if (legEnd == null) return _unknownLegProgress;
     final legKm = legStart.position.metersTo(legEnd.position) / 1000;
     if (remaining == null || legKm <= 0) return _unknownLegProgress;
     return (1 - remaining / legKm).clamp(_minLegProgress, _maxLegProgress);
-  }
-
-  int? get nextStopNumber {
-    final index = stops.indexWhere((stop) => !stop.isReached);
-    return index < 0 ? null : index + 1;
   }
 
   bool hasEvent(TripEventType type) => events.any((event) => event.type == type);
