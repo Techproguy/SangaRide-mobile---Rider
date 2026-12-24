@@ -132,7 +132,9 @@ class _ScheduledRideScreenState extends State<ScheduledRideScreen> {
         RideOptionRouteCard(
           pickup: Place(placeId: '', name: ride.pickup.name, address: ride.pickup.address),
           stops: const [],
-          dropoff: Place(placeId: '', name: ride.dropoff.name, address: ride.dropoff.address),
+          dropoff: ride.dropoff == null
+              ? null
+              : Place(placeId: '', name: ride.dropoff!.name, address: ride.dropoff!.address),
           tags: [_tag(ride)],
         ),
         if (airport != null && _hasRoute(airport)) _flightCard(context, airport),

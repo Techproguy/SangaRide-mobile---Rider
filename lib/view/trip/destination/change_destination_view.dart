@@ -19,7 +19,7 @@ class ChangeDestinationView extends StatelessWidget {
           children: [
             SangaRouteSummary(
               pickup: trip.pickup.title,
-              dropoff: trip.dropoff.title,
+              dropoff: trip.dropoffTitle,
               stops: [for (final stop in trip.stops) stop.title],
             ),
             SangaRouteField.display(

@@ -106,7 +106,7 @@ extension _TripPanels on _TripScreenState {
       TripInProgress(:final trip) => SangaSheetPeek(
         trailing: _peekMessages(),
         title: 'On the way to drop off',
-        subtitle: trip.dropoff.title,
+        subtitle: trip.dropoff?.title,
       ),
       TripAtDropoff(:final trip) when trip.isPaymentSettled => SangaSheetPeek(
         trailing: _peekMessages(),
@@ -115,8 +115,8 @@ extension _TripPanels on _TripScreenState {
       ),
       TripAtDropoff(:final trip) => SangaSheetPeek(
         trailing: _peekMessages(),
-        title: 'You’ve arrived at your drop off',
-        subtitle: trip.dropoff.title,
+        title: trip.dropoff == null ? 'Your ride has ended' : 'You’ve arrived at your drop off',
+        subtitle: trip.dropoff?.title,
         action: SangaButton.primary(label: 'Complete ride', onPressed: _makePayment),
       ),
       _ => null,

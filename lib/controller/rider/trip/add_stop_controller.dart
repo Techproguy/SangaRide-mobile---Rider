@@ -97,13 +97,13 @@ class RouteChangeController extends GetxController {
     if (place.coordinates == null) return AddStopCopy.unplaceable;
     if (_mode == RouteChangeMode.destination) {
       if (trip.pickup.toPlace().isSameAs(place)) return AddStopCopy.destinationSameAsPickup;
-      if (trip.dropoff.toPlace().isSameAs(place)) return AddStopCopy.destinationUnchanged;
+      if (trip.dropoff?.toPlace().isSameAs(place) ?? false) return AddStopCopy.destinationUnchanged;
       return null;
     }
     final slots = slotsLeft(trip);
     if (slots != null && slots <= 0) return AddStopCopy.stopLimit(_rides.maxStops!);
     if (trip.pickup.toPlace().isSameAs(place)) return AddStopCopy.sameAsPickup;
-    if (trip.dropoff.toPlace().isSameAs(place)) return AddStopCopy.sameAsDropoff;
+    if (trip.dropoff?.toPlace().isSameAs(place) ?? false) return AddStopCopy.sameAsDropoff;
     final taken = [
       for (final stop in trip.stops)
         if (stop.isReached) stop.toPlace(),

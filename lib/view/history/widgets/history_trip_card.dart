@@ -28,7 +28,7 @@ class HistoryTripCard extends StatelessWidget {
           child: SangaRouteSummary(
             pickup: route.pickup.title,
             stops: [for (final stop in route.stops) stop.title],
-            dropoff: route.dropoff.title,
+            dropoff: route.hasDropoff ? route.dropoff.title : 'Not set',
           ),
         ),
         Padding(

@@ -31,7 +31,6 @@ Paths are under `lib/` unless they say otherwise. Checked against code and read-
 | #414 | Nearby cars built, but the response field names are guessed (see TODO in `model/ride/nearby_car.dart`). ride.message opens the chat. No in-app new message banner (the rider app has no trip socket) | `model/ride/nearby_car.dart`, `model/notifications/app_notification.dart` | Owner brings it back |
 | #417 | No forced update from `/config` `app.minimumVersion`. Lost items and consent are under #418 | `core/services/rider_config.dart` | Owner brings it back |
 | #418 | Lost item built without photos or masked call. No marketing consent or policy re-consent | `model/history/lost_item.dart`, `view/history/lost_item_screen.dart`, `view/history/widgets/lost_item_sheet.dart`, `view/auth/about_you_step.dart`, `view/notifications/notification_settings_screen.dart`, `core/services/session_restore.dart` | Server shapes, `GET /me/policies`, owner brings it back |
-| #428 | Receipts and history handle a missing drop-off; live trip models still require one | `model/trip/trip.dart` | Backend confirms which rides send null |
 | #43 | Start here page: docs guide | No mobile code | Reference, stays open |
 | #352 | DNS and email: SOS, trip and recipient links do not open. The apps take links from the server | No mobile code | Owner DNS step |
 | #364 | Admin: emergency numbers. The apps already read `emergencyNumbers` (see #344) | No mobile code | Admin console |

@@ -7,12 +7,13 @@ class DeliveryProofRows extends StatelessWidget {
   const DeliveryProofRows({super.key, required this.proof, required this.dropoff, required this.recipient});
 
   final DeliveryProof proof;
-  final TripPlace dropoff;
+  final TripPlace? dropoff;
   final DeliveryRecipient recipient;
 
   @override
   Widget build(BuildContext context) {
-    final isVerified = proof.isAtDropoff(dropoff.position);
+    final dropoff = this.dropoff;
+    final isVerified = dropoff != null && proof.isAtDropoff(dropoff.position);
     final at = proof.at;
     final hasPosition = proof.position != null;
     return Column(
@@ -28,7 +29,11 @@ class DeliveryProofRows extends StatelessWidget {
           icon: Icons.location_on_outlined,
           tone: _ProofTone.blue,
           title: isVerified ? 'Location verified' : 'Location recorded',
-          subtitle: isVerified || !hasPosition ? dropoff.name : 'A little way from ${dropoff.name}',
+          subtitle: dropoff == null
+              ? 'Drop off not set'
+              : isVerified || !hasPosition
+              ? dropoff.name
+              : 'A little way from ${dropoff.name}',
         ),
         _ProofRow(
           icon: Icons.person_outline_rounded,

@@ -55,7 +55,7 @@ class ScheduledRide {
     required this.category,
     required this.scheduledAt,
     required this.pickup,
-    required this.dropoff,
+    this.dropoff,
     required this.fare,
     required this.canRemind,
     this.repeat,
@@ -84,7 +84,7 @@ class ScheduledRide {
       ),
       scheduledAt: scheduledAt,
       pickup: ScheduledStop.fromJson(json.object('pickup')),
-      dropoff: ScheduledStop.fromJson(json.object('dropoff')),
+      dropoff: json.objectOrNull('dropoff') == null ? null : ScheduledStop.fromJson(json.object('dropoff')),
       fare: json.money('fare'),
       canRemind: json.boolOr('canRemind', false),
       repeat: json.objectOrNull('repeat') == null ? null : RepeatRule.fromJson(json.object('repeat')),
@@ -113,7 +113,7 @@ class ScheduledRide {
       ),
       scheduledAt: scheduledAt,
       pickup: ScheduledStop.fromRide(json.object('pickup')),
-      dropoff: ScheduledStop.fromRide(json.object('dropoff')),
+      dropoff: json.objectOrNull('dropoff') == null ? null : ScheduledStop.fromRide(json.object('dropoff')),
       fare: TripFare.fromJson(json).total,
       canRemind: json.boolOr('canRemind', false),
       reminderAt: (json.timeOrNull('reminderAt') ?? json.timeOrNull('reminderSentAt'))?.toLocal(),
@@ -179,7 +179,7 @@ class ScheduledRide {
   final RideCategory category;
   final DateTime scheduledAt;
   final ScheduledStop pickup;
-  final ScheduledStop dropoff;
+  final ScheduledStop? dropoff;
   final Money fare;
   final bool canRemind;
   final RepeatRule? repeat;

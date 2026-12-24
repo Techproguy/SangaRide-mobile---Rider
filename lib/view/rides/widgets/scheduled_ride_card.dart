@@ -119,7 +119,7 @@ class ScheduledRideCard extends StatelessWidget {
             ],
           ),
         _stop(SangaStopKind.pickup, ride.pickup),
-        _stop(SangaStopKind.dropoff, ride.dropoff),
+        if (ride.dropoff case final dropoff?) _stop(SangaStopKind.dropoff, dropoff),
       ],
     );
   }
@@ -145,11 +145,7 @@ class ScheduledRideCard extends StatelessWidget {
 
   Widget _actions() {
     if (ride.hasNoDriver) {
-      return SangaButton.primary(
-        label: ScheduledCopy.bookAgain,
-        size: SangaButtonSize.compact,
-        onPressed: onBookAgain,
-      );
+      return SangaButton.primary(label: ScheduledCopy.bookAgain, size: SangaButtonSize.compact, onPressed: onBookAgain);
     }
     return Row(
       spacing: SangaSpacing.sm,

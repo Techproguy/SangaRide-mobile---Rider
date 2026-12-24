@@ -45,7 +45,8 @@ class StopsRouteEntry {
           onRemove: canRemove(stop) ? () => onRemove(index) : null,
           onMoveUp: index > 0 ? () => onMoveUp(index) : null,
         ),
-      StopsRouteEntry(kind: SangaStopKind.dropoff, label: 'Drop off location', value: trip.dropoff.title),
+      if (trip.dropoff case final dropoff?)
+        StopsRouteEntry(kind: SangaStopKind.dropoff, label: 'Drop off location', value: dropoff.title),
     ];
   }
 

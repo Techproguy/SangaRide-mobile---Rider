@@ -65,6 +65,8 @@ class HistoryRoute {
   final Place pickup;
   final List<Place> stops;
   final Place dropoff;
+
+  bool get hasDropoff => dropoff.title.isNotEmpty;
 }
 
 class HistoryItem {

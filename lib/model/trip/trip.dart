@@ -238,7 +238,7 @@ class Trip {
     required this.vehicle,
     required this.pickup,
     required this.stops,
-    required this.dropoff,
+    this.dropoff,
     required this.fare,
     required this.pin,
     required this.pinExpiresAt,
@@ -290,7 +290,7 @@ class Trip {
       vehicle: DriverVehicle.fromJson(driver.raw['vehicle']),
       pickup: TripPlace.fromJson(reader.object('pickup').raw),
       stops: reader.listOf('stops', (item) => TripPlace.fromJson(item.raw)),
-      dropoff: TripPlace.fromJson(reader.object('dropoff').raw),
+      dropoff: reader.objectOrNull('dropoff') == null ? null : TripPlace.fromJson(reader.object('dropoff').raw),
       fare: TripFare.fromJson(reader),
       pin: null,
       pinExpiresAt: deviceDeadlineOrNull(pin.strOrNull('expiresAt')),
@@ -350,7 +350,7 @@ class Trip {
   }
 
   static bool isRideShape(Map<String, dynamic> json) =>
-      json['id'] is String && json['status'] is String && json['pickup'] is Map && json['dropoff'] is Map;
+      json['id'] is String && json['status'] is String && json['pickup'] is Map;
 
   static T? _tryRead<T>(T Function() parse) {
     try {
@@ -401,7 +401,7 @@ class Trip {
   final DriverVehicle vehicle;
   final TripPlace pickup;
   final List<TripPlace> stops;
-  final TripPlace dropoff;
+  final TripPlace? dropoff;
   final TripFare fare;
   final String? pin;
   final DateTime? pinExpiresAt;
@@ -485,7 +485,9 @@ class Trip {
     );
   }
 
-  List<TripPlace> get route => [pickup, ...stops, dropoff];
+  List<TripPlace> get route => [pickup, ...stops, ?dropoff];
+
+  String get dropoffTitle => dropoff?.title ?? (isHourly ? 'Booked by the hour' : 'Not set');
 
   bool get isDelivery => delivery != null;
 
@@ -564,7 +566,8 @@ class Trip {
     if (status != TripStatus.inProgress) return 0;
     final remaining = distanceRemainingKm;
     final legStart = stops.lastWhere((stop) => stop.isReached, orElse: () => pickup);
-    final legEnd = stops.firstWhere((stop) => !stop.isReached, orElse: () => dropoff);
+    final legEnd = stops.where((stop) => !stop.isReached).firstOrNull ?? dropoff;
+    if (legEnd == null) return _unknownLegProgress;
     final legKm = legStart.position.metersTo(legEnd.position) / 1000;
     if (remaining == null || legKm <= 0) return _unknownLegProgress;
     return (1 - remaining / legKm).clamp(_minLegProgress, _maxLegProgress);

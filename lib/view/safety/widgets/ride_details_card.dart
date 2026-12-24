@@ -30,7 +30,8 @@ class RideDetailsCard extends StatelessWidget {
           SangaDetailRow(icon: Icons.directions_car_outlined, label: 'Vehicle', value: trip.vehicle),
         SangaDetailRow(icon: Icons.confirmation_number_outlined, label: 'Trip ID', value: trip.reference),
         SangaDetailRow(icon: Icons.trip_origin_rounded, label: 'Pickup', value: trip.pickup),
-        SangaDetailRow(icon: Icons.location_on_outlined, label: 'Drop off', value: trip.dropoff),
+        if (trip.dropoff.isNotEmpty)
+          SangaDetailRow(icon: Icons.location_on_outlined, label: 'Drop off', value: trip.dropoff),
         if (currentArea != null)
           SangaDetailRow(icon: Icons.near_me_outlined, label: 'Current route', value: currentArea),
         if (trip.startedAt case final startedAt?)

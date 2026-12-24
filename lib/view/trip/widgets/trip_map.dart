@@ -16,7 +16,8 @@ List<LatLng> tripFramePoints(Trip trip) {
       ?driver,
       for (final stop in trip.stops)
         if (!stop.isReached) stop.position,
-      trip.dropoff.position,
+      ?trip.dropoff?.position,
+      if (trip.dropoff == null && driver == null) trip.pickup.position,
     ];
   }
   if (!trip.status.isTerminal) return [?driver, trip.pickup.position];
@@ -152,14 +153,15 @@ class _TripMapState extends State<TripMap> {
           subtitle: 'Stop ${index + 1}',
           showsLabel: next == index,
         ),
-      await PlaceMarker.marker(
-        id: 'dropoff',
-        kind: PlaceMarkerKind.dropoff,
-        position: trip.dropoff.position,
-        title: trip.dropoff.title,
-        subtitle: 'Drop off point',
-        showsLabel: next == _dropoffLabel,
-      ),
+      if (trip.dropoff case final dropoff?)
+        await PlaceMarker.marker(
+          id: 'dropoff',
+          kind: PlaceMarkerKind.dropoff,
+          position: dropoff.position,
+          title: dropoff.title,
+          subtitle: 'Drop off point',
+          showsLabel: next == _dropoffLabel,
+        ),
     };
   }
 

@@ -83,7 +83,7 @@ abstract final class ReceiptShare {
       '',
       'From: ${_describe(route.pickup.name, route.pickup.address)}',
       for (final (index, stop) in route.stops.indexed) 'Stop ${index + 1}: ${_describe(stop.name, stop.address)}',
-      'To: ${_describe(route.dropoff.name, route.dropoff.address)}',
+      if (route.hasDropoff) 'To: ${_describe(route.dropoff.name, route.dropoff.address)}',
       if (detail.distanceLabel != null) 'Distance: ${detail.distanceLabel}',
       if (detail.durationLabel != null) 'Time: ${detail.durationLabel}',
       if (driver != null) ..._driverLines(driver, vehicle),

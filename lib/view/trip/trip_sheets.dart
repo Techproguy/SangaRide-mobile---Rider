@@ -129,7 +129,7 @@ extension _TripSheets on _TripScreenState {
       padding: SangaSheetInsets.standard,
       builder: (_) => PopScope(
         canPop: false,
-        child: reason.offersRematch && !trip.isDelivery
+        child: reason.offersRematch && !trip.isDelivery && trip.dropoff != null
             ? Obx(() => _rematchContent(trip, reason))
             : SangaStatusContent(
                 status: reason.didNotHappen ? SangaStatus.failure : SangaStatus.caution,
@@ -157,10 +157,12 @@ extension _TripSheets on _TripScreenState {
   }
 
   Future<void> _findAnotherDriver(Trip trip) async {
+    final dropoff = trip.dropoff;
+    if (dropoff == null) return;
     final isReady = await _ride.restoreRoute(
       pickup: trip.pickup.toPlace(),
       stops: [for (final stop in trip.stops) stop.toPlace()],
-      dropoff: trip.dropoff.toPlace(),
+      dropoff: dropoff.toPlace(),
       category: trip.rideType,
     );
     if (!mounted) return;

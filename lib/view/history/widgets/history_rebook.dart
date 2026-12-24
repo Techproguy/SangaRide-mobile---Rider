@@ -10,7 +10,7 @@ import 'package:sanga_ride/model/ride/ride_request.dart';
 void rebookRide(BuildContext context, HistoryRoute route, RideCategory category) {
   Get.find<RideForController>().reset();
   final ride = Get.find<RideRequestController>();
-  ride.start(pickup: route.pickup, dropoff: route.dropoff, category: category);
+  ride.start(pickup: route.pickup, dropoff: route.hasDropoff ? route.dropoff : null, category: category);
   for (final stop in route.stops) {
     ride.applyRouteEdit(const RouteEdit.stop(), stop);
   }

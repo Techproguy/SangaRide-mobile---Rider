@@ -73,7 +73,7 @@ class CancelReviewView extends StatelessWidget {
                   padding: _cell,
                   child: SangaRouteSummary(
                     pickup: trip.pickup.title,
-                    dropoff: trip.dropoff.title,
+                    dropoff: trip.dropoffTitle,
                     stops: [for (final stop in trip.stops) stop.title],
                   ),
                 ),
