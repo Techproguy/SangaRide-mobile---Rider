@@ -172,7 +172,7 @@ enum TopUpFailure {
   connection(
     'connection',
     'You’re offline',
-    'We couldn’t reach the server and nothing was charged. Check your connection and give it another go.',
+    'We couldn’t confirm this top up. Get back online, then look at your wallet before you try again.',
   ),
   unknown('unknown', 'Top up didn’t go through', 'Something went wrong on our side. Give it another go.');
 
