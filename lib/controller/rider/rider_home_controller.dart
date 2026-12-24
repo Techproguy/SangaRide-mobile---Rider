@@ -9,6 +9,8 @@ import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
+import 'package:sanga_ride/core/router/router.dart';
+import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/core/services/location_service.dart';
 import 'package:sanga_ride/core/services/me_state.dart';
 import 'package:sanga_ride/core/services/permission_center.dart';
@@ -25,6 +27,7 @@ enum HomeRefreshProblem { places }
 
 class RiderHomeController extends GetxController {
   static const int _maxRecent = 5;
+  static const Duration _tripCheckEvery = Duration(seconds: 10);
   static const int _maxPicked = 20;
 
   final _api = Get.find<ApiService>();
@@ -44,6 +47,8 @@ class RiderHomeController extends GetxController {
   final RxSet<HomeRefreshProblem> _problems = <HomeRefreshProblem>{}.obs;
 
   StreamSubscription<void>? _resumeSubscription;
+  StreamSubscription<void>? _rideSubscription;
+  Timer? _tripCheck;
   Worker? _permissionWorker;
   Worker? _tripWorker;
   bool _hadActiveTrip = false;
@@ -76,6 +81,10 @@ class RiderHomeController extends GetxController {
     Get.find<RideMatchController>();
     _hadActiveTrip = _restore.meState?.activeTrip != null;
     _resumeSubscription = RefreshMoments.stream.listen((_) => unawaited(refreshHome()));
+    _rideSubscription = RideEvents.instance.stream
+        .where((event) => event.name != RideEvents.driverLocation)
+        .listen((_) => unawaited(_restore.refreshQuietly()));
+    _tripCheck = Timer.periodic(_tripCheckEvery, (_) => _checkTrip());
     _permissionWorker = ever(_permissions.statusRx(PermissionKind.location), _onLocationAccess);
     _tripWorker = ever(_restore.meStateRx, _onMeState);
     unawaited(refreshHome());
@@ -84,6 +93,8 @@ class RiderHomeController extends GetxController {
   @override
   void onClose() {
     _resumeSubscription?.cancel();
+    _rideSubscription?.cancel();
+    _tripCheck?.cancel();
     _permissionWorker?.dispose();
     _tripWorker?.dispose();
     super.onClose();
@@ -179,6 +190,11 @@ class RiderHomeController extends GetxController {
   }
 
   bool _isSaved(Place place) => _saved.isSaved(place);
+
+  void _checkTrip() {
+    if (_restore.meState?.activeTrip == null || SangaRouter.currentPath != SangaRoutes.home) return;
+    unawaited(_restore.refreshQuietly());
+  }
 
   void rememberPlace(Place place) {
     if (place.coordinates == null || _isSaved(place)) return;

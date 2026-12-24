@@ -26,7 +26,10 @@ abstract final class PushBinding {
         devicePath: DeviceEndpoints.device,
         canRoute: _canRoute,
         onTap: _open,
-        onForeground: (_) => _refreshNotifications(),
+        onForeground: (_) {
+          _refreshNotifications();
+          unawaited(Get.find<SessionRestore>().refreshQuietly());
+        },
       ),
     );
     if (SessionStorage.tokens.hasSession) unawaited(PushService.instance.signedIn());
