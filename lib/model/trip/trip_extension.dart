@@ -78,10 +78,20 @@ class EndHereQuote {
     final currency = reader.strOrNull('currency');
     final money = withCurrency(reader, currency);
     final notice = reader.strOrNull('notice')?.trim();
+    final total = money.moneyOrNull('total') ?? money.moneyOrNull('newTotal');
+    final rawLines = reader.listOf('lines', (line) => withCurrency(line, currency));
+    // TODO(board #637): drop the NaN text check when the end here quote sends real amounts and minutes
+    final isGarbled = [
+      notice,
+      for (final line in rawLines) line.strOrNull('label'),
+    ].any((text) => text?.contains('NaN') ?? false);
+    if (total == null || isGarbled || rawLines.any((line) => line.moneyOrNull('amount') == null)) {
+      throw const FormatException('end here quote is missing amounts');
+    }
     return EndHereQuote(
       id: reader.str('quoteId'),
       expiresAt: serverInstantOf(reader, 'expiresAt'),
-      total: money.moneyOrNull('total') ?? money.money('newTotal'),
+      total: total,
       lockedTotal: money.moneyOrNull('lockedTotal') ?? money.moneyOrNull('oldTotal'),
       lines: reader.listOf('lines', (line) => QuoteLine.fromJson(line.raw, currency: currency)),
       notice: notice == null || notice.isEmpty ? null : notice,
