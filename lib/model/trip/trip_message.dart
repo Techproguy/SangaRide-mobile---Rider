@@ -11,6 +11,7 @@ class TripMessage {
     required this.sentAt,
     required this.isMine,
     this.delivery = TripMessageDelivery.sent,
+    this.isRead = false,
   });
 
   factory TripMessage.fromJson(Map<String, dynamic> json) {
@@ -22,6 +23,8 @@ class TripMessage {
       body: reader.strOr('body', reader.strOr('message', '')),
       sentAt: (reader.timeOrNull('createdAt') ?? reader.timeOrNull('sentAt') ?? DateTime.now()).toLocal(),
       isMine: sender == ChatRole.rider.code,
+      isRead:
+          reader.boolOr('read', false) || reader.strOrNull('readAt') != null || reader.strOrNull('status') == 'read',
     );
   }
 
@@ -49,9 +52,17 @@ class TripMessage {
   final DateTime sentAt;
   final bool isMine;
   final TripMessageDelivery delivery;
+  final bool isRead;
 
-  TripMessage withDelivery(TripMessageDelivery delivery) =>
-      TripMessage(id: id, clientId: clientId, body: body, sentAt: sentAt, isMine: isMine, delivery: delivery);
+  TripMessage withDelivery(TripMessageDelivery delivery) => TripMessage(
+    id: id,
+    clientId: clientId,
+    body: body,
+    sentAt: sentAt,
+    isMine: isMine,
+    delivery: delivery,
+    isRead: isRead,
+  );
 }
 
 abstract final class TripQuickReplies {

@@ -18,9 +18,9 @@ class ChatMessageList extends StatelessWidget {
     return ClockFormats.dayMonth(date);
   }
 
-  static SangaMessageState stateOf(TripMessageDelivery delivery) => switch (delivery) {
+  static SangaMessageState stateOf(TripMessage message) => switch (message.delivery) {
     TripMessageDelivery.sending => SangaMessageState.sending,
-    TripMessageDelivery.sent => SangaMessageState.sent,
+    TripMessageDelivery.sent => message.isRead ? SangaMessageState.read : SangaMessageState.sent,
     TripMessageDelivery.failed => SangaMessageState.failed,
   };
 
@@ -53,7 +53,7 @@ class ChatMessageList extends StatelessWidget {
                 text: message.body,
                 time: ClockFormats.time(message.sentAt),
                 isMine: message.isMine,
-                state: stateOf(message.delivery),
+                state: stateOf(message),
                 onRetry: message.clientId == null ? null : () => onRetry(message.clientId!),
               ),
             ),
