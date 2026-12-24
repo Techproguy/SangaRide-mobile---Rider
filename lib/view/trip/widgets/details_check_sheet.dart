@@ -43,7 +43,7 @@ class DetailsCheckSheet extends StatelessWidget {
             child: TripActionTiles(unreadCount: unreadCount, onCall: onCall, onMessage: onMessage),
           ),
           const TripPanelDivider(),
-          const MatchCheckRows(),
+          MatchCheckRows(hasColour: trip.vehicle.colour.trim().isNotEmpty),
           SangaButton.primary(
             label: 'Yes, details match, show trip PIN',
             isLoading: isConfirming,

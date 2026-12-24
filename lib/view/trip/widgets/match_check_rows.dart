@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class MatchCheckRows extends StatelessWidget {
-  const MatchCheckRows({super.key});
+  const MatchCheckRows({super.key, required this.hasColour});
 
-  static const List<(IconData, String)> checks = [
+  final bool hasColour;
+
+  List<(IconData, String)> get checks => [
     (Icons.person_rounded, 'Driver name matches'),
-    (Icons.directions_car_rounded, 'Vehicle make and colour match'),
+    (Icons.directions_car_rounded, hasColour ? 'Vehicle make and colour match' : 'Vehicle make matches'),
     (Icons.pin_rounded, 'Plate number matches'),
   ];
 
