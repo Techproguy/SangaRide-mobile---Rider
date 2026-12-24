@@ -80,29 +80,26 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
       final state = _receipt.state;
       return WalletPage(
         title: state is ReceiptLoaded && state.receipt.isDelivery ? 'Delivery receipt' : 'Trip receipt',
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: 'Download PDF',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 41, height: 41),
-              icon: _icon(_Export.pdf, Icons.picture_as_pdf_outlined),
-              onPressed: state is ReceiptLoaded
-                  ? () => unawaited(_export(_Export.pdf, () => _downloadPdf(state.receipt)))
-                  : null,
-            ),
-            IconButton(
-              tooltip: 'Share receipt',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 41, height: 41),
-              icon: _icon(_Export.share, Icons.ios_share_rounded),
-              onPressed: state is ReceiptLoaded
-                  ? () => unawaited(_export(_Export.share, () => _share(state.receipt)))
-                  : null,
-            ),
-          ],
-        ),
+        actions: [
+          IconButton(
+            tooltip: 'Download PDF',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 41, height: 41),
+            icon: _icon(_Export.pdf, Icons.picture_as_pdf_outlined),
+            onPressed: state is ReceiptLoaded
+                ? () => unawaited(_export(_Export.pdf, () => _downloadPdf(state.receipt)))
+                : null,
+          ),
+          IconButton(
+            tooltip: 'Share receipt',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 41, height: 41),
+            icon: _icon(_Export.share, Icons.ios_share_rounded),
+            onPressed: state is ReceiptLoaded
+                ? () => unawaited(_export(_Export.share, () => _share(state.receipt)))
+                : null,
+          ),
+        ],
         body: SangaRefreshList.children(
           onRefresh: () => refreshWithFeedback(_receipt.refreshContent),
           children: [

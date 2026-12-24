@@ -3,12 +3,21 @@ import 'package:sanga_ride_core/sanga_ride_core.dart' show ConnectionMonitor;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class WalletPage extends StatelessWidget {
-  const WalletPage({super.key, required this.title, required this.body, this.tabs, this.trailing, this.footer});
+  const WalletPage({
+    super.key,
+    required this.title,
+    required this.body,
+    this.tabs,
+    this.trailing,
+    this.actions,
+    this.footer,
+  });
 
   final String title;
   final Widget body;
   final Widget? tabs;
   final Widget? trailing;
+  final List<Widget>? actions;
   final Widget? footer;
 
   @override
@@ -32,6 +41,7 @@ class WalletPage extends StatelessWidget {
           appBar: SangaAppBar(
             title: title,
             trailing: trailing,
+            actions: actions,
             hasDivider: edges.isScrolledUnderTop,
             isFrostVisible: !extendsBehindBar || edges.isScrolledUnderTop,
           ),
