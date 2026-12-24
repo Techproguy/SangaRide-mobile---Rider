@@ -1,7 +1,6 @@
 import 'dart:developer';
 
 import 'package:get/get.dart';
-import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/core/api/safety_endpoints.dart';
@@ -38,10 +37,6 @@ class SafetyReportController extends GetxController {
     required String details,
   }) async {
     if (state is ReportSubmitting) return null;
-    if (LiveProblem.isOffline) {
-      _state.value = const ReportFailed(SafetyProblem.connection);
-      return null;
-    }
     _state.value = const ReportSubmitting();
     final body = details.trim();
     final mutation = _mutationFor(tripId, category, body);

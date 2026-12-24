@@ -11,7 +11,7 @@ import 'package:sanga_ride/core/api/who_for_endpoints.dart';
 import 'package:sanga_ride/model/groups/group_models.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
-import 'package:sanga_ride_core/sanga_ride_core.dart' show ConnectionMonitor, OtpSession, ResponseData;
+import 'package:sanga_ride_core/sanga_ride_core.dart' show OtpSession, ResponseData;
 
 class RideForController extends GetxController {
   final _api = Get.find<ApiService>();
@@ -180,8 +180,6 @@ class RideForController extends GetxController {
   IdempotencyKey? _codeKey;
   String? _codeSignature;
 
-  bool get _isOffline => ConnectionMonitor.current?.isOnline == false;
-
   IdempotencyKey _keyFor(PassengerInfo info, {required bool isResend}) {
     final signature = '${info.toJson()}${isResend ? 'resend' : ''}';
     if (_codeKey == null || _codeSignature != signature) {
@@ -193,10 +191,6 @@ class RideForController extends GetxController {
 
   Future<bool> sendPassengerCode(PassengerInfo info) async {
     if (passengerState is PassengerSending) return false;
-    if (_isOffline) {
-      _passenger.value = const PassengerSendFailed(PassengerFailure.connection);
-      return false;
-    }
     _passenger.value = const PassengerSending();
     try {
       final verification = await _requestCode(info, isResend: false);
@@ -213,14 +207,6 @@ class RideForController extends GetxController {
   Future<bool> resendPassengerCode() async {
     final state = passengerState;
     if (state is! PassengerCodePending || state.isResending) return false;
-    if (_isOffline) {
-      _passenger.value = PassengerCodePending(
-        info: state.info,
-        verification: state.verification,
-        failure: PassengerFailure.connection,
-      );
-      return false;
-    }
     _passenger.value = PassengerCodePending(info: state.info, verification: state.verification, isResending: true);
     try {
       final verification = await _requestCode(state.info, isResend: true, passengerId: state.verification.id);
@@ -242,14 +228,6 @@ class RideForController extends GetxController {
   Future<bool> verifyPassengerCode(String code) async {
     final state = passengerState;
     if (state is! PassengerCodePending || state.isResending) return false;
-    if (_isOffline) {
-      _passenger.value = PassengerCodePending(
-        info: state.info,
-        verification: state.verification,
-        failure: PassengerFailure.connection,
-      );
-      return false;
-    }
     _passenger.value = PassengerChecking(info: state.info, verification: state.verification);
     try {
       await _api.post(

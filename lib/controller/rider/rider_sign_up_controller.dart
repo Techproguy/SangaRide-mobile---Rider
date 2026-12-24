@@ -18,7 +18,7 @@ import 'package:sanga_ride/model/auth/auth_problem.dart';
 import 'package:sanga_ride/model/auth/social_outcome.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/places/saved_place.dart';
-import 'package:sanga_ride_core/sanga_ride_core.dart' show ConnectionMonitor, DiditCheck, OtpSession;
+import 'package:sanga_ride_core/sanga_ride_core.dart' show DiditCheck, OtpSession;
 import 'package:sanga_ride_ui/sanga_ride_ui.dart' show SangaRegion, SangaSelfieOutcome;
 
 typedef SignUpDraft = ({String firstName, String lastName, String phone});
@@ -71,17 +71,11 @@ class RiderSignUpController extends GetxController {
     if (_formError.value != null) _formError.value = null;
   }
 
-  bool get _isOffline => ConnectionMonitor.current?.isOnline == false;
-
   Future<OtpSession?> start({required String firstName, required String lastName, required String phone}) async {
     if (_isSaving.value) return null;
     _phoneError.value = null;
     _formError.value = null;
     sendsToSignIn = false;
-    if (_isOffline) {
-      _formError.value = AuthProblem.offline.message;
-      return null;
-    }
     _isSaving.value = true;
     try {
       if (await Get.find<AuthController>().isRegistered(phone)) {
@@ -179,7 +173,6 @@ class RiderSignUpController extends GetxController {
   };
 
   void skipHome() {
-    if (_isOffline) return;
     unawaited(_sendSkip(homeStepCode));
   }
 
@@ -219,10 +212,6 @@ class RiderSignUpController extends GetxController {
     _formError.value = null;
     _emailError.value = null;
     _fieldErrors.clear();
-    if (_isOffline) {
-      _formError.value = AuthProblem.offline.message;
-      return false;
-    }
     _isSaving.value = true;
     try {
       await request();

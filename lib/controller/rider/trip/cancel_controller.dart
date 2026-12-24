@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:get/get.dart';
-import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
@@ -79,10 +78,6 @@ class CancelController extends GetxController {
     final current = state;
     final id = _tripId;
     if (current is! CancelChoosing || !current.canContinue || id == null) return;
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return;
-    }
     final reason = current.reason!;
     final epoch = _epoch.next();
     _state.value = CancelLoadingReview(reason, current.note);
@@ -110,10 +105,6 @@ class CancelController extends GetxController {
     final current = state;
     final id = _tripId;
     if (current is! CancelReviewing || current.isSubmitting || id == null) return;
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return;
-    }
     final epoch = _epoch.next();
     final reviewing = CancelReviewing(current.reason, current.note, current.review);
     _state.value = reviewing.submitting();

@@ -29,10 +29,6 @@ class PhoneChangeController extends GetxController {
 
   Future<void> sendCode(String phone) async {
     if (_state.value is PhoneSending) return;
-    if (_isOffline) {
-      _state.value = const PhoneEntry(problem: AccountProblem.connection);
-      return;
-    }
     _state.value = const PhoneSending();
     try {
       await AuthConfig.ensureOtpLength(_api);
@@ -51,10 +47,6 @@ class PhoneChangeController extends GetxController {
   Future<void> resend() async {
     final current = _state.value;
     if (current is! PhoneCode) return;
-    if (_isOffline) {
-      _state.value = PhoneCode(current.phone, current.session, problem: AccountProblem.connection);
-      return;
-    }
     try {
       final response = await _api.post(
         AccountEndpoints.phone,
@@ -76,10 +68,6 @@ class PhoneChangeController extends GetxController {
   Future<bool> verify(String code) async {
     final current = _state.value;
     if (current is! PhoneCode || current.isVerifying) return false;
-    if (_isOffline) {
-      _state.value = PhoneCode(current.phone, current.session, problem: AccountProblem.connection);
-      return false;
-    }
     _state.value = PhoneCode(current.phone, current.session, isVerifying: true);
     try {
       final response = await _api.post(
@@ -105,6 +93,4 @@ class PhoneChangeController extends GetxController {
     final isLoaded = await Get.find<AccountController>().load();
     return isLoaded && Get.find<UserController>().user?.phone == phone;
   }
-
-  bool get _isOffline => ConnectionMonitor.current?.isOnline == false;
 }

@@ -7,8 +7,6 @@ abstract final class LiveProblem {
 
   static const String pinPending = 'Your PIN will show once your driver confirms you’re with them.';
 
-  static bool get isOffline => ConnectionMonitor.current?.isOnline == false;
-
   static String messageOf(Object error) {
     return switch (ProblemKind.of(error)) {
       ProblemOffline() => SangaCommonCopy.offlineAnotherGo,

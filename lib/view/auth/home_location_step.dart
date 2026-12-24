@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sanga_ride/controller/rider/place_search.dart';
 import 'package:sanga_ride/controller/rider/rider_sign_up_controller.dart';
 import 'package:sanga_ride/core/copy/common_copy.dart';
 import 'package:sanga_ride/core/services/location_service.dart';
@@ -11,7 +12,6 @@ import 'package:sanga_ride/core/services/permission_center.dart';
 import 'package:sanga_ride/view/auth/widgets/sign_up_error_notice.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/ride_load_problem.dart';
-import 'package:sanga_ride_core/sanga_ride_core.dart' show ConnectionMonitor;
 import 'package:sanga_ride/view/auth/sign_up_copy.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -61,17 +61,19 @@ class _HomeLocationStepState extends State<HomeLocationStep> {
 
   Future<void> _search(String query) async {
     List<Place>? results;
+    var isOffline = false;
     try {
       results = await _places.searchPlaces(query);
     } on Object catch (error) {
       log('home address search failed: $error');
+      isOffline = PlaceSearch.isConnectivity(error);
     }
     if (!mounted || query != _query.text) return;
     setState(() {
       _results = results ?? _results;
       _searchProblem = results != null
           ? null
-          : ConnectionMonitor.current?.isOnline == false
+          : isOffline
           ? RideLoadProblem.connection
           : RideLoadProblem.placesUnavailable;
       _isSearching = false;

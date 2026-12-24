@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:get/get.dart';
-import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/delivery_live_endpoints.dart';
@@ -177,10 +176,6 @@ class DeliveryIssueController extends GetxController {
     final tripId = _tripId;
     if (tripId == null || state is IssueSubmitting) return false;
     final trimmed = note.trim();
-    if (LiveProblem.isOffline) {
-      _state.value = IssueSubmitFailed(DeliveryIssueProblem.connection, reason, trimmed);
-      return false;
-    }
     final epoch = _epoch.next();
     _stopPolling();
     _state.value = IssueSubmitting(reason, trimmed);
@@ -270,10 +265,6 @@ class DeliveryIssueController extends GetxController {
     };
     if (tripId == null || current is! IssueLoaded || optionId == null) return false;
     final issue = current.issue;
-    if (LiveProblem.isOffline) {
-      _state.value = IssueResolutionFailed(issue, optionId: optionId, problem: DeliveryIssueProblem.connection);
-      return false;
-    }
     final epoch = _epoch.next();
     _stopPolling();
     _state.value = IssueResolving(issue, optionId: optionId);

@@ -179,10 +179,6 @@ class AccountController extends GetxController {
     final current = _delete.value;
     if (current is DeleteDeleting) return false;
     if (current is DeleteUnknown) return _recheckDeletion();
-    if (_isOffline) {
-      _delete.value = const DeleteIdle(block: AccountProblem.connection);
-      return false;
-    }
     _delete.value = const DeleteDeleting();
     _deletion?.dispose();
     final mutation = _deletion = Mutation<DateTime?>(
@@ -235,8 +231,6 @@ class AccountController extends GetxController {
     if (deletesAt == null) return const ReconciledNotDone<DateTime?>();
     return ReconciledDone<DateTime?>(deletesAt.toLocal());
   }
-
-  bool get _isOffline => ConnectionMonitor.current?.isOnline == false;
 
   void resetDelete() {
     _deletion?.dispose();

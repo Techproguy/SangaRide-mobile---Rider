@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:get/get.dart';
-import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/core/api/airport_endpoints.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
@@ -101,7 +100,6 @@ class FlightTrackingController extends GetxController {
   Future<BookingProblem?> notifyDriver() async {
     final id = _rideId;
     if (id == null || notifyState is NotifySending) return null;
-    if (LiveProblem.isOffline) return BookingProblem.connection;
     final epoch = _epoch.current;
     _notify.value = const NotifySending();
     final mutation = _notifyMutation ??= Mutation<DateTime>(

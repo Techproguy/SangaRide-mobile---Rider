@@ -4,7 +4,6 @@ import 'dart:developer';
 import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
 import 'package:sanga_ride/controller/rider/trip/add_stop_copy.dart';
-import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
@@ -157,10 +156,6 @@ class RouteChangeController extends GetxController {
     final edit = draft;
     final body = edit.toJson();
     if (id == null || body == null || state is RouteQuoting) return;
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return;
-    }
     final epoch = _epoch.next();
     _state.value = RouteQuoting(edit);
     try {
@@ -192,10 +187,6 @@ class RouteChangeController extends GetxController {
     final id = _tripId;
     if (current is! RouteReviewing || current.isApplying || id == null) return;
     if (current.quote.isExpired) return quoteRanOut();
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return;
-    }
     final epoch = _epoch.next();
     _state.value = current.applying();
     final mutation = _mutationFor(id, current.quote, _trip.trip?.routeChange?.eventId);

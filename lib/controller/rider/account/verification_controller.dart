@@ -193,10 +193,6 @@ class VerificationController extends GetxController {
   }
 
   Future<bool> _submit(Map<String, dynamic> body) async {
-    if (ConnectionMonitor.current?.isOnline == false) {
-      _draft.value = _draft.value.copyWith(isSubmitting: false, problem: VerificationProblem.connection);
-      return false;
-    }
     _isSubmitting.value = true;
     try {
       final pending = _submission;

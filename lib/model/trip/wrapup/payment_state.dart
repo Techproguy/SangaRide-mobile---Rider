@@ -23,8 +23,6 @@ enum PaymentProblem {
 class PaymentNotice {
   const PaymentNotice(this.problem, {this.serverMessage});
 
-  static const PaymentNotice offline = PaymentNotice(PaymentProblem.connection);
-
   final PaymentProblem problem;
   final String? serverMessage;
 

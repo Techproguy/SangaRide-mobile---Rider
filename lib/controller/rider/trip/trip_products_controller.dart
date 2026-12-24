@@ -66,7 +66,6 @@ class TripProductsController extends GetxController {
   }
 
   Future<EndHereOutcome> quoteEndHere(String tripId) async {
-    if (LiveProblem.isOffline) return const EndHereProblem(SangaCommonCopy.offlineAnotherGo);
     try {
       final response = await _api.post(
         AppEndpoints.liveTripEndHereQuoteOf(tripId),
@@ -82,7 +81,6 @@ class TripProductsController extends GetxController {
 
   Future<EndHereOutcome> confirmEndHere(String tripId, EndHereQuote quote) async {
     if (quote.isExpired) return const EndHereProblem(expiredMessage, isExpired: true);
-    if (LiveProblem.isOffline) return const EndHereProblem(SangaCommonCopy.offlineAnotherGo);
     final mutation = _mutations.putIfAbsent(
       'end-here|${quote.id}',
       () => Mutation<Trip>(
@@ -116,10 +114,6 @@ class TripProductsController extends GetxController {
 
   Future<bool> endHourly(String tripId) async {
     if (isEndingHourly.value) return false;
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return false;
-    }
     isEndingHourly.value = true;
     try {
       final mutation = _mutations.putIfAbsent(

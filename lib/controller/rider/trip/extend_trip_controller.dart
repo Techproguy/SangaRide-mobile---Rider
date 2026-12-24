@@ -91,10 +91,6 @@ class ExtendTripController extends GetxController {
     final id = _tripId;
     final current = quote.value;
     if (id == null || current == null || isApplying.value) return false;
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return false;
-    }
     isApplying.value = true;
     try {
       final quoteKey = current.id ?? 'minutes-${current.minutes}';

@@ -38,10 +38,6 @@ extension TripPaymentCash on TripPaymentController {
     final id = _tripId;
     final current = state;
     if (id == null || current is! PaymentAwaitingDriver) return;
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return;
-    }
     final epoch = _invalidate();
     final mutation = _cancelCashMutation ??= Mutation<TripPayment>(
       intent: IdempotencyIntent.tripPayCancel,

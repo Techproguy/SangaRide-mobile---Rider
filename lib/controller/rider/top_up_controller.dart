@@ -118,7 +118,6 @@ class TopUpController extends GetxController {
   Future<void> submitCard() async {
     final amount = draft.amount;
     if (state is! TopUpEditing || amount == null) return;
-    if (_isOffline) return _failBeforeSending(TopUpMethod.card);
     final epoch = _epoch.next();
     _state.value = const TopUpSubmitting(TopUpMethod.card);
     final mutation = _newCreation(TopUpMethod.card, amount);
@@ -131,7 +130,6 @@ class TopUpController extends GetxController {
     final amount = draft.amount;
     final current = state;
     if (mutation == null || amount == null || current is! TopUpFailed || !current.canRetryAsIs) return;
-    if (_isOffline) return _failBeforeSending(TopUpMethod.card);
     final epoch = _epoch.next();
     _state.value = const TopUpSubmitting(TopUpMethod.card);
     mutation.reset(keepKey: true);
@@ -142,10 +140,6 @@ class TopUpController extends GetxController {
     final current = state;
     final amount = draft.amount;
     if (current is! TopUpOtp || current.stage == OtpStage.verifying || amount == null) return;
-    if (_isOffline) {
-      _state.value = current.withStage(OtpStage.failed, failure: TopUpFailure.connection);
-      return;
-    }
     final epoch = _epoch.next();
     _stopPolling();
     _state.value = current.withStage(OtpStage.verifying);
@@ -200,7 +194,6 @@ class TopUpController extends GetxController {
   Future<void> confirmTransfer() async {
     final amount = draft.amount;
     if (state is! TopUpEditing || amount == null) return;
-    if (_isOffline) return _failBeforeSending(TopUpMethod.transfer);
     final epoch = _epoch.next();
     _state.value = const TopUpSubmitting(TopUpMethod.transfer);
     final previous = _creation;
@@ -230,12 +223,6 @@ class TopUpController extends GetxController {
     final result = await mutation.recheck();
     if (!_epoch.isCurrent(epoch)) return;
     await _settle(result, method: current.method, amount: draft.amount ?? Money.zero(), epoch: epoch);
-  }
-
-  bool get _isOffline => ConnectionMonitor.current?.isOnline == false;
-
-  void _failBeforeSending(TopUpMethod method) {
-    _state.value = TopUpFailed(TopUpFailure.connection, method: method, canRetryAsIs: _creation != null);
   }
 
   Mutation<TopUp> _newCreation(TopUpMethod method, Money amount) {

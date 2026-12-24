@@ -18,7 +18,6 @@ import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart'
     show
         AppleNameKeeper,
-        ConnectionMonitor,
         OtpNotSent,
         OtpPurpose,
         OtpRequestResult,
@@ -87,17 +86,15 @@ class AuthController extends GetxController {
     final response = await _api.post(
       AppEndpoints.checkExistence,
       data: {'phone': phone, 'userType': SangaConstants.userType},
+      suppressErrorToast: true,
     );
     return response.data['data']['exists'] == true;
   }
-
-  bool get _isOffline => ConnectionMonitor.current?.isOnline == false;
 
   Future<OtpRequestResult> requestOtp(String phone, {required OtpPurpose purpose}) async {
     if (_isSendingCode.value) return const OtpNotSent('');
     _phoneError.value = null;
     _requestError.value = null;
-    if (_isOffline) return _failRequest(AuthProblem.offline.message, purpose);
     _isSendingCode.value = true;
     try {
       await AuthConfig.ensureOtpLength(_api);
@@ -142,10 +139,6 @@ class AuthController extends GetxController {
     if (_isVerifying.value) return false;
     _otpError.value = null;
     _isDriverAccount = false;
-    if (_isOffline) {
-      _otpError.value = AuthProblem.offline.message;
-      return false;
-    }
     _isVerifying.value = true;
     try {
       final response = await _api.post(
@@ -178,10 +171,6 @@ class AuthController extends GetxController {
 
   Future<SocialOutcome> continueWith(SocialProvider provider) async {
     if (_signingInWith.value != null) return const SocialStopped();
-    if (_isOffline) {
-      SangaToast.show(AuthProblem.offline.message, tone: SangaToastTone.error);
-      return const SocialStopped();
-    }
     _signingInWith.value = provider;
     try {
       final result = await SocialSignIn.acquire(provider);

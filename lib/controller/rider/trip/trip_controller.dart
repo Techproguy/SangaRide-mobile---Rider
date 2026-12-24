@@ -52,7 +52,9 @@ final class TripCallUnavailable extends TripCallOutcome {
 }
 
 final class TripCallFailed extends TripCallOutcome {
-  const TripCallFailed();
+  const TripCallFailed({this.isOffline = false});
+
+  final bool isOffline;
 }
 
 class TripController extends GetxController {
@@ -588,10 +590,6 @@ class TripController extends GetxController {
   }) async {
     final id = _tripId;
     if (id == null || flag.value) return false;
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return false;
-    }
     final epoch = _epoch.current;
     final mutationKey = '$name|$signature';
     final mutation = _actions.putIfAbsent(
@@ -654,7 +652,6 @@ class TripController extends GetxController {
   Future<TripCallOutcome> startCall() async {
     final id = _tripId;
     if (id == null || isCalling.value) return const TripCallFailed();
-    if (LiveProblem.isOffline) return const TripCallFailed();
     isCalling.value = true;
     try {
       final response = await _api.post(AppEndpoints.liveTripCallOf(id), suppressErrorToast: true);
@@ -667,7 +664,8 @@ class TripController extends GetxController {
       );
     } catch (error) {
       log('startCall failed: $error', name: 'TripController');
-      return TripCallUnavailable.tryFrom(error) ?? const TripCallFailed();
+      return TripCallUnavailable.tryFrom(error) ??
+          TripCallFailed(isOffline: error is ApiException && error.isConnectivity);
     } finally {
       isCalling.value = false;
     }
@@ -676,10 +674,6 @@ class TripController extends GetxController {
   Future<String?> createShareLink() async {
     final id = _tripId;
     if (id == null) return null;
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return null;
-    }
     _shareKey ??= IdempotencyKey.newFor(IdempotencyIntent.tripShare);
     try {
       final response = await _api.post(AppEndpoints.tripShareOf(id), key: _shareKey, suppressErrorToast: true);

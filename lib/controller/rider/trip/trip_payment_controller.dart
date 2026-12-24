@@ -315,10 +315,6 @@ class TripPaymentController extends GetxController {
     final current = state;
     if (current is! PaymentCardEntry) return;
     final payment = current.payment;
-    if (LiveProblem.isOffline) {
-      _state.value = PaymentCardEntry(payment, notice: PaymentNotice.offline);
-      return;
-    }
     final epoch = _invalidate();
     _state.value = PaymentProcessing(payment, method: PaymentMethod.card);
     final String token;
@@ -337,10 +333,6 @@ class TripPaymentController extends GetxController {
 
   Future<void> _submit(TripPayment payment, PaymentRequest request, {required String signature}) async {
     _isRechoosing = false;
-    if (LiveProblem.isOffline) {
-      _state.value = PaymentChoosing(payment, selected: request.method, notice: PaymentNotice.offline);
-      return;
-    }
     final epoch = _invalidate();
     _state.value = PaymentProcessing(payment, method: request.method);
     await _run(payment, request, signature: signature, epoch: epoch);

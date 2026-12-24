@@ -14,7 +14,6 @@ class SelfieVerifier {
   final Map<String, String> _uploadIds = {};
 
   Future<SangaSelfieOutcome> verify(String photoPath) async {
-    if (ConnectionMonitor.current?.isOnline == false) return SangaSelfieOutcome.noConnection;
     try {
       final uploadId = _uploadIds[photoPath] ??= await _upload(photoPath);
       final response = await _api.post(

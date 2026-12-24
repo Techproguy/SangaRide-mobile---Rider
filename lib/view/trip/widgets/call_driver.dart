@@ -11,10 +11,6 @@ import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 Future<void> callDriver(BuildContext context, {required String firstName, VoidCallback? onMessage}) async {
   final controller = Get.find<TripController>();
   if (controller.isCalling.value) return;
-  if (LiveProblem.isOffline) {
-    LiveProblem.toastOffline();
-    return;
-  }
   final navigator = Navigator.of(context);
   var isSheetOpen = true;
   final sheet = showSangaSheet<void>(
@@ -49,6 +45,8 @@ Future<void> callDriver(BuildContext context, {required String firstName, VoidCa
         message: CallCopy.unavailableWithReason(reason),
         onMessage: onMessage,
       );
+    case TripCallFailed(isOffline: true):
+      LiveProblem.toastOffline();
     case TripCallPlaced() || TripCallFailed():
       if (onMessage == null || !context.mounted) {
         SangaToast.show(CallCopy.couldNotConnect, tone: SangaToastTone.error);

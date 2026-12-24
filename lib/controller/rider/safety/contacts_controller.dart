@@ -3,7 +3,6 @@ import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:sanga_ride/controller/rider/safety/safety_centre_controller.dart';
-import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/core/api/safety_endpoints.dart';
@@ -64,10 +63,6 @@ class ContactsController extends GetxController {
   Future<bool> add({required String name, required String phone}) async {
     final current = _centre.centre;
     if (current == null || isBusy) return false;
-    if (LiveProblem.isOffline) {
-      _state.value = const ContactsFailed(SafetyProblem.connection);
-      return false;
-    }
     _state.value = const ContactsAdding();
     final mutation = _addMutationFor(name, phone);
     final result = await mutation.start();
@@ -127,10 +122,6 @@ class ContactsController extends GetxController {
   Future<bool> remove(String id) async {
     final current = _centre.centre;
     if (current == null || isBusy) return false;
-    if (LiveProblem.isOffline) {
-      LiveProblem.toastOffline();
-      return false;
-    }
     _state.value = ContactsRemoving(id);
     try {
       await _api.delete(SafetyEndpoints.contactOf(id), suppressErrorToast: true);

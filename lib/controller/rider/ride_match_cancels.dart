@@ -5,7 +5,6 @@ extension RideMatchCancels on RideMatchController {
 
   Future<bool> _cancelOnServer(String id) async {
     _cancels.add(id);
-    if (ConnectionMonitor.current?.isOnline == false) return false;
     try {
       await _api.post(
         AppEndpoints.rideRequestCancelOf(id),

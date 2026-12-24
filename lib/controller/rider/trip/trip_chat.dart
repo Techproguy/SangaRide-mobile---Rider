@@ -97,11 +97,6 @@ extension TripChat on TripController {
   Future<void> _deliver(String clientId, String body) async {
     final id = _tripId;
     if (id == null || !_inFlight.add(clientId)) return;
-    if (LiveProblem.isOffline) {
-      _inFlight.remove(clientId);
-      _markDelivery(clientId, TripMessageDelivery.failed);
-      return;
-    }
     final epoch = _epoch.current;
     try {
       final response = await _api.post(

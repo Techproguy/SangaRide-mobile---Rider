@@ -3,7 +3,6 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:get/get.dart';
-import 'package:sanga_ride/controller/rider/trip/live_problem.dart';
 import 'package:sanga_ride/controller/rider/trip/trip_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/delivery_live_endpoints.dart';
@@ -121,14 +120,6 @@ class DeliveryPickupController extends GetxController {
     final id = _tripId;
     final current = state;
     if (id == null || !current.canConfirm) return false;
-    if (LiveProblem.isOffline) {
-      _state.value = PickupConfirmFailed(
-        DeliveryPickupProblem.connection,
-        path: current.photoPath,
-        photoId: _photoIdOf(current),
-      );
-      return false;
-    }
     final photoId = _photoIdOf(current);
     final path = current.photoPath;
     final epoch = _epoch.next();

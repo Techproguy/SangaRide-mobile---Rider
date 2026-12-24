@@ -225,7 +225,6 @@ class RideHistoryController extends GetxController {
   }
 
   Future<LostItemOutcome> reportLostItem(String rideId, LostItemDraft draft) async {
-    if (ConnectionMonitor.current?.isOnline == false) return const LostItemOffline();
     final body = draft.toBody();
     final signature = '$rideId|$body';
     if (_lostItemSignature != signature) {

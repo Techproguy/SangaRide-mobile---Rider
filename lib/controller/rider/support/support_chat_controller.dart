@@ -141,10 +141,6 @@ class SupportChatController extends GetxController {
     final live = _live;
     final clientId = pending.clientId;
     if (live == null || clientId == null) return;
-    if (ConnectionMonitor.current?.isOnline == false) {
-      _replace(clientId, pending.withDelivery(ChatDelivery.failed));
-      return;
-    }
     try {
       final response = await _api.post(
         SupportEndpoints.of(SupportEndpoints.chatMessages, live.chat.id),
