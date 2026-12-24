@@ -30,7 +30,12 @@ class AuthConfig {
   static int requireOtpLength() => current.otpLength ?? (throw StateError('OTP length not loaded'));
 
   static Future<void> ensureOtpLength(ApiService api) async {
-    if (current.otpLength == null) await _fetch(api);
+    try {
+      if (current.otpLength == null) await _fetch(api);
+    } on ApiException catch (error) {
+      if (error.isConnectivity) rethrow;
+      log('auth config failed: $error');
+    }
     requireOtpLength();
   }
 
