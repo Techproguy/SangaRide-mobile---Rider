@@ -75,11 +75,11 @@ class _WalletBodyState extends State<WalletBody> {
   }
 
   Future<void> _openSaved(SavedTopUp saved) async {
+    if (_isOpeningSaved) return;
     final id = saved.topUpId;
-    if (id == null || _isOpeningSaved) return;
     setState(() => _isOpeningSaved = true);
     try {
-      await _resumeSaved(id, saved);
+      await (id == null ? _reloadAll() : _resumeSaved(id, saved));
     } finally {
       if (mounted) setState(() => _isOpeningSaved = false);
     }

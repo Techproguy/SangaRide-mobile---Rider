@@ -117,9 +117,11 @@ class CancelController extends GetxController {
         _state.value = CancelDone(value);
         unawaited(_afterCancel());
       case MutationRejected<CancelOutcome>(:final error):
+        _trip.forgetRiderCancel();
         _releaseMutation();
         await _onRejected(error, reviewing);
       case MutationFailed<CancelOutcome>(:final error):
+        if (!error.outcomeUnknown) _trip.forgetRiderCancel();
         _state.value = CancelFailed(CancelFailure.of(error, fallback: CancelFailure.connection), reviewing);
       case MutationUnknown<CancelOutcome>():
         _state.value = CancelFailed(CancelFailure.outcomeUnknown, reviewing);

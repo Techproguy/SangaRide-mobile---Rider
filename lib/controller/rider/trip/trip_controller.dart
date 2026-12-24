@@ -478,6 +478,8 @@ class TripController extends GetxController {
 
   void noteCancelledByRider() => _hasCancelledAsRider = true;
 
+  void forgetRiderCancel() => _hasCancelledAsRider = false;
+
   void _signalEnded() {
     if (_hasSignalledEnd) return;
     _hasSignalledEnd = true;

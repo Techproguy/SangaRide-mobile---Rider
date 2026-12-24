@@ -30,23 +30,27 @@ class AuthConfig {
   static int requireOtpLength() => current.otpLength ?? (throw StateError('OTP length not loaded'));
 
   static Future<void> ensureOtpLength(ApiService api) async {
-    if (current.otpLength == null) await load(api);
+    if (current.otpLength == null) await _fetch(api);
     requireOtpLength();
   }
 
   static Future<void> load(ApiService api) async {
     try {
-      final response = await api.get(AppEndpoints.authConfig, suppressErrorToast: true);
-      final received = AuthConfig.fromData(response.dataMap);
-      if (received.otpLength != null) {
-        current = received;
-        unawaited(GetStorage().write(_storageKey, response.dataMap));
-      }
-      LegalLinks.apply(JsonReader.of(response.dataMap).objectOrNull('legal'));
-      SangaRegion.offerOnly(JsonReader.of(response.dataMap).listOf('countries', (country) => country.str('code')));
+      await _fetch(api);
     } catch (e) {
       log('auth config failed: $e');
     }
+  }
+
+  static Future<void> _fetch(ApiService api) async {
+    final response = await api.get(AppEndpoints.authConfig, suppressErrorToast: true);
+    final received = AuthConfig.fromData(response.dataMap);
+    if (received.otpLength != null) {
+      current = received;
+      unawaited(GetStorage().write(_storageKey, response.dataMap));
+    }
+    LegalLinks.apply(JsonReader.of(response.dataMap).objectOrNull('legal'));
+    SangaRegion.offerOnly(JsonReader.of(response.dataMap).listOf('countries', (country) => country.str('code')));
   }
 
   static Future<void> loadServerConfig(ApiService api) async {
