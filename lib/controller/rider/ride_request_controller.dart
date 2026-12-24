@@ -13,6 +13,8 @@ import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/controller/rider/wallet_controller.dart';
 import 'package:sanga_ride/core/api/idempotency_intents.dart';
 import 'package:sanga_ride/core/api/server_codes.dart';
+import 'package:sanga_ride/core/services/session_storage.dart';
+import 'package:sanga_ride/core/storage/draft_keys.dart';
 import 'package:sanga_ride/model/account/payment_policy.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride/model/ride/booking.dart';
@@ -157,6 +159,12 @@ class RideRequestController extends GetxController {
   void choosePayment(PaymentMethod method) {
     _heldPayment.value = null;
     _chosenPayment.value = method;
+    unawaited(SessionStorage.drafts.write(DraftKeys.paymentMethod, {'method': method.code}));
+  }
+
+  PaymentMethod? get _rememberedPayment {
+    final code = SessionStorage.drafts.read(DraftKeys.paymentMethod)?['method'];
+    return PaymentMethod.values.where((method) => method.code == code).firstOrNull;
   }
 
   RidePayment paymentFor(Money? fare) {
@@ -183,7 +191,8 @@ class RideRequestController extends GetxController {
     final fallback = policy.resolve(covers ? PaymentMethod.wallet : PaymentMethod.cash);
     final offered = policy.only([PaymentMethod.wallet, PaymentMethod.cash]);
     final held = _heldPayment.value;
-    final chosen = _chosenPayment.value ?? (held != null && held.fare == fare ? held.method : null);
+    final chosen =
+        _chosenPayment.value ?? (held != null && held.fare == fare ? held.method : null) ?? _rememberedPayment;
     final method = chosen != null && offered.contains(chosen) ? chosen : fallback;
     return RidePayment(
       method: method,
