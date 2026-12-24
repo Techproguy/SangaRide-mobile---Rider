@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' show GetxService;
 import 'package:sanga_ride/core/api/app_endpoints.dart';
 import 'package:sanga_ride/core/api/error_handling.dart';
+import 'package:sanga_ride/core/api/final_refusal_interceptor.dart';
 import 'package:sanga_ride/core/api/server_codes.dart';
 import 'package:sanga_ride/core/constants.dart';
 import 'package:sanga_ride/core/services/refusal_reactions.dart';
@@ -36,7 +37,7 @@ class ApiService extends GetxService {
         signedOutPaths: const {AppEndpoints.config},
         sessionSurvivingCodes: const {ServerCode.accountSuspended, ServerCode.accountBanned},
         logBodies: kDebugMode,
-        extraInterceptors: [AppCheckInterceptor(SendCodes.routes), SangaCrashInterceptor()],
+        extraInterceptors: [AppCheckInterceptor(SendCodes.routes), SangaCrashInterceptor(), FinalRefusalInterceptor()],
       ),
     );
   }
