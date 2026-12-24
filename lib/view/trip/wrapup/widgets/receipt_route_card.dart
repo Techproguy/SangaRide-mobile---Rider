@@ -20,7 +20,7 @@ class ReceiptRouteCard extends StatelessWidget {
               Expanded(
                 child: SangaRouteSummary(
                   pickup: receipt.pickup.name,
-                  dropoff: receipt.dropoff.name,
+                  dropoff: receipt.dropoff.name.isEmpty ? 'Not set' : receipt.dropoff.name,
                   stops: [for (final stop in receipt.stops) stop.name],
                 ),
               ),

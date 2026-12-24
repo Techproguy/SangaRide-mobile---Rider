@@ -4,11 +4,13 @@ import 'dart:developer';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sanga_ride/controller/rider/pricing_notice_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/saved_places_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/app_endpoints.dart';
+import 'package:sanga_ride/core/extensions/lat_lng.dart';
 import 'package:sanga_ride/core/router/router.dart';
 import 'package:sanga_ride/core/router/routes.dart';
 import 'package:sanga_ride/core/services/location_service.dart';
@@ -27,6 +29,7 @@ enum HomeRefreshProblem { places }
 
 class RiderHomeController extends GetxController {
   static const int _maxRecent = 5;
+  static const double _samePinMeters = 10;
   static const Duration _tripCheckEvery = Duration(seconds: 10);
   static const int _maxPicked = 20;
 
@@ -192,6 +195,7 @@ class RiderHomeController extends GetxController {
   bool _isSaved(Place place) => _saved.isSaved(place);
 
   void _checkTrip() {
+    if (!AppLifecycle.instance.isForeground) return;
     if (_restore.meState?.activeTrip == null || SangaRouter.currentPath != SangaRoutes.home) return;
     unawaited(_restore.refreshQuietly());
   }
@@ -222,9 +226,24 @@ class RiderHomeController extends GetxController {
   }
 
   static Place _named(Place recent, List<Place> picked) {
-    final match = picked.where(recent.isSameAs).firstOrNull;
+    final match =
+        picked.where((place) => place.placeId.isNotEmpty && place.placeId == recent.placeId).firstOrNull ??
+        _pickedAt(recent.coordinates, picked);
     if (match == null) return recent;
     return Place(placeId: recent.placeId, name: match.name, address: recent.address, coordinates: recent.coordinates);
+  }
+
+  static Place? _pickedAt(LatLng? spot, List<Place> picked) {
+    if (spot == null) return null;
+    Place? closest;
+    var closestMeters = _samePinMeters;
+    for (final place in picked) {
+      final meters = place.coordinates?.metersTo(spot);
+      if (meters == null || meters >= closestMeters) continue;
+      closest = place;
+      closestMeters = meters;
+    }
+    return closest;
   }
 
   Future<void> forgetPlace(Place place) async {

@@ -191,8 +191,10 @@ class RideRequestController extends GetxController {
     final fallback = policy.resolve(covers ? PaymentMethod.wallet : PaymentMethod.cash);
     final offered = policy.only([PaymentMethod.wallet, PaymentMethod.cash]);
     final held = _heldPayment.value;
-    final chosen =
-        _chosenPayment.value ?? (held != null && held.fare == fare ? held.method : null) ?? _rememberedPayment;
+    final picked = _chosenPayment.value ?? (held != null && held.fare == fare ? held.method : null);
+    final remembered = _rememberedPayment;
+    final needsBalance = remembered == PaymentMethod.wallet && !covers;
+    final chosen = picked ?? (needsBalance ? null : remembered);
     final method = chosen != null && offered.contains(chosen) ? chosen : fallback;
     return RidePayment(
       method: method,
