@@ -253,6 +253,8 @@ class Trip {
     this.unreadMessages = 0,
     this.cancellationMessage,
     this.waitingFee,
+    this.waitingFeePerMinute,
+    this.waitingFeeSoFar,
     this.returnFee,
     this.airport,
     this.delivery,
@@ -305,6 +307,8 @@ class Trip {
       ),
       cancellationReason: _cancelReasonOf(reader, status),
       waitingFee: reader.moneyOrNull('waitingFee'),
+      waitingFeePerMinute: waiting == null ? null : withCurrency(waiting, currency).moneyOrNull('waitingFeePerMinute'),
+      waitingFeeSoFar: waiting == null ? null : withCurrency(waiting, currency).moneyOrNull('waitingFeeSoFar'),
       returnFee: reader.moneyOrNull('returnFee'),
       airport: reader.objectOrNull('airport') == null
           ? null
@@ -416,6 +420,8 @@ class Trip {
   final TripCancelReason? cancellationReason;
   final String? cancellationMessage;
   final Money? waitingFee;
+  final Money? waitingFeePerMinute;
+  final Money? waitingFeeSoFar;
   final Money? returnFee;
   final TripAirport? airport;
   final TripDelivery? delivery;
@@ -466,6 +472,8 @@ class Trip {
       unreadMessages: unreadMessages,
       cancellationMessage: cancellationMessage,
       waitingFee: waitingFee,
+      waitingFeePerMinute: waitingFeePerMinute,
+      waitingFeeSoFar: waitingFeeSoFar,
       returnFee: returnFee,
       airport: airport,
       delivery: delivery,
