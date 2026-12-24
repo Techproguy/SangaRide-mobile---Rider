@@ -184,15 +184,9 @@ class _RateBody extends StatelessWidget {
       spacing: SangaSpacing.lg,
       children: [
         RatingDriverHeader(driver: driver, isDelivery: isDelivery),
-        Column(
-          spacing: SangaSpacing.sm,
-          children: [
-            Text(isDelivery ? 'How did it go?' : 'How was your ride?', style: SangaTextStyles.label),
-            IgnorePointer(
-              ignoring: isLocked,
-              child: SangaStarInput(value: rating.stars, onChanged: onStars, size: _starSize),
-            ),
-          ],
+        IgnorePointer(
+          ignoring: isLocked,
+          child: SangaStarInput(value: rating.stars, onChanged: onStars, size: _starSize),
         ),
         AnimatedSize(
           duration: SangaMotion.morph,
