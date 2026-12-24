@@ -14,6 +14,8 @@ import 'package:sanga_ride/core/services/me_state.dart';
 import 'package:sanga_ride/core/services/permission_center.dart';
 import 'package:sanga_ride/core/services/places_service.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
+import 'package:sanga_ride/core/services/session_storage.dart';
+import 'package:sanga_ride/core/storage/draft_keys.dart';
 import 'package:sanga_ride/core/storage_keys.dart';
 import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
@@ -23,6 +25,7 @@ enum HomeRefreshProblem { places }
 
 class RiderHomeController extends GetxController {
   static const int _maxRecent = 5;
+  static const int _maxPicked = 20;
 
   final _api = Get.find<ApiService>();
   final _location = LocationService();
@@ -179,10 +182,33 @@ class RiderHomeController extends GetxController {
 
   void rememberPlace(Place place) {
     if (place.coordinates == null || _isSaved(place)) return;
+    _keepPickedName(place);
     _recent
       ..removeWhere((recent) => recent.isSameAs(place))
       ..insert(0, place);
     if (_recent.length > _maxRecent) _recent.removeRange(_maxRecent, _recent.length);
+  }
+
+  // TODO(board #637): drop the picked names kept on the device when GET /places/recent returns the name that was booked
+  List<Place> _pickedPlaces() =>
+      JsonReader.of(SessionStorage.drafts.read(DraftKeys.pickedPlaces))
+          .listOf('items', (item) => Place.fromJson(item.raw));
+
+  void _keepPickedName(Place place) {
+    final name = place.name.trim();
+    if (name.isEmpty || name == place.address.trim()) return;
+    final picked = [place, ..._pickedPlaces().where((other) => !other.isSameAs(place))];
+    unawaited(
+      SessionStorage.drafts.write(DraftKeys.pickedPlaces, {
+        'items': [for (final item in picked.take(_maxPicked)) item.toJson()],
+      }),
+    );
+  }
+
+  static Place _named(Place recent, List<Place> picked) {
+    final match = picked.where(recent.isSameAs).firstOrNull;
+    if (match == null) return recent;
+    return Place(placeId: recent.placeId, name: match.name, address: recent.address, coordinates: recent.coordinates);
   }
 
   Future<void> forgetPlace(Place place) async {
@@ -230,7 +256,8 @@ class RiderHomeController extends GetxController {
       final response = await _api.get(AppEndpoints.recentPlaces, suppressErrorToast: true);
       final places = JsonReader.of({'items': (response.data as Map)['data']})
           .listOf('items', (item) => Place.fromJson(item.raw));
-      _recent.assignAll(_distinct(places));
+      final picked = _pickedPlaces();
+      _recent.assignAll([for (final place in _distinct(places)) _named(place, picked)]);
     } catch (e) {
       log('places failed: $e');
       _problems.add(HomeRefreshProblem.places);

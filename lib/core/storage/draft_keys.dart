@@ -5,6 +5,7 @@ abstract final class DraftKeys {
   static const String deliveryDraft = 'delivery_draft';
   static const String sosContacts = 'sos_contacts';
   static const String lastTrip = 'last_trip';
+  static const String pickedPlaces = 'picked_places';
 
   static String tip(String tripId) => 'tip:$tripId';
 
