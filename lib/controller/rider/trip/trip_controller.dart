@@ -327,7 +327,7 @@ class TripController extends GetxController {
       return true;
     } catch (error) {
       log('safety check in failed: $error', name: 'TripController');
-      return false;
+      return error is ApiException && error.kind == ApiFailureKind.rejected;
     }
   }
 

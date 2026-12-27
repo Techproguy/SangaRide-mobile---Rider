@@ -92,7 +92,9 @@ class _TripScreenState extends State<TripScreen> {
 
   bool _isHandlingBreakdown = false;
 
-  bool _hasHandledBreakdown = false;
+  bool _hasCheckedIn = false;
+
+  bool _isPaying = false;
 
   final GlobalKey<SangaMapSheetState> _sheet = GlobalKey();
 
@@ -153,11 +155,7 @@ class _TripScreenState extends State<TripScreen> {
     }
     final isAlerting = !Get.find<SosController>().isIdle;
     if (isAlerting && (next.runtimeType != previous.runtimeType || _phase != previousPhase)) _heldSheet = true;
-    final breakdown = next is TripLoaded ? next.trip.breakdown : null;
-    if (breakdown != null && breakdown.needsRider && !_hasHandledBreakdown) {
-      if (!_isHandlingBreakdown) unawaited(_handleBreakdown(breakdown));
-      return;
-    }
+    if (_isHandlingBreakdown || (next is TripLoaded && _handleBreakdown(next))) return;
     switch (next) {
       case TripVerifying(:final trip) when previous is! TripVerifying && !isAlerting:
         unawaited(_showPin(trip));
@@ -176,7 +174,9 @@ class _TripScreenState extends State<TripScreen> {
           when previous is! TripCancelled && reason != TripCancelReason.riderCancelled:
         if (trip.isDelivery) _popPagesAbove();
         if (!isAlerting) unawaited(_showCancelled(trip, reason));
-      case TripRematching(:final trip) when previous is! TripRematching && trip.breakdown?.continuesRideId == null:
+      case TripRematching(:final trip)
+          when previous is! TripRematching &&
+              (trip.breakdown?.continuesRideId == null || (previous is! TripLoading && previous is! TripUpdating)):
         SangaToast.show('Your driver cancelled. We’re finding you another one.', tone: SangaToastTone.info);
         unawaited(_resumeMatching());
       case TripCompleted(:final trip):
@@ -312,8 +312,12 @@ class _TripScreenState extends State<TripScreen> {
 
   Future<void> _makePayment() async {
     _closeSheet();
+    _isPaying = true;
     await context.push<bool>(TripWrapUpRoutes.payOf(widget.tripId));
-    if (mounted) unawaited(_trip.pollNow());
+    _isPaying = false;
+    if (!mounted) return;
+    await _trip.pollNow();
+    if (mounted && _trip.trip?.breakdown?.continuationRideId != null) _onState(_trip.state);
   }
 
   void _leaveForCompletion(String tripId) {

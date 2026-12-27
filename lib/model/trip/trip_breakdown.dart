@@ -25,6 +25,4 @@ class TripBreakdown {
   final String? continuationRideId;
   final String? continuesRideId;
   final String? checkInPrompt;
-
-  bool get needsRider => continuationRideId != null || checkInPrompt != null;
 }

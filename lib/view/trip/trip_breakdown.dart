@@ -1,27 +1,36 @@
 part of 'trip_screen.dart';
 
 extension _TripBreakdownFlow on _TripScreenState {
-  Future<void> _handleBreakdown(TripBreakdown breakdown) async {
+  bool _handleBreakdown(TripLoaded next) {
+    final breakdown = next.trip.breakdown;
+    if (breakdown == null) return false;
+    final prompt = breakdown.checkInPrompt;
+    if (prompt != null && !_hasCheckedIn) {
+      unawaited(_askSafetyCheck(prompt));
+      return true;
+    }
+    final rideId = breakdown.continuationRideId;
+    if (rideId == null) return false;
+    if (_isPaying) return true;
+    if (next is TripAtDropoff && !next.trip.isPaymentSettled) return false;
+    unawaited(_moveToRide(rideId));
+    return true;
+  }
+
+  Future<void> _askSafetyCheck(String prompt) async {
     _isHandlingBreakdown = true;
     _popPagesAbove();
-    final prompt = breakdown.checkInPrompt;
-    if (prompt != null) await _checkIn(prompt);
+    await _checkIn(prompt);
     if (!mounted) return;
-    final next = breakdown.continuationRideId;
     _isHandlingBreakdown = false;
-    _hasHandledBreakdown = true;
-    if (next != null) {
-      // TODO(board #632): show the covered and remaining fare split when there is a design reference for it
-      SangaToast.show('Your driver had to stop. We’re getting you another one.', tone: SangaToastTone.info);
-      return _moveToRide(next);
-    }
+    _hasCheckedIn = true;
     _previous = const TripLoading();
     _onState(_trip.state);
   }
 
   Future<void> _checkIn(String prompt) async {
     while (mounted) {
-      var isOk = true;
+      bool? answer;
       await _present(
         isDismissible: false,
         padding: SangaSheetInsets.standard,
@@ -32,11 +41,17 @@ extension _TripBreakdownFlow on _TripScreenState {
             icon: Icons.health_and_safety_outlined,
             title: prompt,
             message: 'Your driver reported an accident.',
-            action: SangaButton.primary(label: 'I’m OK', onPressed: () => Navigator.of(sheet).pop()),
+            action: SangaButton.primary(
+              label: 'I’m OK',
+              onPressed: () {
+                answer = true;
+                Navigator.of(sheet).pop();
+              },
+            ),
             secondary: SangaButton.outline(
               label: 'I need help',
               onPressed: () {
-                isOk = false;
+                answer = false;
                 Navigator.of(sheet).pop();
               },
             ),
@@ -44,6 +59,8 @@ extension _TripBreakdownFlow on _TripScreenState {
         ),
       );
       if (!mounted) return;
+      final isOk = answer;
+      if (isOk == null) continue;
       final sending = _trip.answerSafetyCheck(isOk: isOk);
       if (!isOk) return SosLauncher.start(context, tripId: widget.tripId);
       if (await sending) return;
@@ -54,6 +71,8 @@ extension _TripBreakdownFlow on _TripScreenState {
   Future<void> _moveToRide(String rideId) async {
     _isLeaving = true;
     _closeSheet();
+    // TODO(board #632): show the covered and remaining fare split when there is a design reference for it
+    SangaToast.show('Your driver had to stop. We’re getting you another one.', tone: SangaToastTone.info);
     final restore = Get.find<SessionRestore>();
     final stack = await restore.retry();
     if (!mounted) return;
