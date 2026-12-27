@@ -19,7 +19,6 @@ import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
 import 'package:sanga_ride/core/services/last_trip_store.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
-import 'package:sanga_ride/model/trip/trip_breakdown.dart';
 import 'package:sanga_ride/view/delivery/live/widgets/delivery_refused_content.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
 import 'package:sanga_ride/view/safety/widgets/dial_number.dart';
