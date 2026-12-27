@@ -176,7 +176,10 @@ extension _TripSheets on _TripScreenState {
       await startMatching(context);
       final match = Get.find<RideMatchController>().state;
       final needsReview =
-          match is MatchFailed && (match.reason == MatchFailure.quoteExpired || match.reason.isWalletShort);
+          match is MatchFailed &&
+          (match.reason == MatchFailure.quoteExpired ||
+              match.reason == MatchFailure.owed ||
+              match.reason.isWalletShort);
       if (!mounted || !needsReview) return;
     } else {
       SangaToast.show('Check the price and payment, then book.', tone: SangaToastTone.info);

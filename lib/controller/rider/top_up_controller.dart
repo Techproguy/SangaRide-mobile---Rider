@@ -292,7 +292,7 @@ class TopUpController extends GetxController {
     if (key == null || amount == null || since == null) return const ReconciledPending<TopUp>();
     final found = (await _listTopUps(key)).where((topUp) {
       final createdAt = topUp.createdAt;
-      return topUp.amount?.minor == amount.minor && (createdAt == null || !createdAt.isBefore(since));
+      return (draft.settlesOwed || topUp.amount?.minor == amount.minor) && (createdAt == null || !createdAt.isBefore(since));
     });
     return found.isEmpty ? const ReconciledNotDone<TopUp>() : ReconciledDone<TopUp>(found.first);
   }

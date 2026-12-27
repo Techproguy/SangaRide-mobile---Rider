@@ -185,6 +185,7 @@ extension RideRequestPayload on RideRequestController {
       _estimate.value = null;
       forgetLockedQuote();
     }
+    if (problem == BookingProblem.owed) _scheduleMutation?.reset();
     return ScheduleRejected(problem);
   }
 

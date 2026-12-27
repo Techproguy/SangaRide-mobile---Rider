@@ -49,8 +49,15 @@ extension TopUpResume on TopUpController {
   }
 
   Future<void> resumeTransfer(String id) {
+    final stored = SavedTopUp.tryFromJson(SessionStorage.drafts.read(_draftKey));
     return resume(
-      SavedTopUp(intentKey: '', method: TopUpMethod.transfer, amount: draft.amount ?? Money.zero(), topUpId: id),
+      SavedTopUp(
+        intentKey: '',
+        method: TopUpMethod.transfer,
+        amount: draft.amount ?? Money.zero(),
+        topUpId: id,
+        settlesOwed: stored?.topUpId == id ? stored!.settlesOwed : draft.settlesOwed,
+      ),
     );
   }
 
@@ -66,7 +73,7 @@ extension TopUpResume on TopUpController {
     }
     if (target.intentKey.isEmpty) return null;
     final found = await _listTopUps(target.intentKey);
-    return found.where((topUp) => topUp.amount?.minor == target.amount.minor).firstOrNull;
+    return found.where((topUp) => target.settlesOwed || topUp.amount?.minor == target.amount.minor).firstOrNull;
   }
 
   SavedTopUp? _fromMeState() {

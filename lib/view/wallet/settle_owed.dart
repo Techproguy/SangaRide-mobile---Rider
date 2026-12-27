@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/controller/rider/top_up_controller.dart';
 import 'package:sanga_ride/controller/rider/wallet_bindings.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/wallet_endpoints.dart';
@@ -32,7 +33,19 @@ Future<bool> showOwedSheet(BuildContext context, [Map<String, dynamic> data = co
   return settleOwed(context);
 }
 
+bool _isSettling = false;
+
 Future<bool> settleOwed(BuildContext context) async {
+  if (_isSettling) return false;
+  _isSettling = true;
+  try {
+    return await _payOwed(context);
+  } finally {
+    _isSettling = false;
+  }
+}
+
+Future<bool> _payOwed(BuildContext context) async {
   const scope = WalletScope.personal();
   final Money? amount;
   try {
@@ -51,10 +64,30 @@ Future<bool> settleOwed(BuildContext context) async {
     await Get.find<SessionRestore>().refreshQuietly();
     return true;
   }
-  WalletControllers.topUp(scope).begin(amount: amount, settlesOwed: true);
+  final topUp = WalletControllers.topUp(scope);
   await WalletControllers.wallet(scope).open();
+  final pending = await topUp.reviveSaved();
   if (!context.mounted) return false;
-  final paid = await context.push<bool>(WalletRoutes.topUpMethodOf()) ?? false;
+  final location = await _paymentLocation(topUp, amount, pending);
+  if (location == null || !context.mounted) return false;
+  await context.push<bool>(location);
+  final paid = topUp.state is TopUpSucceeded;
   if (paid) await Get.find<SessionRestore>().refreshQuietly();
   return paid;
+}
+
+Future<String?> _paymentLocation(TopUpController topUp, Money amount, SavedTopUp? pending) async {
+  if (pending == null || !pending.settlesOwed) {
+    topUp.begin(amount: amount, settlesOwed: true);
+    return WalletRoutes.topUpMethodOf();
+  }
+  final id = pending.topUpId;
+  if (id == null) {
+    SangaToast.show(WalletCopy.earlierUnchecked, tone: SangaToastTone.warning);
+    return null;
+  }
+  topUp.begin(amount: pending.amount, settlesOwed: true);
+  if (pending.method == TopUpMethod.transfer) return WalletRoutes.topUpTransferOf(resumeId: id);
+  await topUp.resume(pending);
+  return WalletRoutes.topUpCardOf();
 }
