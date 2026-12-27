@@ -7,6 +7,7 @@ import 'package:sanga_ride/controller/rider/top_up_controller.dart';
 import 'package:sanga_ride/controller/rider/wallet_bindings.dart';
 import 'package:sanga_ride/core/router/wallet_routes.dart';
 import 'package:sanga_ride/model/wallet/wallet.dart';
+import 'package:sanga_ride/view/wallet/settle_owed.dart';
 import 'package:sanga_ride/view/wallet/wallet_copy.dart';
 import 'package:sanga_ride/view/wallet/widgets/balance_card.dart';
 import 'package:sanga_ride/view/wallet/widgets/pending_transfer_card.dart';
@@ -110,6 +111,11 @@ class _WalletBodyState extends State<WalletBody> {
     if (mounted) unawaited(_reloadAll());
   }
 
+  Future<void> _settle() async {
+    await settleOwed(context);
+    if (mounted) unawaited(_reloadAll());
+  }
+
   VoidCallback? get _addMoney =>
       widget.canTopUp ? () => _push(WalletRoutes.topUpOf(groupId: widget.scope.groupId)) : null;
 
@@ -144,6 +150,8 @@ class _WalletBodyState extends State<WalletBody> {
               title: WalletCopy.owedTitle,
               message: WalletCopy.owedMessage(overview.outstanding.format()),
               tone: SangaTone.warning,
+              actionLabel: WalletCopy.payNow,
+              onAction: () => _settle(),
             ),
           if (showsSaved && widget.canTopUp)
             ResumeTopUpCard(saved: saved, isBusy: _isOpeningSaved, onTap: () => _openSaved(saved)),

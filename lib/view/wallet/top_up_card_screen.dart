@@ -151,7 +151,12 @@ class _TopUpCardScreenState extends State<TopUpCardScreen> {
   Future<void> _celebrate(TopUpSucceeded result) async {
     if (_isFinishing) return;
     _isFinishing = true;
-    await showTopUpSuccessSheet(context: context, result: result, scope: widget.scope);
+    await showTopUpSuccessSheet(
+      context: context,
+      result: result,
+      scope: widget.scope,
+      settlesOwed: _topUp.draft.settlesOwed,
+    );
     if (mounted) context.pop(true);
   }
 
@@ -165,20 +170,27 @@ class _TopUpCardScreenState extends State<TopUpCardScreen> {
       final amount = _topUp.draft.amount;
       final overview = _wallet.overview;
       final state = _topUp.state;
+      final settlesOwed = _topUp.draft.settlesOwed;
       final isBusy =
           state is TopUpSubmitting || state is TopUpOtp || state is TopUpConfirming || state is TopUpChecking;
-      if (amount == null || overview == null) return const Scaffold();
+      if (amount == null || (overview == null && !settlesOwed)) return const Scaffold();
       return PopScope(
         canPop: !isBusy,
         child: SangaPageLayout(
-          title: WalletCopy.addMoney,
-          footer: SangaButton.primary(label: WalletCopy.addAmount(amount), onPressed: isBusy ? null : _submit),
+          title: settlesOwed ? WalletCopy.settleTitle : WalletCopy.addMoney,
+          footer: SangaButton.primary(
+            label: settlesOwed ? WalletCopy.payAmount(amount) : WalletCopy.addAmount(amount),
+            onPressed: isBusy ? null : _submit,
+          ),
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: SangaSpacing.lg,
               children: [
-                AmountTile(label: WalletCopy.addingTo(widget.scope), amount: amount),
+                AmountTile(
+                  label: settlesOwed ? WalletCopy.amountDue : WalletCopy.addingTo(widget.scope),
+                  amount: amount,
+                ),
                 const SangaNotice(
                   message: WalletCopy.cardCheckoutNote,
                   tone: SangaTone.neutral,

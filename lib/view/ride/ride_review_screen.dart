@@ -26,6 +26,8 @@ import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride/view/ride/widgets/scheduled_success.dart';
 import 'package:sanga_ride/view/ride/who_for/widgets/ride_for_summary_row.dart';
 import 'package:sanga_ride/view/ride/widgets/trip_type_icon.dart';
+import 'package:sanga_ride/view/wallet/settle_owed.dart';
+import 'package:sanga_ride/view/wallet/widgets/owed_notice.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class RideReviewScreen extends StatefulWidget {
@@ -71,6 +73,8 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
     final outcome = await ride.scheduleBooking();
     if (!mounted || outcome == null) return;
     switch (outcome) {
+      case ScheduleRejected(problem: BookingProblem.owed):
+        if (await showOwedSheet(context) && mounted) await _schedule(ride);
       case ScheduleRejected(:final problem):
         if (problem == BookingProblem.quoteExpired && !ride.priceChanged) unawaited(ride.refreshQuote());
         SangaToast.show(problem.message, tone: SangaToastTone.error);
@@ -197,6 +201,7 @@ class _RideReviewScreenState extends State<RideReviewScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const OwedNotice(padding: EdgeInsets.only(bottom: SangaSpacing.sm)),
         if (isPriced)
           Padding(
             padding: const EdgeInsets.only(bottom: SangaSpacing.sm),

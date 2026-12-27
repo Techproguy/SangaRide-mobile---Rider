@@ -4,9 +4,6 @@ abstract final class RestrictionCopy {
   static const String appeal = 'Appeal';
   static const String support = 'Support';
   static const String whatYouOwe = 'What you owe';
-  static String owedMessage(String amount) => 'You owe $amount. Contact Support to pay it off.';
-  static const String owedTitle = 'Ride fee to settle';
-  static const String owedAction = 'Contact Support';
   static const String paymentUnavailable = 'That payment method isn’t available in your country. Pay by card.';
   static const String walletUnavailable = 'Wallet isn’t available in your country yet.';
   static const String downloadMyData = 'Download my data';

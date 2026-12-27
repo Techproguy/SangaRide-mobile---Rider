@@ -69,7 +69,12 @@ class _TopUpTransferScreenState extends State<TopUpTransferScreen> {
   Future<void> _celebrate(TopUpSucceeded result) async {
     if (_isFinishing) return;
     _isFinishing = true;
-    await showTopUpSuccessSheet(context: context, result: result, scope: widget.scope);
+    await showTopUpSuccessSheet(
+      context: context,
+      result: result,
+      scope: widget.scope,
+      settlesOwed: _topUp.draft.settlesOwed,
+    );
     if (mounted) context.pop(true);
   }
 
@@ -88,6 +93,8 @@ class _TopUpTransferScreenState extends State<TopUpTransferScreen> {
     if (mounted) setState(() => _isRechecking = false);
   }
 
+  String get _amountLabel => _topUp.draft.settlesOwed ? WalletCopy.amountDue : WalletCopy.addingTo(widget.scope);
+
   Widget _body(TopUpState state, Money? amount, VirtualAccount? account, LinkState link) {
     if (amount == null && state is! TopUpFailed && state is! TopUpSubmitting) return const SizedBox.shrink();
     return switch (state) {
@@ -95,7 +102,7 @@ class _TopUpTransferScreenState extends State<TopUpTransferScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: SangaSpacing.lg,
         children: [
-          AmountTile(label: WalletCopy.addingTo(widget.scope), amount: amount),
+          AmountTile(label: _amountLabel, amount: amount),
           TransferAccountCard(account: account, amount: amount, onCopy: _copy),
         ],
       ),
@@ -169,7 +176,7 @@ class _TopUpTransferScreenState extends State<TopUpTransferScreen> {
       return PopScope(
         canPop: state is! TopUpSubmitting && state is! TopUpChecking,
         child: SangaPageLayout(
-          title: WalletCopy.addMoney,
+          title: _topUp.draft.settlesOwed ? WalletCopy.settleTitle : WalletCopy.addMoney,
           footer: _footer(state, amount),
           children: [_body(state, amount, account, link)],
         ),

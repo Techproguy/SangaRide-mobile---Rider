@@ -18,6 +18,7 @@ import 'package:sanga_ride/view/ride/matching/searching_sheet.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_option_schedule_format.dart';
 import 'package:sanga_ride/view/ride/widgets/ride_payment_row.dart';
 import 'package:sanga_ride/view/ride/widgets/scheduled_success.dart';
+import 'package:sanga_ride/view/wallet/settle_owed.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
@@ -51,6 +52,8 @@ Future<void> _present(BuildContext context, {required bool replacingOffers}) asy
       return _openExisting(context, reason);
     case final MatchBlocked blocked:
       return _showBlocked(context, blocked, replacingOffers: replacingOffers);
+    case MatchFailed(:final reason, :final data) when reason == MatchFailure.owed:
+      return _settleThenBook(context, data, replacingOffers: replacingOffers);
     case MatchFailed(:final code, :final reason)
         when code != null && !reason.isWalletShort && trip.tripType.handlesOwnRejections && !replacingOffers:
       return;
@@ -94,6 +97,11 @@ Future<void> _present(BuildContext context, {required bool replacingOffers}) asy
     case null:
       break;
   }
+}
+
+Future<void> _settleThenBook(BuildContext context, Map<String, dynamic> data, {required bool replacingOffers}) async {
+  final paid = await showOwedSheet(context, data);
+  if (paid && context.mounted) await startMatching(context, replacingOffers: replacingOffers);
 }
 
 Future<void> _openExisting(BuildContext context, MatchFailure reason) async {

@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/controller/rider/wallet_bindings.dart';
 import 'package:sanga_ride/model/wallet/wallet.dart';
 import 'package:sanga_ride/view/wallet/top_up_amount_screen.dart';
 import 'package:sanga_ride/view/wallet/top_up_card_screen.dart';
@@ -51,6 +52,8 @@ abstract final class WalletRoutes {
     return groupId == null ? const WalletScope.personal() : WalletScope.group(groupId);
   }
 
+  static bool _settlesOwed(GoRouterState state) => WalletControllers.topUp(_scopeOf(state)).draft.settlesOwed;
+
   static List<RouteBase> _routes(String prefix) => [
     GoRoute(
       path: '$prefix$wallet',
@@ -77,11 +80,11 @@ abstract final class WalletRoutes {
     ),
     GoRoute(
       path: '$prefix$topUpMethod',
-      builder: (context, state) => WalletGate(child: TopUpMethodScreen(scope: _scopeOf(state))),
+      builder: (context, state) => WalletGate(isAllowed: () => _settlesOwed(state), child: TopUpMethodScreen(scope: _scopeOf(state))),
     ),
     GoRoute(
       path: '$prefix$topUpCard',
-      builder: (context, state) => WalletGate(child: TopUpCardScreen(scope: _scopeOf(state))),
+      builder: (context, state) => WalletGate(isAllowed: () => _settlesOwed(state), child: TopUpCardScreen(scope: _scopeOf(state))),
     ),
     GoRoute(
       path: '$prefix$topUpTransfer',

@@ -25,6 +25,12 @@ abstract final class WalletCopy {
   static const String reconnecting = 'Trouble reaching Sanga. We’ll keep trying.';
 
   static const String addMoney = 'Add money';
+  static const String settleTitle = 'Settle up';
+  static const String amountDue = 'Amount due';
+  static const String paidUpTitle = 'All paid up';
+  static const String paidUpMessage = 'You can book rides again.';
+  static const String payNow = 'Pay';
+  static const String nothingDue = 'Nothing left to pay';
   static const String enterAmount = 'Amount';
   static const String pickAnotherWay = 'Pick another way';
   // TODO(board #270): read the provider name when top ups send checkout.providerName
@@ -137,10 +143,11 @@ abstract final class WalletCopy {
 
   static String transactionsTitle(WalletScope scope) => scope.isGroup ? 'Group wallet activity' : 'Transaction history';
 
-  static const String owedTitle = 'You owe a ride fee';
+  static const String owedTitle = 'Unpaid fare';
 
-  static String owedMessage(String amount) =>
-      'A cancelled or missed ride left your wallet short by $amount. Your next top up pays it off first.';
+  static String owedMessage(String amount) => '$amount from an earlier ride. Your next top up clears it first.';
+
+  static String payAmount(Money amount) => 'Pay ${WalletFormat.money(amount)}';
 
   static String balanceLabel(WalletScope scope) => scope.isGroup ? 'Group balance' : 'Your balance';
 

@@ -8,6 +8,7 @@ Future<void> showTopUpSuccessSheet({
   required BuildContext context,
   required TopUpSucceeded result,
   required WalletScope scope,
+  bool settlesOwed = false,
 }) {
   final balance = result.balance;
   final added = WalletFormat.money(result.amount);
@@ -15,12 +16,10 @@ Future<void> showTopUpSuccessSheet({
     isFrosted: true,
     context: context,
     status: SangaStatus.success,
-    title: WalletCopy.moneyAdded,
-    message: WalletCopy.topUpSuccess(
-      scope,
-      added: added,
-      balance: balance == null ? null : WalletFormat.money(balance),
-    ),
+    title: settlesOwed ? WalletCopy.paidUpTitle : WalletCopy.moneyAdded,
+    message: settlesOwed
+        ? WalletCopy.paidUpMessage
+        : WalletCopy.topUpSuccess(scope, added: added, balance: balance == null ? null : WalletFormat.money(balance)),
     actionLabel: WalletCopy.done,
   );
 }

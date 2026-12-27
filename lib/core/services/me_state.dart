@@ -50,6 +50,7 @@ class MeState {
     this.onboardingStep,
     this.serverTime,
     this.standing,
+    this.outstandingBlocksBooking = false,
   });
 
   factory MeState.fromEnvelope(Object? body) {
@@ -73,6 +74,7 @@ class MeState {
       serverTime: data.timeOrNull('serverTime'),
       // TODO(board #290): confirm /me/state carries status, restriction and outstandingBalance, else the profile fetch stays the only source
       standing: AccountStanding.tryFromReader(data),
+      outstandingBlocksBooking: data.boolOr('outstandingBlocksBooking', false),
     );
   }
 
@@ -85,6 +87,7 @@ class MeState {
   final OnboardingStep? onboardingStep;
   final DateTime? serverTime;
   final AccountStanding? standing;
+  final bool outstandingBlocksBooking;
 
   static T? _tryRead<T>(JsonReader data, String key, T Function(JsonReader item) parse) {
     final item = data.objectOrNull(key);

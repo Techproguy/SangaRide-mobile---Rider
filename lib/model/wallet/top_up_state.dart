@@ -2,13 +2,17 @@ import 'package:sanga_ride/model/wallet/top_up.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class TopUpDraft {
-  const TopUpDraft({this.amount, this.method = TopUpMethod.card});
+  const TopUpDraft({this.amount, this.method = TopUpMethod.card, this.settlesOwed = false});
 
   final Money? amount;
   final TopUpMethod method;
+  final bool settlesOwed;
 
-  TopUpDraft copyWith({Money? Function()? amount, TopUpMethod? method}) =>
-      TopUpDraft(amount: amount == null ? this.amount : amount(), method: method ?? this.method);
+  TopUpDraft copyWith({Money? Function()? amount, TopUpMethod? method, bool? settlesOwed}) => TopUpDraft(
+    amount: amount == null ? this.amount : amount(),
+    method: method ?? this.method,
+    settlesOwed: settlesOwed ?? this.settlesOwed,
+  );
 }
 
 enum OtpStage { ready, verifying, mismatch, failed }

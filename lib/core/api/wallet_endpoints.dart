@@ -8,6 +8,8 @@ abstract final class WalletEndpoints {
   static const String topUpCreate = '/wallet/topup';
   static const String topUp = '/wallet/topups/:id';
   static const String topUpAuthorize = '/wallet/topups/:id/authorize';
+  static const String outstanding = '/wallet/outstanding';
+  static const String outstandingPay = '/wallet/outstanding/pay';
 
   static const String _group = '/groups/:groupId';
 

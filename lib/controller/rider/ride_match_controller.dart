@@ -290,6 +290,12 @@ class RideMatchController extends GetxController {
       _state.value = MatchFailed(alreadyBooked, code: error.code, data: error.data);
       return;
     }
+    if (error.code == ServerCode.outstandingBalanceDue) {
+      _trip.forgetLockedQuote();
+      _refreshRestore();
+      _state.value = MatchFailed(MatchFailure.owed, code: error.code, data: error.data);
+      return;
+    }
     if (error.code == ServerCode.quoteExpired) {
       _trip.forgetLockedQuote();
       if (_shouldRequoteApproved(payload)) {

@@ -317,6 +317,7 @@ enum BookingProblem {
   sameCity('same_city', IntercityCopy.sameCity),
   reminderTooLate('reminder_too_late', 'This ride is too close for a reminder.'),
   tooEarly('too_early', 'Your flight hasn’t landed yet. You can notify your driver once it has.'),
+  owed(ServerCode.outstandingBalanceDue, 'An earlier ride still has money to pay.'),
   quoteExpired(ServerCode.quoteExpired, 'Your price changed. Have a look at the new one, then go again.'),
   notFound(ServerCode.notFound, 'We can’t find that ride. It may already be gone.'),
   connection('connection', SangaCommonCopy.offlineAnotherGo),

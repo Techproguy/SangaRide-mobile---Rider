@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:sanga_ride/view/wallet/widgets/owed_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -87,7 +88,7 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
     await startMatching(context);
     if (!mounted) return;
     final state = _match.state;
-    if (state is MatchFailed && state.code != null && !state.reason.isWalletShort && !state.reason.isAlreadyBooked) {
+    if (state is MatchFailed && state.code != null && !state.reason.isWalletShort && !state.reason.isAlreadyBooked && state.reason != MatchFailure.owed) {
       await _handleRejection(state);
     }
   }
@@ -153,6 +154,7 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
               Text(tier.fare.format(), style: SangaTextStyles.cardValue),
             ],
           ),
+        const OwedNotice(),
         if (tier != null) RidePaymentRow(fare: () => tier.fare, isEnabled: !isBusy && !_match.isLive),
         SangaButton.primary(
           label: 'Find a driver',

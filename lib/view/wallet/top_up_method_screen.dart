@@ -41,7 +41,7 @@ class TopUpMethodScreen extends StatelessWidget {
       final methods = [if (wallet.overview?.canPayByTransfer ?? false) TopUpMethod.transfer, TopUpMethod.card];
       final selected = methods.contains(draft.method) ? draft.method : TopUpMethod.card;
       return SangaPageLayout(
-        title: WalletCopy.addMoney,
+        title: draft.settlesOwed ? WalletCopy.settleTitle : WalletCopy.addMoney,
         footer: SangaButton.primary(
           label: selected == TopUpMethod.card ? WalletCopy.payByCard : WalletCopy.payByTransfer,
           onPressed: () {
@@ -52,7 +52,11 @@ class TopUpMethodScreen extends StatelessWidget {
           Column(
             spacing: SangaSpacing.lg,
             children: [
-              if (amount != null) AmountTile(label: WalletCopy.addingTo(scope), amount: amount),
+              if (amount != null)
+                AmountTile(
+                  label: draft.settlesOwed ? WalletCopy.amountDue : WalletCopy.addingTo(scope),
+                  amount: amount,
+                ),
               Column(
                 spacing: SangaSpacing.sm,
                 children: [

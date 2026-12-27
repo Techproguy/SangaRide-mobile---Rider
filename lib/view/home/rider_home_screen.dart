@@ -241,7 +241,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
                         onAppeal: () => RestrictedActions.appeal(context),
                         onSupport: () => RestrictedActions.support(context),
                         onOwed: () =>
-                            unawaited(RestrictedActions.whatYouOwe(context, _users.user!.outstandingBalance!)),
+                            unawaited(RestrictedActions.whatYouOwe(context)),
                       );
                     }
                     return HomePanel(

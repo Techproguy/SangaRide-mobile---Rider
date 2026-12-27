@@ -29,7 +29,11 @@ extension TopUpResume on TopUpController {
     if (id == null) return;
     final epoch = _epoch.next();
     _stopPolling();
-    _draft.value = draft.copyWith(amount: () => target.amount, method: target.method);
+    _draft.value = draft.copyWith(
+      amount: () => target.amount,
+      method: target.method,
+      settlesOwed: target.settlesOwed,
+    );
     _state.value = TopUpSubmitting(target.method);
     try {
       final topUp = await _fetch(id);
@@ -83,7 +87,12 @@ extension TopUpResume on TopUpController {
   }
 
   Future<void> _persistIntent(Mutation<TopUp> mutation, TopUpMethod method, Money amount) {
-    final intent = SavedTopUp(intentKey: mutation.key.value, method: method, amount: amount);
+    final intent = SavedTopUp(
+      intentKey: mutation.key.value,
+      method: method,
+      amount: amount,
+      settlesOwed: draft.settlesOwed,
+    );
     _saved.value = null;
     return SessionStorage.drafts.write(_draftKey, intent.toJson());
   }
@@ -96,6 +105,7 @@ extension TopUpResume on TopUpController {
           intentKey: _creation?.key.value ?? '',
           method: method,
           amount: topUp.amount ?? draft.amount ?? Money.zero(),
+          settlesOwed: draft.settlesOwed,
         );
     final next = base.copyWith(topUpId: topUp.id, status: topUp.status);
     await SessionStorage.drafts.write(_draftKey, next.toJson());

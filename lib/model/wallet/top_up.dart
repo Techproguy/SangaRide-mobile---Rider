@@ -174,7 +174,7 @@ enum TopUpFailure {
     'You’re offline',
     'We couldn’t confirm this top up. Get back online, then look at your wallet before you try again.',
   ),
-  unknown('unknown', 'Top up didn’t go through', 'Something went wrong on our side. Give it another go.');
+  unknown('unknown', 'Payment didn’t go through', 'Something went wrong on our side. Give it another go.');
 
   const TopUpFailure(this.code, this.title, this.message);
 
@@ -193,7 +193,14 @@ enum TopUpFailure {
 }
 
 class SavedTopUp {
-  const SavedTopUp({required this.intentKey, required this.method, required this.amount, this.topUpId, this.status});
+  const SavedTopUp({
+    required this.intentKey,
+    required this.method,
+    required this.amount,
+    this.topUpId,
+    this.status,
+    this.settlesOwed = false,
+  });
 
   static SavedTopUp? tryFromJson(Map<String, dynamic>? json) {
     if (json == null) return null;
@@ -209,6 +216,7 @@ class SavedTopUp {
       amount: amount,
       topUpId: reader.strOrNull('topUpId'),
       status: status == null ? null : TopUpStatus.fromCode(status),
+      settlesOwed: reader.boolOr('settlesOwed', false),
     );
   }
 
@@ -217,6 +225,7 @@ class SavedTopUp {
   final Money amount;
   final String? topUpId;
   final TopUpStatus? status;
+  final bool settlesOwed;
 
   Map<String, dynamic> toJson() => {
     'intentKey': intentKey,
@@ -224,6 +233,7 @@ class SavedTopUp {
     'amount': amount.toJson(),
     'topUpId': ?topUpId,
     'status': ?status?.code,
+    if (settlesOwed) 'settlesOwed': true,
   };
 
   SavedTopUp copyWith({String? topUpId, TopUpStatus? status}) => SavedTopUp(
@@ -232,5 +242,6 @@ class SavedTopUp {
     amount: amount,
     topUpId: topUpId ?? this.topUpId,
     status: status ?? this.status,
+    settlesOwed: settlesOwed,
   );
 }

@@ -67,12 +67,12 @@ class TopUpController extends GetxController {
     super.onClose();
   }
 
-  void begin({Money? amount}) {
+  void begin({Money? amount, bool settlesOwed = false}) {
     _stopPolling();
     _disposeMutations();
     _epoch.next();
     _state.value = const TopUpEditing();
-    _draft.value = TopUpDraft(amount: amount, method: _lastMethod ?? TopUpMethod.card);
+    _draft.value = TopUpDraft(amount: amount, method: _lastMethod ?? TopUpMethod.card, settlesOwed: settlesOwed);
   }
 
   void keepWatching() {
@@ -229,12 +229,13 @@ class TopUpController extends GetxController {
     _disposeCreation();
     _creationAmount = amount;
     _creationStartedAt = ServerClock.instance.now().subtract(creationClockSkew);
+    final settlesOwed = draft.settlesOwed;
     final mutation = Mutation<TopUp>(
       intent: IdempotencyIntent.topUp(method.code),
       run: (key) async {
         final response = await _api.post(
-          WalletEndpoints.topUpCreateOf(scope.groupId),
-          data: {'amount': amount.major, 'method': method.serverCode},
+          settlesOwed ? WalletEndpoints.outstandingPay : WalletEndpoints.topUpCreateOf(scope.groupId),
+          data: {if (!settlesOwed) 'amount': amount.major, 'method': method.serverCode},
           key: key,
           suppressErrorToast: true,
         );

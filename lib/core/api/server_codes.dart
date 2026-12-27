@@ -47,6 +47,7 @@ abstract final class ServerCode {
   static const String otpMismatch = 'otp_mismatch';
   static const String otpTooManyAttempts = 'otp_too_many_attempts';
   static const String otpTooSoon = 'otp_too_soon';
+  static const String outstandingBalanceDue = 'outstanding_balance_due';
   static const String phoneAlreadyExists = 'phone_already_exists';
   static const String phoneTaken = 'phone_taken';
   static const String photoUnreadable = 'photo_unreadable';
