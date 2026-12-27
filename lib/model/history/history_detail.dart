@@ -170,6 +170,7 @@ class HistoryDetail {
     this.driver,
     this.vehicle,
     this.ratedStars,
+    this.rateUntil,
     this.cancellation,
     this.delivery,
     this.returnFee,
@@ -217,6 +218,7 @@ class HistoryDetail {
           if (HistoryEventType.ofTrip(event.type, isDelivery: kind.isDelivery) case final type?)
             HistoryEvent(type: type, at: event.at),
       ],
+      rateUntil: DateTime.tryParse(reader.strOrNull('rateUntil') ?? ''),
       ratedStars:
           reader.objectOrNull('rating')?.intOrNull('stars') ??
           receiptReader?.objectOrNull('rating')?.intOrNull('stars'),
@@ -276,6 +278,7 @@ class HistoryDetail {
   final DriverVehicle? vehicle;
   final List<HistoryEvent> events;
   final int? ratedStars;
+  final DateTime? rateUntil;
   final HistoryCancellation? cancellation;
   final HistoryDelivery? delivery;
   final Money? returnFee;
@@ -292,8 +295,9 @@ class HistoryDetail {
 
   bool get canRebook => kind == HistoryKind.ride;
 
-  // TODO(board #637): also hide rating after the window closes when the ride sends rateUntil
-  bool get canRate => isCompleted && driver != null && ratedStars == null;
+  bool get canRate => isCompleted && driver != null && ratedStars == null && !_isRatingClosed;
+
+  bool get _isRatingClosed => rateUntil?.isBefore(ServerClock.instance.now()) ?? false;
 
   bool get hasReceipt => isCompleted && paidWith != null;
 
@@ -329,6 +333,7 @@ class HistoryDetail {
     driver: value,
     vehicle: vehicle,
     ratedStars: ratedStars,
+    rateUntil: rateUntil,
     cancellation: cancellation,
     delivery: delivery,
     returnFee: returnFee,
