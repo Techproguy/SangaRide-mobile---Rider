@@ -17,6 +17,7 @@ extension _TripBreakdownFlow on _TripScreenState {
     return true;
   }
 
+  // TODO(board #632): ask again after a restart when the new ride or GET /me/state carries the unanswered safety check
   Future<void> _askSafetyCheck(String prompt) async {
     _isHandlingBreakdown = true;
     _popPagesAbove();

@@ -50,6 +50,7 @@ Future<bool> _payOwed(BuildContext context) async {
   final Money? amount;
   try {
     final response = await Get.find<ApiService>().get(WalletEndpoints.outstanding, suppressErrorToast: true);
+    // TODO(board #632): show the amount that will be charged when GET /wallet/outstanding sends it, as debts under 100 are charged at 100
     amount = JsonReader(response.dataMapOrEmpty).moneyOrNull('amount');
   } on Object catch (error) {
     SangaToast.show(LoadProblem.of(error).message, tone: SangaToastTone.error);
