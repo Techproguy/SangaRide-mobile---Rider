@@ -314,6 +314,23 @@ class TripController extends GetxController {
     _state.value = TripState.of(current.withLocal(livePosition: _livePosition));
   }
 
+  Future<bool> answerSafetyCheck({required bool isOk}) async {
+    final id = _tripId;
+    if (id == null) return false;
+    try {
+      await _api.post(
+        AppEndpoints.liveTripBreakdownCheckInOf(id),
+        data: {'ok': isOk},
+        key: IdempotencyKey.newFor(IdempotencyIntent.tripAction('check_in')),
+        suppressErrorToast: true,
+      );
+      return true;
+    } catch (error) {
+      log('safety check in failed: $error', name: 'TripController');
+      return false;
+    }
+  }
+
   void markEventSeen(String? eventId) {
     if (eventId != null) _seenEvents.add(eventId);
   }

@@ -70,6 +70,7 @@ class AppEndpoints {
   static const String liveTripPin = '$_liveTrip/pin';
   static const String liveTripReport = '$_liveTrip/report';
   static const String liveTripComplete = '$_liveTrip/complete';
+  static const String liveTripBreakdownCheckIn = '$_liveTrip/breakdown/check-in';
   static const String liveTripCall = '$_liveTrip/contact/call';
   static const String liveTripMessages = '$_liveTrip/messages';
   static const String liveTripRouteChangeQuote = '$_liveTrip/route-change/quote';
@@ -92,6 +93,8 @@ class AppEndpoints {
   static String liveTripReportOf(String id) => fillPath(liveTripReport, {'id': id});
 
   static String liveTripCompleteOf(String id) => fillPath(liveTripComplete, {'id': id});
+
+  static String liveTripBreakdownCheckInOf(String id) => fillPath(liveTripBreakdownCheckIn, {'id': id});
 
   static String liveTripCallOf(String id) => fillPath(liveTripCall, {'id': id});
 

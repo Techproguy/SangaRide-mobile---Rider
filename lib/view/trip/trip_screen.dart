@@ -19,6 +19,7 @@ import 'package:sanga_ride/core/router/trip_wrapup_routes.dart';
 import 'package:sanga_ride/core/services/last_trip_store.dart';
 import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/model/models.dart';
+import 'package:sanga_ride/model/trip/trip_breakdown.dart';
 import 'package:sanga_ride/view/delivery/live/widgets/delivery_refused_content.dart';
 import 'package:sanga_ride/view/ride/matching/matching_flow.dart';
 import 'package:sanga_ride/view/safety/widgets/dial_number.dart';
@@ -47,6 +48,7 @@ import 'package:sanga_ride/view/trip/widgets/verifying_panel.dart';
 import 'package:sanga_ride_maps/sanga_ride_maps.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
+part 'trip_breakdown.dart';
 part 'trip_panels.dart';
 part 'trip_sheets.dart';
 
@@ -87,6 +89,10 @@ class _TripScreenState extends State<TripScreen> {
   DeliveryPhase? _phase;
 
   bool _isLeaving = false;
+
+  bool _isHandlingBreakdown = false;
+
+  bool _hasHandledBreakdown = false;
 
   final GlobalKey<SangaMapSheetState> _sheet = GlobalKey();
 
@@ -147,6 +153,11 @@ class _TripScreenState extends State<TripScreen> {
     }
     final isAlerting = !Get.find<SosController>().isIdle;
     if (isAlerting && (next.runtimeType != previous.runtimeType || _phase != previousPhase)) _heldSheet = true;
+    final breakdown = next is TripLoaded ? next.trip.breakdown : null;
+    if (breakdown != null && breakdown.needsRider && !_hasHandledBreakdown) {
+      if (!_isHandlingBreakdown) unawaited(_handleBreakdown(breakdown));
+      return;
+    }
     switch (next) {
       case TripVerifying(:final trip) when previous is! TripVerifying && !isAlerting:
         unawaited(_showPin(trip));
@@ -165,7 +176,7 @@ class _TripScreenState extends State<TripScreen> {
           when previous is! TripCancelled && reason != TripCancelReason.riderCancelled:
         if (trip.isDelivery) _popPagesAbove();
         if (!isAlerting) unawaited(_showCancelled(trip, reason));
-      case TripRematching() when previous is! TripRematching:
+      case TripRematching(:final trip) when previous is! TripRematching && trip.breakdown?.continuesRideId == null:
         SangaToast.show('Your driver cancelled. We’re finding you another one.', tone: SangaToastTone.info);
         unawaited(_resumeMatching());
       case TripCompleted(:final trip):

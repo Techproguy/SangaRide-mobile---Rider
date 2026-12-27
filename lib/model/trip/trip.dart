@@ -11,6 +11,7 @@ import 'package:sanga_ride/model/trip/fee_payer.dart';
 import 'package:sanga_ride/model/trip/ride_snapshot.dart';
 import 'package:sanga_ride/model/trip/ride_booking.dart';
 import 'package:sanga_ride/model/trip/scheduled_wait.dart';
+import 'package:sanga_ride/model/trip/trip_breakdown.dart';
 import 'package:sanga_ride/model/trip/server_time.dart';
 import 'package:sanga_ride/model/trip/trip_delivery.dart';
 import 'package:sanga_ride/model/trip/wrapup/payment.dart';
@@ -274,6 +275,7 @@ class Trip {
     this.routeChange,
     this.roundTrip,
     this.hourly,
+    this.breakdown,
   });
 
   factory Trip.fromJson(Map<String, dynamic> json) {
@@ -334,6 +336,7 @@ class Trip {
       routeChange: RouteChangeStatus.tryFrom(reader.objectOrNull('routeChange')),
       roundTrip: TripRoundTrip.tryFrom(reader.objectOrNull('roundTrip'), currency: currency),
       hourly: TripHourly.tryFrom(reader.objectOrNull('hourly'), currency: currency),
+      breakdown: _tryRead<TripBreakdown?>(() => TripBreakdown.tryFrom(reader)),
     );
   }
 
@@ -441,6 +444,7 @@ class Trip {
   final RouteChangeStatus? routeChange;
   final TripRoundTrip? roundTrip;
   final TripHourly? hourly;
+  final TripBreakdown? breakdown;
 
   Trip withLocal({
     String? pin,
@@ -493,6 +497,7 @@ class Trip {
       routeChange: routeChange,
       roundTrip: roundTrip,
       hourly: hourly,
+      breakdown: breakdown,
     );
   }
 
