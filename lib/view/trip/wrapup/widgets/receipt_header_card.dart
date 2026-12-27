@@ -31,6 +31,10 @@ class ReceiptHeaderCard extends StatelessWidget {
           if (issuer.rcNumber != null)
             SangaDetailRow(icon: Icons.badge_outlined, label: 'RC number', value: issuer.rcNumber!),
           if (issuer.tin != null) SangaDetailRow(icon: Icons.badge_outlined, label: 'TIN', value: issuer.tin!),
+          if (issuer.registrationNumber case final number? when number.isNotEmpty && number != issuer.rcNumber)
+            SangaDetailRow(icon: Icons.badge_outlined, label: 'Registration number', value: number),
+          if (issuer.email case final email? when email.isNotEmpty)
+            SangaDetailRow(icon: Icons.mail_outline_rounded, label: 'Email', value: email),
         ],
         if (receipt.driverFirstName != null)
           SangaDetailRow(

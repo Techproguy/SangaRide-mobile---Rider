@@ -3,7 +3,14 @@ import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
 class ReceiptIssuer {
-  const ReceiptIssuer({required this.legalName, this.address, this.rcNumber, this.tin});
+  const ReceiptIssuer({
+    required this.legalName,
+    this.address,
+    this.rcNumber,
+    this.tin,
+    this.registrationNumber,
+    this.email,
+  });
 
   static ReceiptIssuer? tryFrom(JsonReader? json) {
     final legalName = json?.strOrNull('legalName');
@@ -13,6 +20,8 @@ class ReceiptIssuer {
       address: json.strOrNull('address'),
       rcNumber: json.strOrNull('rcNumber'),
       tin: json.strOrNull('tin'),
+      registrationNumber: json.strOrNull('registrationNumber'),
+      email: json.strOrNull('email'),
     );
   }
 
@@ -20,6 +29,8 @@ class ReceiptIssuer {
   final String? address;
   final String? rcNumber;
   final String? tin;
+  final String? registrationNumber;
+  final String? email;
 
   List<String> get lines => [legalName, ?address, if (rcNumber != null) 'RC $rcNumber', if (tin != null) 'TIN $tin'];
 }
