@@ -6,12 +6,15 @@ extension _TripBreakdownFlow on _TripScreenState {
     _popPagesAbove();
     final prompt = breakdown.checkInPrompt;
     if (prompt != null) await _checkIn(prompt);
-    final next = breakdown.continuationRideId;
-    if (next != null && mounted) await _showContinuation(breakdown);
     if (!mounted) return;
+    final next = breakdown.continuationRideId;
     _isHandlingBreakdown = false;
     _hasHandledBreakdown = true;
-    if (next != null) return _moveToRide(next);
+    if (next != null) {
+      // TODO(board #632): show the covered and remaining fare split when there is a design reference for it
+      SangaToast.show('Your driver had to stop. We’re getting you another one.', tone: SangaToastTone.info);
+      return _moveToRide(next);
+    }
     _previous = const TripLoading();
     _onState(_trip.state);
   }
@@ -46,29 +49,6 @@ extension _TripBreakdownFlow on _TripScreenState {
       if (await sending) return;
       SangaToast.show('We couldn’t send that. Give it another go.', tone: SangaToastTone.error);
     }
-  }
-
-  Future<void> _showContinuation(TripBreakdown breakdown) {
-    final covered = breakdown.coveredFare;
-    final remaining = breakdown.remainingFare;
-    return _present(
-      isDismissible: false,
-      padding: SangaSheetInsets.standard,
-      builder: (sheet) => PopScope(
-        canPop: false,
-        child: SangaStatusContent(
-          status: SangaStatus.caution,
-          icon: Icons.car_crash_outlined,
-          title: 'Your trip was stopped',
-          message: [
-            'We’re getting another driver to take you the rest of the way.',
-            if (covered != null && remaining != null)
-              'You pay ${covered.format()} for the distance so far and ${remaining.format()} for what’s left.',
-          ].join(' '),
-          action: SangaButton.primary(label: 'Continue', onPressed: () => Navigator.of(sheet).pop()),
-        ),
-      ),
-    );
   }
 
   Future<void> _moveToRide(String rideId) async {
