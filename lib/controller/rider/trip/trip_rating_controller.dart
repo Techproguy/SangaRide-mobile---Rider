@@ -94,11 +94,13 @@ class TripRatingController extends GetxController {
       final isDone = e is ApiException && e.statusCode == 409 && e.code == ServerCode.alreadyRated;
       if (!_epoch.isCurrent(epoch)) return false;
       final isClosed = e is ApiException && e.code == ServerCode.ratingWindowClosed;
+      final refusal = _refusalOf(e);
+      if (refusal != null) unawaited(loadTags());
       _state.value = isDone
           ? RatingSubmitted(rating)
           : isClosed
           ? RatingClosed(rating)
-          : RatingFailed(rating, refusal: _refusalOf(e));
+          : RatingFailed(rating, refusal: refusal);
       return isDone;
     }
     if (!_epoch.isCurrent(epoch)) return false;
