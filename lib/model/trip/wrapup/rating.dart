@@ -1,7 +1,7 @@
 import 'package:sanga_ride_core/sanga_ride_core.dart';
 import 'package:sanga_ride_ui/sanga_ride_ui.dart';
 
-// TODO(board #392): ask why on 3 stars or fewer, add do not match again and rate later when the owner brings it back
+// TODO(board #392): add do not match again and rate later when the owner brings it back
 class RatingTag {
   const RatingTag({required this.code, required this.label});
 
@@ -53,6 +53,8 @@ class DriverRating {
 
   bool get hasStars => stars > 0;
 
+  bool get isLow => hasStars && stars < 4;
+
   DriverRating withStars(int value, {required List<RatingTag> available}) {
     return DriverRating(
       stars: value,
@@ -101,7 +103,9 @@ final class RatingSubmitted extends RatingState {
 }
 
 final class RatingFailed extends RatingState {
-  const RatingFailed(super.rating);
+  const RatingFailed(super.rating, {this.refusal});
+
+  final String? refusal;
 
   static const String title = 'We couldn’t send your rating';
   static const String message = '${SangaCommonCopy.connectionAnotherGo} Your review is still here.';

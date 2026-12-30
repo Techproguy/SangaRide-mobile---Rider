@@ -18,6 +18,8 @@ abstract final class ServerCode {
   static const String alreadyPaid = 'already_paid';
   static const String alreadyRated = 'already_rated';
   static const String ratingWindowClosed = 'rating_window_closed';
+  static const String ratingReasonRequired = 'rating_reason_required';
+  static const String ratingTagStarMismatch = 'rating_tag_star_mismatch';
   static const String articleNotFound = 'article_not_found';
   static const String cardDeclined = 'card_declined';
   static const String cardExpired = 'card_expired';
@@ -72,6 +74,8 @@ abstract final class ServerCode {
   static const String reviewExists = 'review_exists';
 
   static bool isOtpMismatch(String? code) => code == otpMismatch || code == otpInvalid;
+
+  static const Set<String> ratingRefusals = {ratingReasonRequired, ratingTagStarMismatch};
 
   static const Set<String> paymentDeclines = {cardDeclined, cardExpired, insufficientBalance, groupWalletShort};
 }

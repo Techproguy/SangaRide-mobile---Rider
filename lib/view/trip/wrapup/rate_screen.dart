@@ -80,8 +80,16 @@ class _RateScreenState extends State<RateScreen> {
     return Obx(() {
       final receiptState = _receipt.state;
       final ratingState = _rating.state;
-      final tags = _rating.tags;
       final driver = receiptState is ReceiptLoaded ? receiptState.receipt.driver : null;
+      final isDelivery = receiptState is ReceiptLoaded && receiptState.receipt.isDelivery;
+      final rating = ratingState.rating;
+      final tags = [
+        for (final tag in _rating.tagsFor(rating.stars))
+          if (!isDelivery || tag.suitsDelivery) tag,
+      ];
+      final tagsFailed = _rating.tagsFailed;
+      final hasTags = _rating.hasTags;
+      final needsReason = !_isRated && rating.isLow && (tags.isEmpty ? !hasTags : !tags.any(rating.tags.contains));
       final isSubmitting = ratingState is RatingSubmitting || _tips.isSending;
       final isClosed = ratingState is RatingClosed;
       final receipt = _receipt.receipt;
@@ -97,9 +105,11 @@ class _RateScreenState extends State<RateScreen> {
               SangaButton.primary(label: 'Done', onPressed: _leave)
             else ...[
               SangaButton.primary(
-                label: _sendLabel(tip),
+                label: needsReason ? 'Pick a reason' : _sendLabel(tip),
                 isLoading: isSubmitting,
-                onPressed: driver != null && ratingState.rating.hasStars && !isOverLimit ? () => _submit(driver) : null,
+                onPressed: driver != null && rating.hasStars && !needsReason && !isOverLimit
+                    ? () => _submit(driver)
+                    : null,
               ),
               SangaTextAction(label: 'Skip', onPressed: isSubmitting ? null : _leave, isMuted: true),
             ],
@@ -121,13 +131,15 @@ class _RateScreenState extends State<RateScreen> {
                 ? const SizedBox.shrink()
                 : _RateBody(
                     driver: driver,
-                    isDelivery: receiptState is ReceiptLoaded && receiptState.receipt.isDelivery,
+                    isDelivery: isDelivery,
                     state: ratingState,
                     isSent: _isRated,
                     tipReceipt: canTip ? receipt : null,
                     receipt: receipt,
                     onViewReceipt: () => context.push(TripWrapUpRoutes.receiptOf(widget.tripId)),
                     tags: tags,
+                    tagsFailed: tagsFailed,
+                    onReloadTags: _rating.loadTags,
                     comment: _comment,
                     onStars: _rating.setStars,
                     onTag: _rating.toggleTag,
@@ -151,6 +163,8 @@ class _RateBody extends StatelessWidget {
     required this.receipt,
     required this.onViewReceipt,
     required this.tags,
+    required this.tagsFailed,
+    required this.onReloadTags,
     required this.comment,
     required this.onStars,
     required this.onTag,
@@ -166,6 +180,8 @@ class _RateBody extends StatelessWidget {
   final TripReceipt? receipt;
   final VoidCallback onViewReceipt;
   final List<RatingTag> tags;
+  final bool tagsFailed;
+  final VoidCallback onReloadTags;
   final TextEditingController comment;
   final ValueChanged<int> onStars;
   final ValueChanged<RatingTag> onTag;
@@ -192,16 +208,24 @@ class _RateBody extends StatelessWidget {
           duration: SangaMotion.morph,
           curve: SangaMotion.springBlock,
           alignment: Alignment.topCenter,
-          child: rating.hasStars && tags.isNotEmpty
+          child: rating.isLow && tagsFailed
+              ? SangaInlineMessage(
+                  icon: Icons.cloud_off_rounded,
+                  tone: SangaMessageTone.warning,
+                  title: 'We couldn’t load the reasons',
+                  message: SangaCommonCopy.connectionAnotherGo,
+                  actionLabel: 'Try again',
+                  onAction: onReloadTags,
+                )
+              : tags.isNotEmpty
               ? IgnorePointer(
                   ignoring: isLocked,
-                  child: RatingTagWrap(
-                    tags: [
-                      for (final tag in tags)
-                        if (tag.isOfferedFor(rating.stars) && (!isDelivery || tag.suitsDelivery)) tag,
+                  child: Column(
+                    spacing: SangaSpacing.sm,
+                    children: [
+                      Text(rating.isLow ? 'What went wrong?' : 'What went well?', style: SangaTextStyles.label),
+                      RatingTagWrap(tags: tags, selected: rating.tags, onToggle: onTag),
                     ],
-                    selected: rating.tags,
-                    onToggle: onTag,
                   ),
                 )
               : const SizedBox(width: double.infinity),
@@ -236,14 +260,14 @@ class _RateBody extends StatelessWidget {
             title: RatingClosed.title,
             message: RatingClosed.message,
           ),
-        if (state is RatingFailed)
+        if (state case RatingFailed(:final refusal))
           SangaInlineMessage(
-            icon: Icons.cloud_off_rounded,
+            icon: refusal == null ? Icons.cloud_off_rounded : Icons.error_outline_rounded,
             tone: SangaMessageTone.warning,
             title: RatingFailed.title,
-            message: RatingFailed.message,
-            actionLabel: 'Try again',
-            onAction: onRetry,
+            message: refusal ?? RatingFailed.message,
+            actionLabel: refusal == null ? 'Try again' : null,
+            onAction: refusal == null ? onRetry : null,
           ),
       ],
     );

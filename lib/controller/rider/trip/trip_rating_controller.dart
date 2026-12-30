@@ -14,6 +14,8 @@ class TripRatingController extends GetxController {
 
   final Rx<RatingState> _state = Rx<RatingState>(const RatingEditing(DriverRating()));
   final RxList<RatingTag> _tags = <RatingTag>[].obs;
+  final RxBool _hasTags = false.obs;
+  final RxBool _tagsFailed = false.obs;
   String? _tripId;
   IdempotencyKey? _key;
   String? _keyedRequest;
@@ -25,7 +27,9 @@ class TripRatingController extends GetxController {
 
   bool get isSubmitting => state is RatingSubmitting;
 
-  List<RatingTag> get tags => _tags;
+  bool get hasTags => _hasTags.value;
+
+  bool get tagsFailed => _tagsFailed.value && !_hasTags.value;
 
   List<RatingTag> tagsFor(int stars) => [
     for (final tag in _tags)
@@ -39,12 +43,15 @@ class TripRatingController extends GetxController {
   }
 
   Future<void> loadTags() async {
+    _tagsFailed.value = false;
     try {
       final response = await _api.get(AppEndpoints.ratingTags, suppressErrorToast: true);
       final tags = JsonReader.of({'tags': (response.data as Map)['data']}).listOf('tags', RatingTag.fromReader);
       _tags.assignAll(tags);
+      _hasTags.value = true;
     } catch (e) {
       log('rating tags failed: $e');
+      _tagsFailed.value = true;
     }
   }
 
@@ -91,13 +98,18 @@ class TripRatingController extends GetxController {
           ? RatingSubmitted(rating)
           : isClosed
           ? RatingClosed(rating)
-          : RatingFailed(rating);
+          : RatingFailed(rating, refusal: _refusalOf(e));
       return isDone;
     }
     if (!_epoch.isCurrent(epoch)) return false;
     _state.value = RatingSubmitted(rating);
     return true;
   }
+
+  String? _refusalOf(Object error) =>
+      error is ApiException && ServerCode.ratingRefusals.contains(error.code) && error.message.isNotEmpty
+      ? error.message
+      : null;
 
   IdempotencyKey _keyFor(String request) {
     if (request != _keyedRequest) {
