@@ -54,6 +54,17 @@ class SafetyCentreController extends GetxController {
     }
   }
 
+  Future<bool> refreshContacts() async {
+    try {
+      final response = await _api.get(SafetyEndpoints.contacts, suppressErrorToast: true);
+      applyContacts(EmergencyContact.listFromBody(response.data));
+      return true;
+    } catch (e) {
+      log('contacts refresh failed: $e');
+      return false;
+    }
+  }
+
   void applyContacts(List<EmergencyContact> contacts) {
     final current = centre;
     Get.find<SosController>().rememberContacts(contacts);

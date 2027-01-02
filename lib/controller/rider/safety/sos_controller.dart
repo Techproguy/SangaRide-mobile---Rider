@@ -106,15 +106,6 @@ class SosController extends GetxController {
     return JsonReader.of(saved).strings('phones');
   }
 
-  Future<void> refreshContacts() async {
-    try {
-      final response = await _api.get(SafetyEndpoints.contacts, suppressErrorToast: true);
-      rememberContacts(EmergencyContact.listFromBody(response.data));
-    } catch (e) {
-      log('sos contacts refresh failed: $e');
-    }
-  }
-
   SosTextMessage? get textMessage {
     final contacts = _savedPhones;
     final recipients = contacts.isNotEmpty ? contacts : [?emergencyNumbers.firstOrNull?.number];
