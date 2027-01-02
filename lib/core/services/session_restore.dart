@@ -202,8 +202,11 @@ class SessionRestore extends GetxService {
   Future<void> _syncStanding(MeState state) async {
     final users = Get.find<UserController>();
     final user = users.user;
-    if (state.standingFields.isNotEmpty && user != null) return users.apply(state.standingFields);
-    if (user?.isRestricted ?? false) await users.fetchMe();
+    if (user == null) return;
+    final standing = state.standingFields;
+    if (standing.isNotEmpty) await users.apply(standing);
+    final statesRestriction = standing.containsKey('status') || standing.containsKey('restriction');
+    if (!statesRestriction && user.isRestricted) await users.fetchMe();
   }
 
   void _loadProfileIfOnboarded(MeState state) {

@@ -58,14 +58,15 @@ class AccountController extends GetxController {
 
   Future<bool> load() async {
     final epoch = _loadEpoch.next();
+    final isSameSession = _users.holdSession();
     if (_state.value is! AccountLoaded) _state.value = const AccountLoading();
     try {
       final tripCount = _users.fetchTripCount();
       final response = await _api.get(AccountEndpoints.profile, suppressErrorToast: true);
       final rides = await tripCount;
-      if (!_loadEpoch.isCurrent(epoch)) return true;
+      if (!_loadEpoch.isCurrent(epoch) || !isSameSession()) return true;
       _loadedAt = DateTime.now();
-      await apply({...response.dataMapOrEmpty, 'ridesCount': ?rides});
+      await apply({'restriction': null, ...response.dataMap, 'ridesCount': ?rides});
       return true;
     } on Object catch (error) {
       if (!_loadEpoch.isCurrent(epoch)) return true;
