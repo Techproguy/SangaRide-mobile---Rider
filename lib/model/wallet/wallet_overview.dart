@@ -84,6 +84,7 @@ class WalletOverview {
     required this.virtualAccount,
     required this.savedCards,
     required this.outstanding,
+    this.standingFields = const {},
   });
 
   factory WalletOverview.fromJson(Map<String, dynamic> json) {
@@ -94,6 +95,7 @@ class WalletOverview {
       virtualAccount: VirtualAccount.tryFromJson(reader.objectOrNull('virtualAccount')),
       savedCards: reader.listOf('savedCards', SavedCard.fromReader),
       outstanding: reader.moneyOrNull('outstandingBalance') ?? Money.zero(),
+      standingFields: {if (json.containsKey('outstandingBalance')) 'outstandingBalance': json['outstandingBalance']},
     );
   }
 
@@ -102,6 +104,7 @@ class WalletOverview {
   final VirtualAccount? virtualAccount;
   final List<SavedCard> savedCards;
   final Money outstanding;
+  final Map<String, dynamic> standingFields;
 
   bool get owes => outstanding.isPositive;
 
