@@ -31,33 +31,14 @@ class UserModel {
 
   String get displayName => [firstName, lastName].whereType<String>().where((s) => s.isNotEmpty).join(' ');
 
-  UserModel withTripCount(int count) => UserModel(
-    id: id,
-    firstName: firstName,
-    lastName: lastName,
-    email: email,
-    phone: phone,
-    country: country,
-    avatarUrl: avatarUrl,
-    rating: rating,
-    tripCount: count,
-    restriction: restriction,
-    outstandingBalance: outstandingBalance,
-  );
-
-  UserModel withStanding(AccountStanding standing) => UserModel(
-    id: id,
-    firstName: firstName,
-    lastName: lastName,
-    email: email,
-    phone: phone,
-    country: country,
-    avatarUrl: avatarUrl,
-    rating: rating,
-    tripCount: tripCount,
-    restriction: standing.restriction,
-    outstandingBalance: standing.outstandingBalance,
-  );
+  Map<String, dynamic> mergedWith(Map<String, dynamic> json) {
+    final base = toJson();
+    if (json.containsKey('avatarUrl')) base.remove('photoUrl');
+    if (json.containsKey('tripCount')) base.remove('ridesCount');
+    final changesStatus = json.containsKey('status') && json['status'] != restriction?.level.code;
+    if (json.containsKey('restriction') || changesStatus) base.remove('restriction');
+    return {...base, ...json};
+  }
 
   // TODO(board #637): decide New from ratingCount instead of the trip count when /auth/me serves it
   double? get shownRating => tripCount > 0 ? rating : null;

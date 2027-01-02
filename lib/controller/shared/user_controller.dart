@@ -37,8 +37,7 @@ class UserController extends GetxController {
     try {
       final tripCount = fetchTripCount();
       final response = await _api.get(AppEndpoints.profile, suppressErrorToast: true);
-      final user = UserModel.fromJson(response.dataMap);
-      await setUser(user.withTripCount(await tripCount ?? _user.value?.tripCount ?? user.tripCount));
+      await apply({...response.dataMap, 'ridesCount': ?await tripCount});
     } catch (e) {
       log('fetchMe failed: $e');
     }
@@ -58,7 +57,14 @@ class UserController extends GetxController {
     }
   }
 
-  Future<void> setUser(UserModel user) async {
+  Future<void> apply(Map<String, dynamic> json) async {
+    final current = _user.value;
+    final id = json['id'] as String? ?? current?.id;
+    if (id == null) return;
+    await _store(UserModel.fromJson(current != null && current.id == id ? current.mergedWith(json) : json));
+  }
+
+  Future<void> _store(UserModel user) async {
     final isSigningIn = _user.value == null;
     RegionMemory.applyAccount(country: user.country, phone: user.phone);
     if (isSigningIn) unawaited(AuthConfig.loadServerConfig(_api));
