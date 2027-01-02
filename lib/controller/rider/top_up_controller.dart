@@ -370,6 +370,7 @@ class TopUpController extends GetxController {
     } else {
       unawaited(_wallet.reloadQuietly());
     }
+    if (!scope.isGroup) unawaited(Get.find<SessionRestore>().refreshQuietly());
     _state.value = TopUpSucceeded(amount: topUp.amount ?? amount, balance: balance, method: method);
   }
 

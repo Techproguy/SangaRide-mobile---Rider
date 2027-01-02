@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:sanga_ride/controller/shared/user_controller.dart';
 import 'package:sanga_ride/core/api/api.dart';
 import 'package:sanga_ride/core/api/wallet_endpoints.dart';
 import 'package:sanga_ride/model/account/load_problem.dart';
@@ -70,6 +71,7 @@ class WalletController extends GetxController {
     final overview = fetched.overview;
     if (overview != null) {
       _state.value = WalletLoaded(overview, recent);
+      _shareStanding(overview);
     } else if (previous is WalletLoaded) {
       _state.value = previous.markStale();
     } else {
@@ -100,6 +102,11 @@ class WalletController extends GetxController {
     }
   }
 
+  void _shareStanding(WalletOverview overview) {
+    if (scope.isGroup || overview.standingFields.isEmpty) return;
+    unawaited(Get.find<UserController>().apply(overview.standingFields));
+  }
+
   void _syncWatcher() {
     final current = state;
     final hasPending =
@@ -121,6 +128,7 @@ class WalletController extends GetxController {
     final recent = await _fetchRecentOrThrow();
     if (!_epoch.isCurrent(epoch)) return;
     _state.value = WalletLoaded(overview, recent);
+    _shareStanding(overview);
     _syncWatcher();
   }
 

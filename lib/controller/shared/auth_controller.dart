@@ -14,7 +14,6 @@ import 'package:sanga_ride/core/services/session_restore.dart';
 import 'package:sanga_ride/core/services/session_storage.dart';
 import 'package:sanga_ride/model/auth/auth_problem.dart';
 import 'package:sanga_ride/model/auth/social_outcome.dart';
-import 'package:sanga_ride/model/models.dart';
 import 'package:sanga_ride_core/sanga_ride_core.dart'
     show
         AppleNameKeeper,
@@ -264,7 +263,7 @@ class AuthController extends GetxController {
       refreshToken: tokens['refreshToken'] as String?,
     );
     Realtime.resume();
-    await Get.find<UserController>().setUser(UserModel.fromJson(data['user'] as Map<String, dynamic>));
+    await Get.find<UserController>().apply(data['user'] as Map<String, dynamic>);
     unawaited(Get.find<SessionRestore>().refreshQuietly());
     unawaited(PushService.instance.signedIn());
   }

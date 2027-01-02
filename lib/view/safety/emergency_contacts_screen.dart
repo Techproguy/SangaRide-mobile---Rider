@@ -36,7 +36,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _contacts.reset();
-      unawaited(_contacts.reloadContacts());
+      unawaited(_centre.refreshContacts());
     });
   }
 
@@ -68,7 +68,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     final state = _contacts.state;
     if (state is! ContactsFailed || state.problem.isPhoneProblem) return;
     SangaToast.show(state.problem.message, tone: SangaToastTone.error);
-    if (state.problem == SafetyProblem.contactsLimit) unawaited(_contacts.reloadContacts());
+    if (state.problem == SafetyProblem.contactsLimit) unawaited(_centre.refreshContacts());
   }
 
   Widget _form(ContactsState state) {

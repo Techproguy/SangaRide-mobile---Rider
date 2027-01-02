@@ -61,6 +61,13 @@ class AccountRestriction {
 class AccountStanding {
   const AccountStanding({this.restriction, this.outstandingBalance});
 
+  static const List<String> _keys = ['status', 'restriction', 'outstandingBalance'];
+
+  static Map<String, dynamic> fieldsIn(Map<String, dynamic> json) => {
+    for (final key in _keys)
+      if (json.containsKey(key)) key: json[key],
+  };
+
   static AccountStanding? tryFromReader(JsonReader reader) {
     final hasStanding = reader.has('status') || reader.has('restriction') || reader.has('outstandingBalance');
     if (!hasStanding) return null;

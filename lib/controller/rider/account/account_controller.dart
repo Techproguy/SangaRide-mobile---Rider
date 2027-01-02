@@ -21,17 +21,23 @@ class AccountController extends GetxController {
   final Rx<AccountState> _state = Rx<AccountState>(const AccountLoading());
   final Rx<DeleteAccountState> _delete = Rx<DeleteAccountState>(const DeleteIdle());
 
+  Map<String, dynamic> _profile = const {};
   String? _uploadedPhotoId;
   IdempotencyKey? _photoLinkKey;
   Mutation<DateTime?>? _deletion;
   DateTime? _loadedAt;
   final Epoch _loadEpoch = Epoch();
 
-  AccountState get state => _state.value;
+  AccountState get state {
+    final current = _state.value;
+    final user = _users.user;
+    if (current is! AccountLoaded || user?.id != current.account.id) return current;
+    return current.copyWith(account: current.account.withIdentity(user!));
+  }
 
   DeleteAccountState get deleteState => _delete.value;
 
-  Account? get account => _state.value.accountOrNull;
+  Account? get account => state.accountOrNull;
 
   @override
   void onClose() {
@@ -52,14 +58,15 @@ class AccountController extends GetxController {
 
   Future<bool> load() async {
     final epoch = _loadEpoch.next();
+    final isSameSession = _users.holdSession();
     if (_state.value is! AccountLoaded) _state.value = const AccountLoading();
     try {
       final tripCount = _users.fetchTripCount();
       final response = await _api.get(AccountEndpoints.profile, suppressErrorToast: true);
       final rides = await tripCount;
-      if (!_loadEpoch.isCurrent(epoch)) return true;
+      if (!_loadEpoch.isCurrent(epoch) || !isSameSession()) return true;
       _loadedAt = DateTime.now();
-      await apply({...response.dataMapOrEmpty, 'ridesCount': ?rides});
+      await apply({'restriction': null, ...response.dataMap, 'ridesCount': ?rides});
       return true;
     } on Object catch (error) {
       if (!_loadEpoch.isCurrent(epoch)) return true;
@@ -74,14 +81,15 @@ class AccountController extends GetxController {
   }
 
   Future<void> apply(Map<String, dynamic> json) async {
-    final account = Account.fromJson({
-      'ridesCount': ?(this.account?.ridesCount ?? _users.user?.tripCount),
-      'waitFeeWaiver': ?this.account?.waitFeeWaiver,
-      ...json,
-    });
-    final current = _state.value;
-    _state.value = current is AccountLoaded ? current.copyWith(account: account) : AccountLoaded(account);
-    await _users.setUser(account.toUserModel());
+    final stored = _users.apply(json);
+    final user = _users.user;
+    if (user != null) {
+      _profile = {if (_profile['id'] == user.id) ..._profile, ...json};
+      final account = Account.fromJson({...user.toJson(), ..._profile}).withIdentity(user);
+      final current = _state.value;
+      _state.value = current is AccountLoaded ? current.copyWith(account: account) : AccountLoaded(account);
+    }
+    await stored;
   }
 
   Future<AccountProblem?> saveProfile(Map<String, dynamic> fields) async {
@@ -240,6 +248,7 @@ class AccountController extends GetxController {
 
   Future<void> logout() async {
     await Get.find<AuthController>().logout();
+    _profile = const {};
     _state.value = const AccountLoading();
     _delete.value = const DeleteIdle();
     resetAccountAreaControllers();

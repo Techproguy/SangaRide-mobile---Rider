@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sanga_ride/controller/rider/safety/safety_centre_controller.dart';
 import 'package:sanga_ride/controller/rider/safety/sos_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_match_controller.dart';
 import 'package:sanga_ride/controller/rider/ride_request_controller.dart';
@@ -112,7 +113,7 @@ class _TripScreenState extends State<TripScreen> {
     _wasAlerting = !Get.find<SosController>().isIdle;
     _sosWorker = ever(Get.find<SosController>().stateRx, _onSos);
     unawaited(_trip.open(widget.tripId));
-    unawaited(Get.find<SosController>().refreshContacts());
+    unawaited(Get.find<SafetyCentreController>().refreshContacts());
   }
 
   @override

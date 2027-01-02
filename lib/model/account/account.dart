@@ -52,14 +52,17 @@ class Account {
 
   String get fullName => [firstName, lastName].where((part) => part.isNotEmpty).join(' ');
 
-  UserModel toUserModel() => UserModel(
+  Account withIdentity(UserModel user) => Account(
     id: id,
-    firstName: firstName,
-    lastName: lastName,
-    email: email,
-    phone: phone,
-    avatarUrl: photoUrl,
-    rating: rating,
-    tripCount: ridesCount,
+    firstName: user.firstName ?? '',
+    lastName: user.lastName ?? '',
+    phone: user.phone ?? phone,
+    email: user.email,
+    dateOfBirth: dateOfBirth,
+    photoUrl: user.avatarUrl,
+    rating: user.rating,
+    ridesCount: user.tripCount,
+    memberSince: memberSince,
+    waitFeeWaiver: waitFeeWaiver,
   );
 }

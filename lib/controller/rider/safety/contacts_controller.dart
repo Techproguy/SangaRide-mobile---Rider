@@ -36,17 +36,6 @@ class ContactsController extends GetxController {
     if (state is ContactsFailed) _state.value = const ContactsIdle();
   }
 
-  Future<bool> reloadContacts() async {
-    try {
-      final response = await _api.get(SafetyEndpoints.contacts, suppressErrorToast: true);
-      _centre.applyContacts(EmergencyContact.listFromBody(response.data));
-      return true;
-    } catch (e) {
-      log('contacts refresh failed: $e');
-      return false;
-    }
-  }
-
   Future<bool> refreshContent() async {
     if (isBusy) return true;
     switch (_centre.state) {
@@ -56,7 +45,7 @@ class ContactsController extends GetxController {
         await _centre.retry();
         return _centre.state is! SafetyCentreFailed;
       case SafetyCentreLoaded():
-        return reloadContacts();
+        return _centre.refreshContacts();
     }
   }
 
@@ -135,7 +124,7 @@ class ContactsController extends GetxController {
       log('remove contact failed: $e');
       _state.value = const ContactsIdle();
       if (e is ApiException && e.isNotFound) {
-        unawaited(reloadContacts());
+        unawaited(_centre.refreshContacts());
         return true;
       }
       SangaToast.show(SafetyProblem.of(e).message, tone: SangaToastTone.error);
